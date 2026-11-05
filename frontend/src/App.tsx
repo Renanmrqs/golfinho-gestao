@@ -1,0 +1,170 @@
+﻿import { useState } from 'react'
+import Icon from './components/Icon'
+import Dashboard from './pages/Dashboard'
+import Fechamentos from './pages/Fechamentos'
+import Despesas from './pages/Despesas'
+import ContasApagar from './pages/ContasApagar'
+import type { Fechamento } from './types/fechamentos'
+
+type Page = 'dashboard' | 'fechamentos' | 'despesas' | 'contas'
+
+const navigation: { id: Page; label: string; description: string }[] = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    description: 'Uma visão simples do seu negócio.',
+  },
+  {
+    id: 'fechamentos',
+    label: 'Fechamentos diários',
+    description: 'Os recebimentos de cada dia, em um só lugar.',
+  },
+  {
+    id: 'despesas',
+    label: 'Despesas',
+    description: 'Organize os gastos da peixaria.',
+  },
+  {
+    id: 'contas',
+    label: 'Contas a pagar',
+    description: 'Acompanhe os próximos vencimentos.',
+  },
+]
+
+export default function App() {
+  const [page, setPage] = useState<Page>('dashboard')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [fechamentoSelecionado, setFechamentoSelecionado] = useState<Fechamento | null>(null)
+  const current = navigation.find((item) => item.id === page)!
+
+  function navigate(next: Page) {
+    setFechamentoSelecionado(null)
+    setPage(next)
+    setMenuOpen(false)
+  }
+
+  function abrirEdicao(fechamento: Fechamento) {
+    navigate('fechamentos')
+    setFechamentoSelecionado(fechamento)
+  }
+
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
+      <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
+
+      <aside className="sidebar">
+        <div className="flex items-center justify-between gap-4">
+          <a
+            className="brand"
+            href="#"
+            aria-label="Golfinho Gestão, início"
+            onClick={(event) => {
+              event.preventDefault()
+              navigate('dashboard')
+            }}
+          >
+            <span className="brand-mark">
+              <Icon name="wave" />
+            </span>
+            <span>
+              golfinho
+              <span className="brand-subtitle">GESTÃO</span>
+            </span>
+          </a>
+          <button
+            className="menu-toggle lg:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="navegacao"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? 'Fechar' : 'Menu'}
+          </button>
+        </div>
+
+        <nav
+          id="navegacao"
+          aria-label="Navegação principal"
+          className={`${menuOpen ? 'block' : 'hidden'} mt-8 lg:block`}
+        >
+          <p className="nav-label">PRINCIPAL</p>
+          <div className="space-y-2">
+            {navigation.map((item) => (
+              <button
+                key={item.id}
+                className={`nav-item ${page === item.id ? 'active' : ''}`}
+                aria-current={page === item.id ? 'page' : undefined}
+                onClick={() => navigate(item.id)}
+              >
+                <Icon name={item.id} />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </nav>
+
+        <div className="sidebar-footer hidden lg:block">
+          <span className="status-dot" /> Peixaria Golfinho
+          <p>Mais clareza na sua rotina.</p>
+          <span className="version">Protótipo · v0.1</span>
+        </div>
+      </aside>
+
+      <div className="min-w-0">
+        <header className="topbar">
+          <span>
+            Peixaria Golfinho{' '}
+            <span className="hidden sm:inline text-muted">/ Visão financeira</span>
+          </span>
+          <span className="demo-badge">Demonstração</span>
+        </header>
+
+        <main
+          id="conteudo"
+          className="mx-auto max-w-7xl px-5 py-8 sm:px-9 lg:py-10"
+          tabIndex={-1}
+        >
+          <div className="mb-8">
+            <p className="eyebrow">SEU NEGÓCIO, MAIS ORGANIZADO</p>
+            <h1 key={page}>{current.label}</h1>
+            <p className="mt-2 text-muted">{current.description}</p>
+          </div>
+
+          <div className="demo-notice">
+            <span className="notice-symbol" aria-hidden="true">i</span>
+            <p>
+              <strong>Você está em um ambiente de demonstração.</strong>{' '}
+              Use apenas dados fictícios. Os registros ficam neste navegador,
+              podem ser perdidos e não são sincronizados entre computadores.
+            </p>
+          </div>
+
+          {page === 'dashboard' && (
+            <Dashboard
+              onOpenFechamentos={() => navigate('fechamentos')}
+              onEditarFechamento={abrirEdicao}
+            />
+          )}
+
+          {page === 'fechamentos' && (
+            <Fechamentos
+              key={fechamentoSelecionado?.data ?? 'novo'}
+              fechamentoInicial={fechamentoSelecionado}
+              onOpenDashboard={() => navigate('dashboard')}
+            />
+          )}
+
+          {page === 'despesas' && (
+            <Despesas onOpenDashboard={() => navigate('dashboard')} />
+          )}
+
+          {page === 'contas' && (
+            <ContasApagar onOpenDashboard={() => navigate('dashboard')} />
+          )}
+          <footer className="page-footer">
+            Golfinho Gestão <span>Feito para simplificar o dia a dia.</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+  )
+}

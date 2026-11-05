@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+.pytest_cache/
+*.pyc
+.DS_Store
+*.tsbuildinfo
+*.log
+.codex/
+.agents/
+.aws/

@@ -1,0 +1,99 @@
+# Golfinho Gestão — Contexto e requisitos do MVP
+
+**Status:** Sprint 1 em desenvolvimento; frontend de demonstração. Ver `ANDAMENTO.md` para o estado implementado.
+**Tipo:** projeto de extensão universitária (Unisul / DreamShaper) e possível produto real.
+**Organização parceira:** Peixaria Golfinho, pequeno comércio familiar de aproximadamente 20 anos de atuação.
+**Nome de trabalho:** Golfinho Gestão.
+
+## 1. Problema e contexto
+A peixaria utiliza processos simples e manuais para organizar informações financeiras. O PDV National Sistemas é usado para vendas e relatórios; durante o fechamento diário, são conferidos os recebimentos por dinheiro, Pix e cartão, mas o caderno registra apenas o faturamento total do dia. Despesas e outros controles também são anotados em papel.
+
+O objetivo **não é substituir o PDV nem desconsiderar a rotina atual**. Queremos oferecer uma ferramenta acessível para registrar, consultar e analisar informações sem aumentar o trabalho operacional.
+
+As entrevistas e a observação participante ainda serão realizadas. Parte das necessidades abaixo é hipótese inicial e deve ser validada com a família e com quem executa a operação.
+
+## 2. Usuários e princípios
+- Pessoas responsáveis pela administração e pelo fechamento da peixaria.
+- Uso em celular e computador.
+- Cadastro rápido, textos claros, poucos campos obrigatórios e feedback de ações.
+- Interface visualmente moderna, mas sem excesso de gráficos ou configurações.
+- Valorizar o que já funciona na rotina atual.
+
+## 3. Identidade visual aprovada
+Direção visual: SaaS moderno com sidebar azul-marinho, detalhes em azul-oceano/turquesa, fundo claro, cards brancos, tipografia legível, espaçamento generoso e gráficos objetivos. Responsividade é requisito desde o início. Protótipo conversacional v0.1 aprovado como **referência de estilo**, não como código-fonte obrigatório.
+
+## 4. Módulos
+
+### 4.1 Dashboard
+- Mostrar faturamento registrado no período.
+- Mostrar despesas registradas no período.
+- Exibir indicador derivado claramente rotulado, por exemplo `Faturamento - despesas registradas`, **sem chamar de lucro líquido ou saldo de caixa**.
+- Mostrar lançamentos recentes e evolução por período quando houver dados suficientes.
+- Não misturar séries históricas fictícias com lançamentos reais sem aviso.
+
+### 4.2 Fechamento diário — prioridade da Sprint 1
+Campos: `data`, `dinheiro`, `pix`, `cartao` e `total` calculado.
+**Fórmula:** `total = dinheiro + pix + cartao`.
+
+Regras:
+- Cartão é um campo único; não separar crédito/débito.
+- Valores não negativos; campos vazios tratados com cuidado.
+- Uma data corresponde a um fechamento no MVP.
+- Permitir consultar e editar fechamentos anteriores.
+- Total não é digitado manualmente.
+- Na fase inicial, salvar no navegador apenas como protótipo; avisar que esses dados podem ser perdidos e não devem ser usados para controle financeiro real.
+
+### 4.3 Despesas — próximo módulo
+- Registro básico: data, descrição, valor.
+- Possíveis campos a validar: categoria, pago/pendente e observações.
+- Listagem, edição e filtros por período.
+
+### 4.4 Contas a pagar — etapa posterior
+- Descrição, valor, vencimento e status.
+- Evitar dupla contagem quando uma conta for paga e também aparecer em despesas; regra a definir antes da implementação definitiva.
+
+## 5. Fora do escopo inicial
+- PDV completo ou emissão fiscal.
+- Importação automática do National Sistemas sem confirmação técnica.
+- Folha de pagamento, salários, vales e retiradas de sócios.
+- Gestão de fiado.
+- SaaS multiempresa e faturamento de assinaturas.
+- Relatórios contábeis ou cálculo de lucro contábil.
+
+Essas ideias podem entrar em um backlog futuro após validação do uso real.
+
+## 6. Arquitetura proporcional ao projeto
+**Monorepo:**
+
+```text
+golfinho-gestao/
+├── frontend/          # React + TypeScript + Vite + Tailwind
+├── backend/           # FastAPI (criar quando necessário)
+├── docs/
+│   └── PROJETO.md
+├── AGENTS.md
+├── .gitignore
+└── README.md
+```
+
+Na Sprint 1, não é necessário criar a pasta `backend/` antes de usá-la. Para dados reais no futuro: API FastAPI, PostgreSQL, migrações e validações no servidor. Avaliar hospedagem, autenticação, backups e segurança antes de uso operacional.
+
+## 7. Sprint 1 — definição de pronto
+- Aplicação React inicia localmente.
+- Layout responsivo com navegação entre Dashboard e Fechamentos.
+- Dashboard visualmente alinhado ao protótipo aprovado.
+- Formulário de fechamento calcula o total automaticamente.
+- É possível salvar, listar e editar um fechamento por data usando armazenamento local temporário.
+- Estados vazios e entradas inválidas tratados.
+- Dados de demonstração identificados; sem dados financeiros reais.
+- README com instruções para rodar localmente.
+
+## 8. Questões para validar na visita presencial
+1. Como é feito o fechamento e de onde vêm os valores de dinheiro, Pix e cartão?
+2. Existe alguma diferença entre valor vendido no PDV e valor efetivamente recebido?
+3. Como são feitas correções de fechamentos anteriores?
+4. Quais despesas precisam ser registradas e consultadas com mais frequência?
+5. Como são acompanhados boletos e contas pagas?
+6. O que seria útil visualizar na tela inicial, sem aumentar o trabalho?
+
+**Nota acadêmica:** registrar respostas reais, observações e evidências da visita separadamente; não apresentar hipóteses como falas de entrevistados.
