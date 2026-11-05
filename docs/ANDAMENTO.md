@@ -2,6 +2,16 @@
 
 Atualizado em 05/11/2026. Sprint 1 em andamento, somente frontend de demonstração.
 
+## Retomada no PC e avaliação do MVP — 05/11/2026
+
+Repositório clonado no PC em `C:\Users\renan\Documents\ChatGPT\Dreashaper unisul`, com origin configurado e main acompanhando origin/main. Dependências instaladas com npm ci e build de produção aprovado. Neste PC, Node 20.13.1 está abaixo do requisito >=22.12.0; atualizar o ambiente. Não presumir que a configuração Node via ZIP descrita mais abaixo para o notebook se aplica a este PC.
+
+Mapeamento do código e plano de entrega salvos em [MAPEAMENTO-MVP.md](MAPEAMENTO-MVP.md): estimativa inicial de 30% do MVP completo, com pesos e limitações explícitos. Despesas e Contas a pagar são placeholders; API/banco ainda não existem. Prazo informado: final de novembro de 2026. O escopo final de aceite acadêmico ainda precisa ser confirmado.
+
+Preferência mais recente: o usuário quer dirigir o projeto e delegar partes maiores ao Codex, mantendo entendimento das decisões. Isso atualiza a preferência anterior por digitar junto em pequenos passos; aulas guiadas continuam possíveis quando solicitadas.
+
+AGENTS.md agora exige lembrete de pull no início da sessão e leitura dos três documentos de contexto. Ao encerrar, lembrar commit/push para trocar de computador. Nenhuma funcionalidade foi modificada nesta avaliação.
+
 ## Onde paramos
 
 O cadastro, histórico, edição e cancelamento de fechamentos já foram construídos com o usuário. O Dashboard lê os registros salvos, soma o faturamento e exibe os cinco fechamentos mais recentes. O banner genérico foi substituído por uma ação direta de registrar fechamento.

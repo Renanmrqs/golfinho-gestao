@@ -124,6 +124,8 @@ Para conferir o fluxo com dados fictícios:
 
 ## Próximos passos
 
+Consulte o [mapeamento do MVP](docs/MAPEAMENTO-MVP.md) para a avaliação de progresso, lacunas e sequência proposta até a entrega de novembro. As instruções de continuidade para o Codex ficam em `AGENTS.md`; mantenha esses arquivos no Git para usá-los nos dois computadores.
+
 - Oferecer edição diretamente ao tentar cadastrar uma data existente.
 - Validar datas de forma completa, conferir limites das somas e calcular o total do formulário a partir dos centavos.
 - Exibir também Dinheiro, Pix e Cartão nas listas; avaliar filtros por período.

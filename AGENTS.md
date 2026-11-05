@@ -1,5 +1,13 @@
 # Instruções para o Codex — Golfinho Gestão
 
+## Início de sessão e memória do projeto
+- No início de cada nova sessão de trabalho, lembrar o usuário: **Antes de começar, vamos conferir o Git e fazer `git pull --ff-only` para trazer o que foi feito no outro computador.**
+- Conferir `git status --short --branch` antes de atualizar. Com alterações locais ou divergência, explicar a situação e preservar o trabalho; nunca descartar alterações para forçar o pull. Se não houver acesso à rede, informar que a atualização não foi confirmada.
+- Antes de alterar código, ler `docs/PROJETO.md`, `docs/ANDAMENTO.md` e `docs/MAPEAMENTO-MVP.md`. Estes arquivos são a memória compartilhada do projeto entre computadores e sessões; não presumir acesso automático a conversas antigas.
+- Ao concluir uma etapa, atualizar o andamento e, quando mudar o escopo ou progresso, o mapeamento. Registrar o que foi realmente verificado, sem apresentar testes antigos como executados na sessão atual.
+- Ao encerrar trabalho com alterações, lembrar de revisar, fazer commit e push antes de trocar de computador. Documentos locais só chegam ao outro computador depois de commit, push e pull.
+- Preferência atual: o usuário quer dirigir o produto e delegar partes maiores da implementação ao Codex para acelerar a entrega, mantendo explicações curtas das decisões. Implementar uma tarefa coerente por vez, sem exigir que ele escreva cada linha. Se pedir uma aula guiada, acompanhar no ritmo solicitado.
+
 ## Objetivo
 Desenvolver um MVP de gestão financeira simples para a Peixaria Golfinho, um pequeno comércio familiar. O produto deve ser agradável visualmente, responsivo e fácil de usar por pessoas sem formação técnica. Priorizar utilidade real e entrega incremental; não construir um ERP completo.
 
