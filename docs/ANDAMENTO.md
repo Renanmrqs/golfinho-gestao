@@ -1,6 +1,20 @@
 ﻿# Andamento — Golfinho Gestão
 
-Atualizado em 07/11/2026. Frontend de demonstração; Fechamentos e Despesas testados e aprovados pelo usuário nesta etapa, Dashboard integrado para conferência.
+Atualizado em 07/11/2026. Os quatro módulos planejados têm fluxos de frontend demonstrativos implementados; Contas a pagar é a entrega mais recente, para conferência do usuário. Backend e sincronização não existem.
+
+## Contas a pagar — 07/11/2026
+
+Usuário confirmou que queria contas/boletos da peixaria, não cobrança de clientes. Implementados cadastro, edição/cancelamento, vencimentos, situações calculadas (pendente/vencida/paga), filtros por vencimento/situação, contador e total da lista, pagamento com data/confirmação, desfazer pagamento e exclusão de contas em aberto com confirmação. Contas pagas exigem desfazer antes de editar/excluir. Foco inicialmente em Cancelar e Escape fecha as confirmações.
+
+Regra proposta de integração: uma única escrita na conta registra pagamento. `carregarDespesas` inclui as despesas derivadas de contas pagas, sem gravar cópias; Dashboard usa essa mesma fonte pela data paga. Desfazer retira apenas a despesa vinculada. Despesas vinculadas exibem Gerenciar conta, com navegação para Contas a pagar, e não podem ser editadas diretamente. Despesa manual duplicando o mesmo boleto não é detectada automaticamente; não recadastrar o pagamento manualmente. Detalhes, organização dos arquivos e limites em [CONTAS-A-PAGAR.md](CONTAS-A-PAGAR.md).
+
+Novos `types/contas.ts`, `utils/contas.ts`, `services/contasStorage.ts`, quatro componentes em `components/contas/` (formulário, histórico, item e diálogo) e `tests/contas.test.mjs`. Página ContasApagar coordena; App e Despesas conectam navegação/identificação dos vínculos. Suporte dos testes resolve imports relacionados automaticamente. Nenhuma dependência nova.
+
+Verificação desta entrega: 26 testes automatizados e build com TypeScript aprovados. Edge headless isolado com dados fictícios: cadastro, vencida, cancelar edição/pagamento, falha de escrita mantendo conta em aberto, pagamento e despesa vinculada, Dashboard sem dupla contagem, filtro por situação, desfazer preservando despesa manual, cancelar/confirmar exclusão e persistência após recarregar. Em 375 px, lista sem rolagem horizontal e confirmação de pagamento dentro da tela. Sem conferência em celular físico ou auditoria completa de acessibilidade. Os quatro commits anteriores continuam locais, sem push; o usuário pediu completar este módulo antes de enviar.
+
+Para testar: `cd frontend`, `npm.cmd run dev`; cadastrar uma conta fictícia de R$ 100,00, registrar pagamento, conferir Despesas e Dashboard, desfazer e conferir a retirada dos totais. Cancelar uma exclusão deve preservar; confirmar deve remover conta em aberto. Para corrigir uma paga, desfazer, editar e pagar novamente.
+
+Próximas pendências: aceite do usuário em Contas/Dashboard e revisão geral do frontend; exclusão de despesas manuais; evolução por período do Dashboard; validação das regras com a peixaria. Os quatro módulos terem telas funcionais não significa frontend integralmente homologado nem aplicação pronta para produção. Depois: API/FastAPI, Neon, transações, autenticação/permissões, backup e publicação. As seções seguintes são o histórico das entregas anteriores.
 
 ## Dashboard integrado — 07/11/2026
 

@@ -1,5 +1,6 @@
 import type { DadosDespesa, Despesa } from '../types/despesas'
 import { dataValida } from '../utils/financeiro'
+import { carregarContas } from './contasStorage'
 
 const prefixo = 'golfinho:demo:despesa:'
 const idValido = (id: string): boolean => /^[a-zA-Z0-9-]{1,64}$/.test(id)
@@ -33,7 +34,11 @@ export function carregarDespesas(): Despesa[] {
       continue
     }
   }
-  return despesas.sort((a, b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id))
+  const vinculadas: Despesa[] = carregarContas().flatMap((conta) => conta.pagamento ? [{
+    id: `conta-${conta.id}`, origemContaId: conta.id, data: conta.pagamento.data,
+    descricao: conta.descricao, valorCentavos: conta.valorCentavos,
+  }] : [])
+  return [...despesas, ...vinculadas].sort((a, b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id))
 }
 
 export function salvarDespesaLocal(dados: DadosDespesa): Despesa {
@@ -46,6 +51,9 @@ export function salvarDespesaLocal(dados: DadosDespesa): Despesa {
 }
 
 export function atualizarDespesaLocal(despesa: Despesa): 'atualizado' | 'nao-encontrado' {
+  if (despesa.origemContaId || despesa.id.startsWith('conta-')) {
+    throw new Error('Corrija esta despesa em Contas a pagar.')
+  }
   if (!ehDespesa(despesa)) throw new Error('Despesa inválida.')
   const chave = `${prefixo}${despesa.id}`
   if (localStorage.getItem(chave) === null) return 'nao-encontrado'

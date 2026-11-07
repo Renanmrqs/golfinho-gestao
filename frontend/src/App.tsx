@@ -154,7 +154,7 @@ export default function App() {
           )}
 
           {page === 'despesas' && (
-            <Despesas onOpenDashboard={() => navigate('dashboard')} />
+            <Despesas onOpenDashboard={() => navigate('dashboard')} onOpenContas={() => navigate('contas')} />
           )}
 
           {page === 'contas' && (

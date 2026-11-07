@@ -5,9 +5,10 @@ import { dataValida, moeda, somarCentavos } from '../../utils/financeiro'
 type HistoricoDespesasProps = {
   despesas: Despesa[]
   onEditar: (despesa: Despesa) => void
+  onOpenContas: () => void
 }
 
-export default function HistoricoDespesas({ despesas, onEditar }: HistoricoDespesasProps) {
+export default function HistoricoDespesas({ despesas, onEditar, onOpenContas }: HistoricoDespesasProps) {
   const [inicio, setInicio] = useState('')
   const [fim, setFim] = useState('')
   const periodoInvalido = Boolean(
@@ -56,11 +57,13 @@ export default function HistoricoDespesas({ despesas, onEditar }: HistoricoDespe
                   <div className="min-w-0 flex-1 basis-40">
                     <h3 className="break-words">{despesa.descricao}</h3>
                     <p className="mt-1 text-sm text-muted">{despesa.data.split('-').reverse().join('/')}</p>
+                    {despesa.origemContaId && <p className="mt-1 text-xs text-ocean">Pagamento vinculado a uma conta</p>}
                   </div>
                   <strong>{moeda(despesa.valorCentavos)}</strong>
-                  <button type="button" className="secondary-button" onClick={() => onEditar(despesa)}
-                    aria-label={`Editar despesa ${despesa.descricao}`}>
-                    Editar
+                  <button type="button" className="secondary-button"
+                    onClick={() => despesa.origemContaId ? onOpenContas() : onEditar(despesa)}
+                    aria-label={`${despesa.origemContaId ? 'Gerenciar conta de' : 'Editar despesa'} ${despesa.descricao}`}>
+                    {despesa.origemContaId ? 'Gerenciar conta' : 'Editar'}
                   </button>
                 </li>
               ))}

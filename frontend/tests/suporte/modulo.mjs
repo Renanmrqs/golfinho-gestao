@@ -8,5 +8,11 @@ export async function modulo(caminho, substituicoes = []) {
   const { outputText } = ts.transpileModule(codigo, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   })
-  return `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
+  let resolvido = outputText
+  // Resolve também serviços relacionados, como despesas derivadas de contas pagas.
+  for (const match of outputText.matchAll(/from\s+(['"])(\.[^'"]+)\1/g)) {
+    const destino = await modulo(new URL(`${match[2]}.ts`, caminho))
+    resolvido = resolvido.replace(match[0], `from ${JSON.stringify(destino)}`)
+  }
+  return `data:text/javascript;base64,${Buffer.from(resolvido).toString('base64')}`
 }

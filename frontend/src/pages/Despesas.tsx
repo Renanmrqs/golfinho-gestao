@@ -4,9 +4,9 @@ import HistoricoDespesas from '../components/despesas/HistoricoDespesas'
 import { atualizarDespesaLocal, carregarDespesas, salvarDespesaLocal } from '../services/despesasStorage'
 import type { DadosDespesa, Despesa } from '../types/despesas'
 
-type DespesasProps = { onOpenDashboard: () => void }
+type DespesasProps = { onOpenDashboard: () => void; onOpenContas: () => void }
 
-export default function Despesas({ onOpenDashboard }: DespesasProps) {
+export default function Despesas({ onOpenDashboard, onOpenContas }: DespesasProps) {
   const [despesas, setDespesas] = useState<Despesa[]>([])
   const [selecionada, setSelecionada] = useState<Despesa | null>(null)
   const [versaoFormulario, setVersaoFormulario] = useState(0)
@@ -63,7 +63,7 @@ export default function Despesas({ onOpenDashboard }: DespesasProps) {
           <p role="alert" className="text-red-700">{erroLeitura}</p>
           <button type="button" className="secondary-button mt-3" onClick={carregar}>Tentar carregar novamente</button>
         </section>
-      ) : <HistoricoDespesas despesas={despesas} onEditar={abrirFormulario} />}
+      ) : <HistoricoDespesas despesas={despesas} onEditar={abrirFormulario} onOpenContas={onOpenContas} />}
       <button type="button" className="secondary-button mt-6" onClick={onOpenDashboard}>Voltar ao dashboard</button>
     </>
   )

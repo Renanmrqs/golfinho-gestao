@@ -20,7 +20,9 @@ MVP de gestão financeira para a Peixaria Golfinho, desenvolvido como projeto de
 - Mensagens de sucesso, erro e falha de armazenamento.
 - Despesas com data, descrição e valor, cadastro, edição/cancelamento, filtro por período e total; vários registros na mesma data.
 
-Contas a pagar está em construção. Dashboard usa exclusivamente os registros locais de demonstração. Faturamento menos despesas registradas não representa lucro, saldo de caixa ou disponibilidade bancária. Sem datas no filtro, são considerados todos os registros; ao navegar de volta à tela, o filtro volta a todas as datas.
+Contas a pagar tem cadastro, edição, vencimentos/situação, filtros, pagamento, desfazer pagamento e exclusão de contas em aberto. Pagamentos entram automaticamente como despesas vinculadas: não recadastre o mesmo gasto manualmente. Para corrigir conta paga, desfaça o pagamento antes. As regras são propostas do protótipo, detalhadas em [Contas a pagar](docs/CONTAS-A-PAGAR.md).
+
+Dashboard usa exclusivamente os registros locais de demonstração. Faturamento menos despesas registradas não representa lucro, saldo de caixa ou disponibilidade bancária. Sem datas no filtro, são considerados todos os registros; ao navegar de volta à tela, o filtro volta a todas as datas.
 
 ## Rodar em outro computador
 
@@ -84,7 +86,11 @@ frontend/
     components/despesas/           # Formulário e histórico com filtro/total
     services/despesasStorage.ts     # Persistência local de despesas por identificador
     types/despesas.ts               # Entidade e dados de cadastro de despesa
-    pages/ContasApagar.tsx          # Tela em construção
+    pages/ContasApagar.tsx          # Coordena contas, pagamentos e confirmações
+    components/contas/             # Formulário, filtros/lista, item e diálogo
+    services/contasStorage.ts      # Persistência e transições de pagamento
+    types/contas.ts                # Entidade e contrato de cadastro
+    utils/contas.ts                # Validação, data e situação das contas
     services/fechamentosStorage.ts  # Salvar, carregar e atualizar no navegador
     types/fechamentos.ts            # Formato de um fechamento
     utils/financeiro.ts             # Datas, centavos e formatação de moeda
@@ -97,6 +103,7 @@ frontend/
   tests/fechamentos.test.mjs        # Regras e armazenamento, incluindo exclusão
   tests/despesas.test.mjs           # Cadastro, identidade, edição e validação
   tests/dashboard.test.mjs          # Período comum, resultados e falhas de fonte
+  tests/contas.test.mjs             # Pagamento, reversão e integração sem duplicação
   tests/suporte/modulo.mjs          # Carregamento TypeScript compartilhado nos testes
 docs/
   PROJETO.md                       # Contexto e requisitos
@@ -144,13 +151,16 @@ Para conferir o fluxo com dados fictícios:
 11. Exclua um registro aberto em edição: confirme, confira o formulário limpo e abra o Dashboard para verificar o novo total. Recarregue para conferir que o registro não volta.
 12. Na mesma data de um fechamento fictício de R$ 60,00, cadastre despesas de R$ 10,50 e R$ 20,00. Filtre esse dia no Dashboard: deve mostrar R$ 60,00 / R$ 30,50 / R$ 29,50. Corrija uma despesa e volte ao Dashboard para conferir a mudança.
 13. Filtre um período sem registros: indicadores zerados e listas vazias. Inverta as datas: aviso e indicadores sem valores. Limpe os filtros para voltar a todos os registros.
+14. Cadastre uma conta fictícia de R$ 100,00. Ela não deve entrar nas despesas enquanto estiver em aberto. Registre pagamento e confira o lançamento vinculado em Despesas e o total no Dashboard.
+15. Desfaça o pagamento: a conta volta a ficar em aberto e sua despesa sai dos totais, preservando despesas manuais. Edite e pague novamente: deve aparecer uma única vez. Contas pagas não permitem edição/exclusão sem desfazer o pagamento.
 
 ## Próximos passos
 
 Consulte o [mapeamento do MVP](docs/MAPEAMENTO-MVP.md) para a avaliação de progresso, lacunas e sequência proposta até a entrega de novembro. As instruções de continuidade para o Codex ficam em `AGENTS.md`; mantenha esses arquivos no Git para usá-los nos dois computadores.
 
 - Adicionar evolução por período ao Dashboard quando houver dados suficientes.
-- Definir o fluxo de Contas a pagar antes de implementá-lo, evitando dupla contagem de despesas na baixa.
+- Validar com a peixaria o fluxo de Contas a pagar e conferir o módulo com o usuário.
+- Adicionar exclusão de despesas manuais e concluir revisão geral do frontend demonstrativo.
 - Revisar mobile, acessibilidade e apresentação dos módulos ainda não implementados.
 - Validar as necessidades com a família antes de ampliar o escopo.
 

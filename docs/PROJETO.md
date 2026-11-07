@@ -52,6 +52,7 @@ Regras:
 ### 4.4 Contas a pagar — etapa posterior
 - Descrição, valor, vencimento e status.
 - Evitar dupla contagem quando uma conta for paga e também aparecer em despesas; regra a definir antes da implementação definitiva.
+- Regra proposta e implementada no protótipo em 07/11/2026: pagamento confirmado gera despesa vinculada derivada da conta; desfazer a baixa retira essa despesa dos totais. Conta paga precisa ter pagamento desfeito antes de editar/excluir. Ver [CONTAS-A-PAGAR.md](CONTAS-A-PAGAR.md); validar na entrevista antes de uso real.
 
 ## 5. Fora do escopo inicial
 - PDV completo ou emissão fiscal.
