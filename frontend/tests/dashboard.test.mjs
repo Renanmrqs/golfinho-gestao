@@ -1,0 +1,67 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { modulo } from './suporte/modulo.mjs'
+
+const financeiroUrl = await modulo(new URL('../src/utils/financeiro.ts', import.meta.url))
+const periodoUrl = await modulo(new URL('../src/utils/periodo.ts', import.meta.url), [
+  ["'./financeiro'", JSON.stringify(financeiroUrl)],
+])
+const resumoUrl = await modulo(new URL('../src/utils/resumoDashboard.ts', import.meta.url), [
+  ["'./financeiro'", JSON.stringify(financeiroUrl)],
+])
+const { filtrarPeriodo, periodoValido } = await import(periodoUrl)
+const { resumirDashboard } = await import(resumoUrl)
+const fechamentos = [
+  { data: '2026-11-06', dinheiroCentavos: 1000, pixCentavos: 2000, cartaoCentavos: 3000 },
+  { data: '2026-11-07', dinheiroCentavos: 100, pixCentavos: 200, cartaoCentavos: 300 },
+]
+const despesas = [
+  { id: 'exemplo-1', data: '2026-11-06', descricao: 'Fictícia A', valorCentavos: 500 },
+  { id: 'exemplo-2', data: '2026-11-07', descricao: 'Fictícia B', valorCentavos: 1000 },
+]
+
+test('mesmo período inclusivo para faturamento e despesas, com diferença negativa', () => {
+  const periodo = { inicio: '2026-11-07', fim: '2026-11-07' }
+  assert.deepEqual(resumirDashboard(filtrarPeriodo(fechamentos, periodo), filtrarPeriodo(despesas, periodo)), {
+    faturamentoCentavos: 600, despesasCentavos: 1000, diferencaCentavos: -400,
+  })
+})
+
+test('sem datas inclui tudo; limites abertos e período vazio são respeitados', () => {
+  assert.equal(filtrarPeriodo(fechamentos, { inicio: '', fim: '' }).length, 2)
+  assert.equal(filtrarPeriodo(fechamentos, { inicio: '2026-11-07', fim: '' }).length, 1)
+  assert.equal(filtrarPeriodo(fechamentos, { inicio: '', fim: '2026-11-06' }).length, 1)
+  const vazio = filtrarPeriodo(fechamentos, { inicio: '2026-12-01', fim: '' })
+  assert.deepEqual(resumirDashboard(vazio, []), {
+    faturamentoCentavos: 0, despesasCentavos: 0, diferencaCentavos: 0,
+  })
+})
+
+test('datas inválidas e período invertido não incluem lançamentos', () => {
+  for (const periodo of [
+    { inicio: '2026-11-08', fim: '2026-11-07' },
+    { inicio: '2026-02-30', fim: '' },
+    { inicio: '', fim: '07/11/2026' },
+  ]) {
+    assert.equal(periodoValido(periodo), false)
+    assert.deepEqual(filtrarPeriodo(fechamentos, periodo), [])
+  }
+})
+
+test('falha em uma fonte não vira zero nem esconde o total da outra', () => {
+  assert.deepEqual(resumirDashboard(fechamentos, null), {
+    faturamentoCentavos: 6600, despesasCentavos: null, diferencaCentavos: null,
+  })
+  assert.deepEqual(resumirDashboard(null, despesas), {
+    faturamentoCentavos: null, despesasCentavos: 1500, diferencaCentavos: null,
+  })
+})
+
+test('somas inseguras bloqueiam o resultado derivado', () => {
+  assert.equal(resumirDashboard([
+    { ...fechamentos[0], dinheiroCentavos: Number.MAX_SAFE_INTEGER },
+  ], despesas).diferencaCentavos, null)
+  assert.deepEqual(resumirDashboard(fechamentos, [
+    { ...despesas[0], valorCentavos: Number.MAX_SAFE_INTEGER }, despesas[1],
+  ]), { faturamentoCentavos: 6600, despesasCentavos: null, diferencaCentavos: null })
+})
