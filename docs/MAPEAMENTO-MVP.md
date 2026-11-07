@@ -1,5 +1,19 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Atualização — 07/11/2026
+
+Entrega atual: Despesas aprovado pelo usuário e integrado ao Dashboard. Filtro único inclusivo para faturamento, despesas, diferença e listas recentes; valores negativos, vazio, falha parcial de fonte e limites de soma tratados. Dezoito testes e build aprovados; fluxo integrado conferido no Edge headless, incluindo edição dos módulos e recuperação de falha, com largura 375 px sem rolagem horizontal. Ver ANDAMENTO.md. Evolução gráfica por período, exclusão de despesas, Contas a pagar e backend ainda pendentes. Os parágrafos e percentuais abaixo são o histórico de avaliações anteriores, não uma medição atual.
+
+Entrega mais recente: usuário aprovou Fechamentos para esta etapa; Despesas implementado com cadastro, edição/cancelamento, persistência local, múltiplos registros por data, filtro e total do período. Treze testes e build aprovados; fluxo conferido no Edge headless, incluindo erros de escrita, persistência e largura 375 px. Ver ANDAMENTO.md. Próximo bloco passa a ser integração de Despesas no Dashboard com período comum. Exclusão de despesas, Dashboard integrado, API e banco não foram implementados nesta entrega. As avaliações abaixo são históricas e não representam o código atual de Despesas.
+
+Complemento solicitado e implementado: excluir fechamento por data com confirmação, cancelamento, tratamento de erro e encerramento da edição correspondente. Requisito registrado em PROJETO.md. Oito testes e build aprovados; fluxo de exclusão conferido no Edge headless com dados fictícios, inclusive lista/Dashboard e erro de remoção. Detalhes e limites em ANDAMENTO.md; não equivale a homologação completa de todos os fluxos ou celular físico.
+
+Implementadas as pendências de código da etapa 1: edição ao repetir data, calendário/chave consistentes, totais seguros em centavos, componentes no histórico e filtro por período. Formulário ajustado para uma/três colunas e foco ao editar. Cinco testes automatizados, TypeScript e build aprovados; revisão de navegador/mobile pendente, sem declarar a Sprint 1 encerrada.
+
+Próximo bloco: Despesas com cadastro, edição, persistência e filtro; depois Dashboard com período comum. Contas a pagar continua dependendo da regra de baixa sem dupla contagem. Preferência para banco futuro: PostgreSQL no Neon; integração não iniciada.
+
+O percentual de 30% abaixo é a referência de 05/11, não uma medição atual. Não recalculado sem conferir os novos fluxos no navegador. Ler as pendências da etapa 1 junto desta atualização.
+
 Avaliação em 05/11/2026. Prazo informado pelo usuário: final de novembro de 2026.
 
 ## Estimativa de progresso

@@ -40,6 +40,7 @@ Regras:
 - Valores não negativos; campos vazios tratados com cuidado.
 - Uma data corresponde a um fechamento no MVP.
 - Permitir consultar e editar fechamentos anteriores.
+- Permitir excluir um fechamento cadastrado por engano, com confirmação da data e do total e opção de cancelar (solicitado pelo responsável em 07/11/2026). Atualizar histórico e indicadores; encerrar a edição se o registro excluído estiver aberto.
 - Total não é digitado manualmente.
 - Na fase inicial, salvar no navegador apenas como protótipo; avisar que esses dados podem ser perdidos e não devem ser usados para controle financeiro real.
 

@@ -14,12 +14,27 @@ Desenvolver um MVP de gestão financeira simples para a Peixaria Golfinho, um pe
 ## Organização do repositório
 Usar um único repositório (monorepo): `frontend/` para React e, quando necessário, `backend/` para FastAPI. Manter `docs/` para requisitos e decisões. Não criar estruturas ou abstrações sem necessidade. Ler `docs/PROJETO.md` antes de implementar funcionalidades.
 
+## Organização profissional e continuidade
+- Tratar o projeto como software real que será mantido e poderá ser reutilizado no futuro. Seguir [docs/CONVENCOES.md](docs/CONVENCOES.md).
+- Organizar por responsabilidade: páginas coordenam a tela; componentes apresentam partes da interface; serviços acessam dados; tipos definem contratos; utilitários contêm funções independentes. Não concentrar tudo numa página.
+- Evitar arquivos de centenas de linhas com responsabilidades distintas e JSX comprimido. Separar quando melhorar entendimento e manutenção, sem criar pastas, componentes ou abstrações apenas para cumprir limite de linhas.
+- Extrair partes reutilizáveis quando houver repetição real; manter regras específicas do negócio identificáveis. Não generalizar prematuramente para um produto futuro.
+- Antes de implementar, explicar brevemente o bloco e os arquivos envolvidos. Ao concluir, apresentar arquivos criados/alterados, responsabilidades, fluxo de dados, como testar e limitações. O usuário quer acompanhar e compreender mesmo delegando a implementação.
+
+## Commits
+- Usar Conventional Commits: `tipo(escopo): descrição`, com escopo opcional e descrição curta em português.
+- Tipos: `feat` para funcionalidade; `fix` para correção; `refactor` para reorganização sem mudar comportamento; `docs` para documentação; `test` para testes; `style` para formatação de código; `chore` para manutenção; `build` para ferramentas/dependências de build; `ci` para automações de integração; `perf` para desempenho. Mudanças visuais de produto usam `feat` ou `fix`, conforme a intenção, não `style` automaticamente.
+- Cada commit deve representar uma mudança coerente. Revisar diff e arquivos staged, preservar alterações do usuário e executar verificações pertinentes antes de commitar. Não misturar mudanças sem relação nem incluir segredos, dados reais ou artefatos gerados.
+- Não alterar histórico publicado nem executar push forçado sem autorização explícita. Registrar alterações incompatíveis com `!` e explicação no corpo quando existirem.
+- Exemplos: `feat(fechamentos): adiciona filtro por período`, `fix(fechamentos): impede duplicação por data`, `refactor(fechamentos): separa formulário e histórico`, `docs: registra convenções do projeto`.
+
 ## Stack planejada
 - Frontend: React, TypeScript, Vite e Tailwind CSS.
 - Backend futuro: Python, FastAPI e PostgreSQL.
 - Sprint 1: somente frontend; dados fictícios e persistência local temporária (localStorage), explicitamente identificados como demonstração.
 
 ## Diretrizes de implementação
+- Manter arquivos organizados por responsabilidade. Separar formulário, histórico e coordenação da página quando a tela concentrar responsabilidades; evitar arquivos extensos com lógica e interface misturadas sem necessidade. Ao entregar, explicar arquivos criados/alterados e o fluxo entre eles para o usuário manter controle.
 - Implementar uma tarefa por vez; explicar resumidamente o que mudou, quais arquivos foram criados e como testar.
 - Antes de mudanças grandes, apresentar plano curto. Evitar dependências e bibliotecas extras sem justificativa.
 - Componentes reutilizáveis quando houver repetição real; tipagem TypeScript explícita para entidades e contratos.

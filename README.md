@@ -8,15 +8,19 @@ MVP de gestão financeira para a Peixaria Golfinho, desenvolvido como projeto de
 
 - Layout responsivo com sidebar e menu mobile, em português do Brasil.
 - Páginas separadas: Dashboard, Fechamentos, Despesas e Contas a pagar.
-- Dashboard com faturamento registrado de todos os fechamentos de demonstração e lista dos cinco mais recentes.
+- Dashboard com faturamento, despesas e diferença no mesmo período; listas dos cinco fechamentos e despesas mais recentes do período.
+- Filtro inclusivo por início/fim, valores negativos, estados vazios e tratamento independente de erros das fontes.
 - Cadastro de fechamento com Data, Dinheiro, Pix e Cartão; total automático em BRL.
 - Histórico carregado ao abrir a tela e atualizado após salvar.
 - Edição por data a partir do histórico ou do botão Editar no Dashboard, com cancelamento.
-- Bloqueio de cadastro duplicado para a mesma data. A interface orienta usar Editar no histórico.
+- Bloqueio de cadastro duplicado para a mesma data, oferecendo abrir o registro existente para editar.
+- Exclusão pelo histórico com confirmação de data/total, cancelamento e atualização dos indicadores ao abrir o Dashboard.
+- Histórico com Dinheiro, Pix, Cartão e filtro por período.
 - Validação de campos obrigatórios, valores não negativos e centavos inteiros seguros.
 - Mensagens de sucesso, erro e falha de armazenamento.
+- Despesas com data, descrição e valor, cadastro, edição/cancelamento, filtro por período e total; vários registros na mesma data.
 
-Despesas e Contas a pagar são telas em construção. Os indicadores de despesas e de faturamento menos despesas ficam sem valor até a implementação desses registros. Faturamento registrado não representa lucro, saldo de caixa ou disponibilidade bancária.
+Contas a pagar está em construção. Dashboard usa exclusivamente os registros locais de demonstração. Faturamento menos despesas registradas não representa lucro, saldo de caixa ou disponibilidade bancária. Sem datas no filtro, são considerados todos os registros; ao navegar de volta à tela, o filtro volta a todas as datas.
 
 ## Rodar em outro computador
 
@@ -54,7 +58,7 @@ Quando terminar, na raiz do projeto:
 ```powershell
 git status
 git add README.md docs frontend/src
-git commit -m "Descreve a alteração realizada"
+git commit -m "feat(fechamentos): adiciona consulta por período"
 git push
 ```
 
@@ -62,24 +66,38 @@ Adicione ao `git add` outros arquivos que realmente alterou, se necessário. Con
 
 ## Stack e organização
 
+Siga as [convenções de desenvolvimento e commits](docs/CONVENCOES.md). Os commits usam Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `chore`, entre outros), e os arquivos são separados por responsabilidade.
+
 React, TypeScript, Vite e Tailwind CSS 4. Backend futuro previsto com FastAPI e PostgreSQL; ainda não implementado.
 
 ```text
 frontend/
   src/
     components/Icon.tsx             # Ícones compartilhados
-    pages/Dashboard.tsx             # Indicadores e últimos fechamentos
-    pages/Fechamentos.tsx           # Formulário, histórico e edição
-    pages/Despesas.tsx              # Tela em construção
+    pages/Dashboard.tsx             # Coordena fontes, período e erros
+    components/dashboard/          # Filtro, indicadores e lançamentos recentes
+    utils/periodo.ts                # Validação e consulta inclusiva por data
+    utils/resumoDashboard.ts        # Cálculos dos indicadores em centavos
+    pages/Fechamentos.tsx           # Coordenação dos registros e ações
+    components/fechamentos/         # Formulário, histórico e confirmação de exclusão
+    pages/Despesas.tsx              # Coordenação do cadastro e edição de despesas
+    components/despesas/           # Formulário e histórico com filtro/total
+    services/despesasStorage.ts     # Persistência local de despesas por identificador
+    types/despesas.ts               # Entidade e dados de cadastro de despesa
     pages/ContasApagar.tsx          # Tela em construção
     services/fechamentosStorage.ts  # Salvar, carregar e atualizar no navegador
     types/fechamentos.ts            # Formato de um fechamento
+    utils/financeiro.ts             # Datas, centavos e formatação de moeda
     App.tsx                        # Layout, navegação e seleção para editar
     main.tsx                       # Entrada do React
     styles.css                     # Tailwind e estilos próprios
     vite-env.d.ts                  # Tipos do Vite, incluindo imports de CSS
   package.json
   package-lock.json
+  tests/fechamentos.test.mjs        # Regras e armazenamento, incluindo exclusão
+  tests/despesas.test.mjs           # Cadastro, identidade, edição e validação
+  tests/dashboard.test.mjs          # Período comum, resultados e falhas de fonte
+  tests/suporte/modulo.mjs          # Carregamento TypeScript compartilhado nos testes
 docs/
   PROJETO.md                       # Contexto e requisitos
   ANDAMENTO.md                     # Ponto de retomada e pendências
@@ -104,6 +122,7 @@ Dentro de `frontend/`:
 
 ```powershell
 npm.cmd run typecheck
+npm.cmd test
 npm.cmd run build
 npm.cmd run preview
 ```
@@ -121,14 +140,17 @@ Para conferir o fluxo com dados fictícios:
 7. Cancele uma edição: os dados salvos devem permanecer intactos. Abra Fechamentos pela sidebar: deve iniciar um cadastro novo.
 8. Recarregue a aplicação: os registros devem continuar disponíveis no mesmo navegador e endereço.
 9. Confira entradas obrigatórias e valores negativos, além do menu mobile em largura de 375 px e da navegação por teclado.
+10. Clique em Excluir: confira data/total e cancele; o registro deve continuar salvo.
+11. Exclua um registro aberto em edição: confirme, confira o formulário limpo e abra o Dashboard para verificar o novo total. Recarregue para conferir que o registro não volta.
+12. Na mesma data de um fechamento fictício de R$ 60,00, cadastre despesas de R$ 10,50 e R$ 20,00. Filtre esse dia no Dashboard: deve mostrar R$ 60,00 / R$ 30,50 / R$ 29,50. Corrija uma despesa e volte ao Dashboard para conferir a mudança.
+13. Filtre um período sem registros: indicadores zerados e listas vazias. Inverta as datas: aviso e indicadores sem valores. Limpe os filtros para voltar a todos os registros.
 
 ## Próximos passos
 
 Consulte o [mapeamento do MVP](docs/MAPEAMENTO-MVP.md) para a avaliação de progresso, lacunas e sequência proposta até a entrega de novembro. As instruções de continuidade para o Codex ficam em `AGENTS.md`; mantenha esses arquivos no Git para usá-los nos dois computadores.
 
-- Oferecer edição diretamente ao tentar cadastrar uma data existente.
-- Validar datas de forma completa, conferir limites das somas e calcular o total do formulário a partir dos centavos.
-- Exibir também Dinheiro, Pix e Cartão nas listas; avaliar filtros por período.
+- Adicionar evolução por período ao Dashboard quando houver dados suficientes.
+- Definir o fluxo de Contas a pagar antes de implementá-lo, evitando dupla contagem de despesas na baixa.
 - Revisar mobile, acessibilidade e apresentação dos módulos ainda não implementados.
 - Validar as necessidades com a família antes de ampliar o escopo.
 
