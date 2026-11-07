@@ -1,28 +1,70 @@
-import Icon from '../components/Icon'
+import { useEffect, useState } from 'react'
+import FormularioDespesa from '../components/despesas/FormularioDespesa'
+import HistoricoDespesas from '../components/despesas/HistoricoDespesas'
+import { atualizarDespesaLocal, carregarDespesas, salvarDespesaLocal } from '../services/despesasStorage'
+import type { DadosDespesa, Despesa } from '../types/despesas'
 
-type DespesasProps = {
-  onOpenDashboard: () => void
-}
+type DespesasProps = { onOpenDashboard: () => void }
 
-export default function Despesas ({ onOpenDashboard }: DespesasProps) {
-    return (
-        <>
-        <section className="card mt-7">
-              <div className="empty-state py-12">
-                <span className="empty-icon">
-                  <Icon name={"despesas"} />
-                </span>
-                <span className="soft-badge mb-4">Em construção</span>
+export default function Despesas({ onOpenDashboard }: DespesasProps) {
+  const [despesas, setDespesas] = useState<Despesa[]>([])
+  const [selecionada, setSelecionada] = useState<Despesa | null>(null)
+  const [versaoFormulario, setVersaoFormulario] = useState(0)
+  const [erroLeitura, setErroLeitura] = useState('')
+  const [erroSalvar, setErroSalvar] = useState('')
+  const [mensagem, setMensagem] = useState('')
 
+  function carregar() {
+    try {
+      setDespesas(carregarDespesas())
+      setErroLeitura('')
+    } catch {
+      setErroLeitura('Não foi possível carregar as despesas deste navegador.')
+    }
+  }
+  useEffect(() => { carregar() }, [])
 
-                <button
-                  className="secondary-button mt-6"
-                  onClick={onOpenDashboard}
-                >
-                  Voltar ao dashboard
-                </button>
-              </div>
-            </section>
-        </>
-    )
+  function abrirFormulario(despesa: Despesa | null) {
+    setSelecionada(despesa)
+    setVersaoFormulario((versao) => versao + 1)
+    setErroSalvar('')
+    setMensagem('')
+  }
+
+  function salvar(dados: DadosDespesa) {
+    setErroSalvar('')
+    setMensagem('')
+    try {
+      if (selecionada) {
+        const resultado = atualizarDespesaLocal({ ...dados, id: selecionada.id })
+        if (resultado === 'nao-encontrado') {
+          setErroSalvar('A despesa não foi encontrada. Cancele a edição e atualize a lista.')
+          return
+        }
+      } else {
+        salvarDespesaLocal(dados)
+      }
+      abrirFormulario(null)
+      carregar()
+      setMensagem(selecionada ? 'Despesa de demonstração atualizada.' : 'Despesa de demonstração salva neste navegador.')
+    } catch {
+      setErroSalvar('Não foi possível salvar a despesa. Seus campos foram mantidos. Tente novamente.')
+    }
+  }
+
+  return (
+    <>
+      <FormularioDespesa key={versaoFormulario} despesaInicial={selecionada}
+        onSalvar={salvar} onCancelar={() => abrirFormulario(null)} />
+      {erroSalvar && <p role="alert" className="mt-4 text-red-700">{erroSalvar}</p>}
+      {mensagem && <p role="status" className="mt-4 text-ocean">{mensagem}</p>}
+      {erroLeitura ? (
+        <section className="card mt-5">
+          <p role="alert" className="text-red-700">{erroLeitura}</p>
+          <button type="button" className="secondary-button mt-3" onClick={carregar}>Tentar carregar novamente</button>
+        </section>
+      ) : <HistoricoDespesas despesas={despesas} onEditar={abrirFormulario} />}
+      <button type="button" className="secondary-button mt-6" onClick={onOpenDashboard}>Voltar ao dashboard</button>
+    </>
+  )
 }
