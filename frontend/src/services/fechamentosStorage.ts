@@ -1,6 +1,16 @@
 import type { Fechamento } from '../types/fechamentos'
+import { dataValida, somarCentavos } from '../utils/financeiro'
+
+export function excluirFechamentoLocal(data: string): 'excluido' | 'nao-encontrado' {
+  if (!dataValida(data)) throw new Error('Data inválida.')
+  const chave = `golfinho:demo:fechamento:${data}`
+  if (localStorage.getItem(chave) === null) return 'nao-encontrado'
+  localStorage.removeItem(chave)
+  return 'excluido'
+}
 
 export function salvarFechamentoLocal(fechamento: Fechamento) {
+  if (!ehFechamento(fechamento)) throw new Error('Fechamento inválido.')
   const chave = `golfinho:demo:fechamento:${fechamento.data}`
   const existente = localStorage.getItem(chave)
 
@@ -27,21 +37,13 @@ function ehFechamento(valor: unknown): valor is Fechamento {
     return false
   }
 
- const valores = [
-  valor.dinheiroCentavos,
-  valor.pixCentavos,
-  valor.cartaoCentavos,
-]
-
-return (
-  typeof valor.data === 'string' &&
-  valores.every(
-    (centavos) =>
-      typeof centavos === 'number' &&
-      Number.isSafeInteger(centavos) &&
-      centavos >= 0
+  const valores = [valor.dinheiroCentavos, valor.pixCentavos, valor.cartaoCentavos]
+  return (
+    typeof valor.data === 'string' &&
+    dataValida(valor.data) &&
+    valores.every((centavos) => typeof centavos === 'number') &&
+    somarCentavos(valores as number[]) !== null
   )
-)
 }
 
 export function carregarFechamentos(): Fechamento[] {
@@ -64,7 +66,7 @@ export function carregarFechamentos(): Fechamento[] {
     try {
       const registro: unknown = JSON.parse(texto)
 
-      if (ehFechamento(registro)) {
+      if (ehFechamento(registro) && chave === `${prefixo}${registro.data}`) {
         fechamentos.push(registro)
       }
     } catch {
@@ -76,6 +78,7 @@ export function carregarFechamentos(): Fechamento[] {
 }
 
 export function atualizarFechamentoLocal(fechamento: Fechamento) {
+  if (!ehFechamento(fechamento)) throw new Error('Fechamento inválido.')
   const chave = `golfinho:demo:fechamento:${fechamento.data}`
 
   if (localStorage.getItem(chave) === null) {

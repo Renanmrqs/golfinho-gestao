@@ -48,6 +48,11 @@
   .primary-button:hover { background: #d0faf4; }
   .secondary-button { background: #ecf4f7; color: #215870; }
   .secondary-button:hover { background: #dceef3; }
+  .form-input { display: block; width: 100%; min-width: 0; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; background: white; }
+  .danger-button { display: inline-flex; align-items: center; justify-content: center; padding: 12px 16px; border-radius: 8px; background: #fff1f2; color: #b42335; font-size: 12px; font-weight: 650; }
+  .danger-button:hover { background: #ffe0e5; }
+  .confirmation-dialog { margin: auto; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; border: 1px solid #e3eaf0; border-radius: 12px; padding: 24px; background: white; color: #18354b; box-shadow: 0 20px 60px #102d4633; }
+  .confirmation-dialog::backdrop { background: #102d4680; }
   .ocean-decoration { position: absolute; right: -45px; bottom: -50px; transform: rotate(-15deg); color: #5dbabc30; }
   .ocean-decoration svg { width: 330px; height: 330px; stroke-width: .5; }
   .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
