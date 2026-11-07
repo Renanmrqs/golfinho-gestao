@@ -1,5 +1,25 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Próxima sessão — ajustes aprovados após revisão de 07/11/2026
+
+O usuário pediu registrar esta revisão para o Codex executar os ajustes na próxima sessão. Priorizar os quatro itens abaixo, um bloco coerente por vez, conferindo o código atualizado antes de implementar. São pendências, não funcionalidades já entregues.
+
+1. **Excluir despesas manuais:** adicionar ação com confirmação/cancelamento, tratamento de falhas e atualização da lista e do Dashboard. Não permitir excluir diretamente despesas derivadas de contas pagas; manter o gerenciamento pela conta de origem.
+2. **Proteger formulários com alterações não salvas:** ao trocar de módulo ou selecionar outro registro, confirmar o descarte e permitir continuar preenchendo. Cobrir criação e edição nos três formulários; avaliar também recarregar/fechar a aba com o mecanismo apropriado do navegador. Não exibir confirmação quando nada foi alterado ou após salvar/cancelar.
+3. **Preservar filtros durante a navegação:** manter o período do Dashboard ao sair e voltar, e os filtros dos históricos durante a mesma sessão de navegação. Não é necessário persistir filtros permanentemente nem criar uma biblioteca de estado apenas para isso.
+4. **Abrir a conta vinculada diretamente:** em Despesas, “Gerenciar conta” deve levar à conta correspondente por `origemContaId`, identificando-a e oferecendo as ações permitidas para sua situação. Hoje abre somente a página geral. Tratar conta ausente e filtros que poderiam ocultá-la, preservando a regra de desfazer pagamento antes de editar conta paga.
+
+Verificar fluxos integrados, teclado/foco, cancelamento, falhas de armazenamento e tela estreita conforme cada alteração. Acrescentar testes relevantes e executar testes e build. Atualizar este registro conforme os itens forem concluídos.
+
+### Evidências e contexto da revisão
+
+- Revisão do código da `main` no commit `850abaa3ed447e3433501a9dbea193e2a77b8db7`.
+- Nesta revisão foram executados `npm ci --ignore-scripts --no-audit --no-fund`, `npm test` (26 testes aprovados) e `npm run build` (TypeScript e Vite aprovados), com Node 24.22.1.
+- Não houve nova validação visual em navegador ou celular nesta revisão. Evidências de Edge headless em seções anteriores pertencem a sessões anteriores.
+- O usuário concluiu as 8/8 etapas do DreamShaper e enviou os registros acadêmicos; isso não significa aprovação docente. Agora deseja continuar o produto para uso real da família na peixaria.
+- Após os ajustes do frontend, planejar API FastAPI, PostgreSQL, acesso/autorização, backup e restauração antes de usar dados financeiros reais. A persistência atual continua local e demonstrativa. Não ampliar o escopo para novos módulos nesta tarefa.
+
+
 ## Atualização — 07/11/2026
 
 Última entrega: Contas a pagar implementado com cadastro, edição, consulta por vencimento/situação, pagamento, reversão e exclusão pendente. Pagamentos projetam despesas vinculadas sem cópia, consumidas pelo Dashboard; regras propostas em CONTAS-A-PAGAR.md, ainda a validar com a peixaria. Vinte e seis testes e build aprovados; fluxo integrado, erros, persistência e largura 375 px conferidos no Edge headless. Quatro módulos com fluxos demonstrativos, ainda com pendências de revisão, evolução do Dashboard e exclusão de despesas manuais; não declarar MVP/produção ou homologação completa. Banco/API não iniciados. Os registros abaixo são históricos.
