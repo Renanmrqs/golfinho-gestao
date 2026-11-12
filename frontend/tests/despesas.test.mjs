@@ -6,7 +6,7 @@ const financeiroUrl = await modulo(new URL('../src/utils/financeiro.ts', import.
 const storageUrl = await modulo(new URL('../src/services/despesasStorage.ts', import.meta.url), [
   ["'../utils/financeiro'", JSON.stringify(financeiroUrl)],
 ])
-const { salvarDespesaLocal, atualizarDespesaLocal, carregarDespesas } = await import(storageUrl)
+const { salvarDespesaLocal, atualizarDespesaLocal, excluirDespesaLocal, carregarDespesas } = await import(storageUrl)
 const registros = new Map()
 const dados = { data: '2026-11-07', descricao: 'Embalagens fictícias', valorCentavos: 1050 }
 
@@ -17,6 +17,7 @@ beforeEach(() => {
     key: (indice) => [...registros.keys()][indice] ?? null,
     getItem: (chave) => registros.get(chave) ?? null,
     setItem: (chave, valor) => registros.set(chave, valor),
+    removeItem: (chave) => registros.delete(chave),
   } })
 })
 
@@ -59,5 +60,23 @@ test('falha de escrita preserva despesa anterior e é propagada para a página',
   const despesa = salvarDespesaLocal(dados)
   localStorage.setItem = () => { throw new Error('QuotaExceededError') }
   assert.throws(() => atualizarDespesaLocal({ ...despesa, valorCentavos: 999 }), /QuotaExceededError/)
+  assert.deepEqual(carregarDespesas(), [despesa])
+})
+
+
+test('exclusão manual remove apenas a despesa escolhida e tolera registro ausente', () => {
+  const primeira = salvarDespesaLocal(dados)
+  const segunda = salvarDespesaLocal(dados)
+  assert.equal(excluirDespesaLocal(primeira), 'excluido')
+  assert.deepEqual(carregarDespesas(), [segunda])
+  assert.equal(excluirDespesaLocal(primeira), 'nao-encontrado')
+})
+
+test('exclusão bloqueia despesas vinculadas e preserva registro em falha de armazenamento', () => {
+  const despesa = salvarDespesaLocal(dados)
+  assert.throws(() => excluirDespesaLocal({ ...despesa, origemContaId: 'conta-ficticia' }))
+  assert.throws(() => excluirDespesaLocal({ ...despesa, id: 'conta-ficticia' }))
+  localStorage.removeItem = () => { throw new Error('SecurityError') }
+  assert.throws(() => excluirDespesaLocal(despesa), /SecurityError/)
   assert.deepEqual(carregarDespesas(), [despesa])
 })

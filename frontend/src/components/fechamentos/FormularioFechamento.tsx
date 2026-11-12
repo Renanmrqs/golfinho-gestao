@@ -1,4 +1,5 @@
 ﻿import Icon from '../Icon'
+import { useFormularioProtegido, useConfirmarDescarte } from '../../hooks/SessaoNavegacao'
 import { useEffect, useRef, useState } from 'react'
 import { dataValida, paraCentavos, somarCentavos, moeda } from '../../utils/financeiro'
 import type { FormEvent } from 'react'
@@ -29,6 +30,8 @@ export default function FormularioFechamento({
   const [cartao, setCartao] = useState(
     fechamentoInicial ? (fechamentoInicial.cartaoCentavos / 100).toFixed(2) : ''
   )
+  const marcarBase = useFormularioProtegido([data, dinheiro, pix, cartao])
+  const confirmarDescarte = useConfirmarDescarte()
   const [dataEmEdicao, setDataEmEdicao] = useState<string | null>(fechamentoInicial?.data ?? null)
   const [erro, setErro] = useState('')
   const [mensagem, setMensagem] = useState('')
@@ -89,6 +92,7 @@ export default function FormularioFechamento({
         }
       }
 
+      marcarBase(['', '', '', ''])
       setDataEmEdicao(null)
       onEdicaoAlterada(null)
       setData('')
@@ -108,6 +112,8 @@ export default function FormularioFechamento({
   }
 
   function iniciarEdicao(fechamento: Fechamento) {
+    if (!confirmarDescarte()) return
+    marcarBase([fechamento.data, (fechamento.dinheiroCentavos / 100).toFixed(2), (fechamento.pixCentavos / 100).toFixed(2), (fechamento.cartaoCentavos / 100).toFixed(2)])
     onEdicaoAlterada(fechamento.data)
     setDuplicado(null)
     setDataEmEdicao(fechamento.data)
@@ -121,6 +127,7 @@ export default function FormularioFechamento({
   }
 
   function cancelarEdicao() {
+    marcarBase(['', '', '', ''])
     onEdicaoAlterada(null)
     setDuplicado(null)
     setDataEmEdicao(null)

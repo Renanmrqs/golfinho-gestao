@@ -1,16 +1,17 @@
-import { useState } from 'react'
+import { useFiltroSessao } from '../../hooks/SessaoNavegacao'
 import type { Despesa } from '../../types/despesas'
 import { dataValida, moeda, somarCentavos } from '../../utils/financeiro'
 
 type HistoricoDespesasProps = {
   despesas: Despesa[]
   onEditar: (despesa: Despesa) => void
-  onOpenContas: () => void
+  onOpenContas: (id: string) => void
+  onExcluir: (despesa: Despesa) => void
 }
 
-export default function HistoricoDespesas({ despesas, onEditar, onOpenContas }: HistoricoDespesasProps) {
-  const [inicio, setInicio] = useState('')
-  const [fim, setFim] = useState('')
+export default function HistoricoDespesas({ despesas, onEditar, onOpenContas, onExcluir }: HistoricoDespesasProps) {
+  const [inicio, setInicio] = useFiltroSessao('despesas.inicio', '')
+  const [fim, setFim] = useFiltroSessao('despesas.fim', '')
   const periodoInvalido = Boolean(
     (inicio && !dataValida(inicio)) || (fim && !dataValida(fim)) || (inicio && fim && inicio > fim)
   )
@@ -61,10 +62,14 @@ export default function HistoricoDespesas({ despesas, onEditar, onOpenContas }: 
                   </div>
                   <strong>{moeda(despesa.valorCentavos)}</strong>
                   <button type="button" className="secondary-button"
-                    onClick={() => despesa.origemContaId ? onOpenContas() : onEditar(despesa)}
+                    onClick={() => despesa.origemContaId ? onOpenContas(despesa.origemContaId) : onEditar(despesa)}
                     aria-label={`${despesa.origemContaId ? 'Gerenciar conta de' : 'Editar despesa'} ${despesa.descricao}`}>
                     {despesa.origemContaId ? 'Gerenciar conta' : 'Editar'}
                   </button>
+                  {!despesa.origemContaId && (
+                    <button type="button" className="danger-button" onClick={() => onExcluir(despesa)}
+                      aria-label={`Excluir despesa ${despesa.descricao}`}>Excluir</button>
+                  )}
                 </li>
               ))}
             </ul>

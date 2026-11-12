@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import type { ContaPagar, DadosConta } from '../../types/contas'
 import { dataValida, paraCentavos } from '../../utils/financeiro'
 import Icon from '../Icon'
+import { useFormularioProtegido } from '../../hooks/SessaoNavegacao'
 
 type FormularioContaProps = {
   contaInicial: ContaPagar | null
@@ -15,6 +16,7 @@ export default function FormularioConta({ contaInicial, onSalvar, onCancelar }: 
   const [vencimento, setVencimento] = useState(contaInicial?.vencimento ?? '')
   const [valor, setValor] = useState(contaInicial
     ? `${Math.floor(contaInicial.valorCentavos / 100)}.${String(contaInicial.valorCentavos % 100).padStart(2, '0')}` : '')
+  useFormularioProtegido([vencimento, descricao, valor])
   const [erro, setErro] = useState('')
   const descricaoInput = useRef<HTMLInputElement>(null)
   useEffect(() => { if (contaInicial) descricaoInput.current?.focus() }, [contaInicial])

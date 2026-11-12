@@ -1,3 +1,4 @@
+import { useConfirmarDescarte } from '../hooks/SessaoNavegacao'
 import { useEffect, useRef, useState } from 'react'
 import FormularioFechamento from '../components/fechamentos/FormularioFechamento'
 import HistoricoFechamentos from '../components/fechamentos/HistoricoFechamentos'
@@ -33,7 +34,10 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial }: Fech
 
   useEffect(() => { atualizarHistorico() }, [])
 
+  const confirmarDescarte = useConfirmarDescarte()
+
   function editar(fechamento: Fechamento) {
+    if (!confirmarDescarte()) return
     setMensagem('')
     setDataEmEdicao(fechamento.data)
     setSelecionado(fechamento)

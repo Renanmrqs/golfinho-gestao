@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon'
+import { useFiltroSessao } from '../hooks/SessaoNavegacao'
 import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboard'
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
 import LancamentosRecentes from '../components/dashboard/LancamentosRecentes'
@@ -22,7 +23,7 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
   const [carregando, setCarregando] = useState(true)
   const [erroFechamentos, setErroFechamentos] = useState('')
   const [erroDespesas, setErroDespesas] = useState('')
-  const [periodo, setPeriodo] = useState<Periodo>({ inicio: '', fim: '' })
+  const [periodo, setPeriodo] = useFiltroSessao<Periodo>('dashboard.periodo', { inicio: '', fim: '' })
   const valido = periodoValido(periodo)
   const fechamentosFiltrados = fechamentos === null ? null : filtrarPeriodo(fechamentos, periodo)
   const despesasFiltradas = despesas === null ? null : filtrarPeriodo(despesas, periodo)

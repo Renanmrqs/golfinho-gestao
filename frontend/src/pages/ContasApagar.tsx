@@ -1,4 +1,7 @@
+import { useConfirmarDescarte } from '../hooks/SessaoNavegacao'
 import { useEffect, useRef, useState } from 'react'
+import ItemConta from '../components/contas/ItemConta'
+import { hojeBrasil } from '../utils/contas'
 import FormularioConta from '../components/contas/FormularioConta'
 import HistoricoContas from '../components/contas/HistoricoContas'
 import DialogoAcaoConta from '../components/contas/DialogoAcaoConta'
@@ -9,9 +12,9 @@ import {
   excluirContaLocal, pagarContaLocal, salvarContaLocal,
 } from '../services/contasStorage'
 
-type ContasApagarProps = { onOpenDashboard: () => void }
+type ContasApagarProps = { onOpenDashboard: () => void; contaSelecionadaId: string | null }
 
-export default function ContasApagar({ onOpenDashboard }: ContasApagarProps) {
+export default function ContasApagar({ onOpenDashboard, contaSelecionadaId }: ContasApagarProps) {
   const [contas, setContas] = useState<ContaPagar[]>([])
   const [selecionada, setSelecionada] = useState<ContaPagar | null>(null)
   const [versao, setVersao] = useState(0)
@@ -21,6 +24,8 @@ export default function ContasApagar({ onOpenDashboard }: ContasApagarProps) {
   const [erroAcao, setErroAcao] = useState('')
   const [mensagem, setMensagem] = useState('')
   const historico = useRef<HTMLDivElement>(null)
+
+  const confirmarDescarte = useConfirmarDescarte()
 
   function carregar() {
     try {
@@ -80,8 +85,24 @@ export default function ContasApagar({ onOpenDashboard }: ContasApagarProps) {
     }
   }
 
+  const contaVinculada = contas.find((conta) => conta.id === contaSelecionadaId)
+  const vinculada = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (contaSelecionadaId && !erroLeitura) vinculada.current?.focus()
+  }, [contaSelecionadaId, contas, erroLeitura])
+
   return (
     <>
+      {contaSelecionadaId && !erroLeitura && (
+        <section ref={vinculada} tabIndex={-1} className="card mt-7" aria-labelledby="conta-vinculada-titulo">
+          <h2 id="conta-vinculada-titulo">Conta vinculada à despesa</h2>
+          <p className="mt-2 text-sm text-muted">Este registro aparece aqui independentemente dos filtros do histórico.</p>
+          {contaVinculada ? (
+            <ul><ItemConta conta={contaVinculada} hoje={hojeBrasil()}
+              onEditar={(conta) => { if (confirmarDescarte()) abrirFormulario(conta) }} onAcao={solicitarAcao} /></ul>
+          ) : <p role="status" className="mt-4">A conta vinculada não foi encontrada. Ela pode ter sido excluída neste navegador.</p>}
+        </section>
+      )}
       <FormularioConta key={versao} contaInicial={selecionada} onSalvar={salvar}
         onCancelar={() => abrirFormulario(null)} />
       {erroSalvar && <p role="alert" className="mt-4 text-red-700">{erroSalvar}</p>}
@@ -92,7 +113,7 @@ export default function ContasApagar({ onOpenDashboard }: ContasApagarProps) {
             <p role="alert" className="text-red-700">{erroLeitura}</p>
             <button type="button" className="secondary-button mt-3" onClick={carregar}>Tentar carregar novamente</button>
           </section>
-        ) : <HistoricoContas contas={contas} onEditar={abrirFormulario} onAcao={solicitarAcao} />}
+        ) : <HistoricoContas contas={contas} onEditar={(conta) => { if (confirmarDescarte()) abrirFormulario(conta) }} onAcao={solicitarAcao} />}
       </div>
       {acao && <DialogoAcaoConta acao={acao} erro={erroAcao} onConfirmar={confirmarAcao}
         onCancelar={() => setAcao(null)} />}

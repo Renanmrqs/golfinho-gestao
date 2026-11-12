@@ -60,3 +60,14 @@ export function atualizarDespesaLocal(despesa: Despesa): 'atualizado' | 'nao-enc
   localStorage.setItem(chave, JSON.stringify({ ...despesa, descricao: despesa.descricao.trim() }))
   return 'atualizado'
 }
+
+export function excluirDespesaLocal(despesa: Despesa): 'excluido' | 'nao-encontrado' {
+  if (despesa.origemContaId || despesa.id.startsWith('conta-')) {
+    throw new Error('Gerencie o pagamento pela conta de origem.')
+  }
+  if (!ehDespesa(despesa)) throw new Error('Despesa inválida.')
+  const chave = `${prefixo}${despesa.id}`
+  if (localStorage.getItem(chave) === null) return 'nao-encontrado'
+  localStorage.removeItem(chave)
+  return 'excluido'
+}

@@ -1,5 +1,6 @@
 ﻿import { useState } from 'react'
 import Icon from './components/Icon'
+import { useConfirmarDescarte } from './hooks/SessaoNavegacao'
 import Dashboard from './pages/Dashboard'
 import Fechamentos from './pages/Fechamentos'
 import Despesas from './pages/Despesas'
@@ -35,16 +36,21 @@ export default function App() {
   const [page, setPage] = useState<Page>('dashboard')
   const [menuOpen, setMenuOpen] = useState(false)
   const [fechamentoSelecionado, setFechamentoSelecionado] = useState<Fechamento | null>(null)
+  const confirmarDescarte = useConfirmarDescarte()
+  const [contaSelecionadaId, setContaSelecionadaId] = useState<string | null>(null)
   const current = navigation.find((item) => item.id === page)!
 
   function navigate(next: Page) {
+    if (!confirmarDescarte()) return false
+    setContaSelecionadaId(null)
     setFechamentoSelecionado(null)
     setPage(next)
     setMenuOpen(false)
+    return true
   }
 
   function abrirEdicao(fechamento: Fechamento) {
-    navigate('fechamentos')
+    if (!navigate('fechamentos')) return
     setFechamentoSelecionado(fechamento)
   }
 
@@ -154,11 +160,11 @@ export default function App() {
           )}
 
           {page === 'despesas' && (
-            <Despesas onOpenDashboard={() => navigate('dashboard')} onOpenContas={() => navigate('contas')} />
+            <Despesas onOpenDashboard={() => navigate('dashboard')} onOpenContas={(id) => { if (navigate('contas')) setContaSelecionadaId(id) }} />
           )}
 
           {page === 'contas' && (
-            <ContasApagar onOpenDashboard={() => navigate('dashboard')} />
+            <ContasApagar contaSelecionadaId={contaSelecionadaId} onOpenDashboard={() => navigate('dashboard')} />
           )}
           <footer className="page-footer">
             Golfinho Gestão <span>Feito para simplificar o dia a dia.</span>

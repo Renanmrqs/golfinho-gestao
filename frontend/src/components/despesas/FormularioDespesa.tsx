@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import type { DadosDespesa, Despesa } from '../../types/despesas'
 import { dataValida, paraCentavos } from '../../utils/financeiro'
 import Icon from '../Icon'
+import { useFormularioProtegido } from '../../hooks/SessaoNavegacao'
 
 type FormularioDespesaProps = {
   despesaInicial: Despesa | null
@@ -16,6 +17,7 @@ export default function FormularioDespesa({ despesaInicial, onSalvar, onCancelar
   const [valor, setValor] = useState(despesaInicial
     ? `${Math.floor(despesaInicial.valorCentavos / 100)}.${String(despesaInicial.valorCentavos % 100).padStart(2, '0')}`
     : '')
+  useFormularioProtegido([data, descricao, valor])
   const [erro, setErro] = useState('')
   const descricaoInput = useRef<HTMLInputElement>(null)
 

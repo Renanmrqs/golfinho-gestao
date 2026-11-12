@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useFiltroSessao } from '../../hooks/SessaoNavegacao'
 import type { Fechamento } from '../../types/fechamentos'
 import { dataValida, moeda } from '../../utils/financeiro'
 
@@ -9,8 +9,8 @@ type HistoricoFechamentosProps = {
 }
 
 export default function HistoricoFechamentos({ fechamentos, onEditar, onExcluir }: HistoricoFechamentosProps) {
-  const [inicio, setInicio] = useState('')
-  const [fim, setFim] = useState('')
+  const [inicio, setInicio] = useFiltroSessao('fechamentos.inicio', '')
+  const [fim, setFim] = useFiltroSessao('fechamentos.fim', '')
   const periodoInvalido = Boolean(
     (inicio && !dataValida(inicio)) || (fim && !dataValida(fim)) || (inicio && fim && inicio > fim)
   )

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useFiltroSessao } from '../../hooks/SessaoNavegacao'
 import type { ContaPagar } from '../../types/contas'
 import { hojeBrasil, situacaoConta } from '../../utils/contas'
 import { moeda, somarCentavos } from '../../utils/financeiro'
@@ -13,9 +13,9 @@ type HistoricoContasProps = {
 }
 
 export default function HistoricoContas({ contas, onEditar, onAcao }: HistoricoContasProps) {
-  const [inicio, setInicio] = useState('')
-  const [fim, setFim] = useState('')
-  const [situacao, setSituacao] = useState('todas')
+  const [inicio, setInicio] = useFiltroSessao('contas.inicio', '')
+  const [fim, setFim] = useFiltroSessao('contas.fim', '')
+  const [situacao, setSituacao] = useFiltroSessao('contas.situacao', 'todas')
   const periodo = { inicio, fim }
   const valido = periodoValido(periodo)
   const hoje = hojeBrasil()
