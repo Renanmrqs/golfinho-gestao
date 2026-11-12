@@ -1,6 +1,64 @@
-﻿# Andamento — Golfinho Gestão
+# Andamento — Golfinho Gestão
 
-## Próxima sessão — ajustes aprovados após revisão de 07/11/2026
+## Revisão para envio ao Git — 12/11/2026
+
+Responsável confirmou que este PC contém a versão mais atual e pediu enviar o trabalho existente, sem ajustes funcionais. Remoto consultado com `git fetch origin`: HEAD e origin/main sem divergência antes dos commits; pull dispensado por não haver novidades e haver alterações locais preservadas.
+
+Verificado nesta sessão: backend com 12 testes aprovados e dois de PostgreSQL ignorados por ausência de conexão de teste; Ruff check e formatação aprovados, pip check sem conflitos. Frontend com 28 testes aprovados e build TypeScript/Vite aprovado, após repetir a execução com permissão de acesso aos arquivos. Node padrão 20.13.1 continua abaixo do requisito >=22.12.0; atualização do ambiente permanece pendente. Não houve nova verificação visual, inicialização de Docker ou migração aplicada. Aviso de descontinuação do TestClient/HTTPX permanece.
+
+Entrega preserva somente a fundação da API: configuração, conexão, modelos, migração e rotas de saúde. Autenticação, operações financeiras HTTP, auditoria transacional e integração React/API ainda não implementadas. Preparados commits separados para os ajustes existentes do frontend e a base/documentação do backend. Confirmar o resultado do push no Git antes de trocar de computador.
+
+
+## Fundação do backend — 09/11/2026
+
+Usuário autorizou implementar e explicar em blocos, depois pediu um PostgreSQL local via Docker e limitou esta sessão à fundação por estar cansado. Não avançar silenciosamente para autenticação ou fluxo financeiro completo antes de ele retomar a revisão.
+
+Criado `backend/`: pyproject e lock de versões resolvidas; .venv local ignorada no Git; aplicação FastAPI via factory/lifespan; configuração Pydantic Settings; conexão PostgreSQL/psycopg e dependência de sessão; modelos SQLAlchemy de perfis, fechamentos e eventos; Alembic configurado e migração 0001; rotas /health e /health/ready; testes e README com roteiro minucioso de leitura, execução e limites. O Compose usa PostgreSQL 18 em 127.0.0.1:55432, volume nomeado e credenciais fictícias exclusivas de teste, com base separada golfinho_test. Nenhum perfil ou dado financeiro real inserido. Não há serviços/rotas financeiras, autenticação ou ligação do React à API. A tabela de eventos, sozinha, não implementa auditoria transacional.
+
+Verificado nesta entrega: instalação no ambiente isolado Python 3.14.2; 12 testes sem banco aprovados; 2 testes PostgreSQL preparados e ignorados por falta de conexão; Ruff check/formatação aprovados; pip check sem conflitos; Alembic gera SQL de upgrade da migração 0001 sem conectar; docker compose config --quiet aprovado. Aviso de descontinuação de HTTPX no TestClient emitido pela dependência e documentado; não foi suprimido. Build/testes do frontend NÃO foram reexecutados neste bloco, pois suas alterações pertencem aos blocos anteriores.
+
+Docker Desktop instalado foi iniciado com autorização, mas o engine não subiu: resposta “Docker Desktop is unable to start”; logs indicam hasNoVirtualization: true. Nenhum container/banco criado, imagem não baixada, migração não aplicada, testes de constraints/rollback/metadata em PostgreSQL NÃO executados. Não afirmar que o banco está funcionando. Não alterar BIOS/recursos do Windows nem reiniciar o PC automaticamente. Retomar diagnóstico de virtualização/WSL com o responsável; configuração exata a verificar, sem presumir causa única. Depois subir Compose, aplicar migração, verificar alembic current/check e rodar testes na base local de teste.
+
+Retomada: ler backend/README.md na ordem recomendada com o usuário; resolver banco local; executar testes ignorados; depois desenhar/implementar autenticação e perfil, serviço/contrato/rotas de Fechamentos e integração ponta a ponta. Módulo Fechamentos NÃO concluído no servidor. Revisão visual futura continua adiada. README principal/PROJETO atualizados para refletir fundação existente; percentuais antigos não recalculados. Alterações locais acumuladas nesta sessão ainda sem commit/push. Revisar e enviar antes de trocar de computador.
+
+
+## Contrato e tabelas de Fechamentos — 09/11/2026
+
+Usuário autorizou o próximo bloco de desenho após aprovar acesso com sessão mantida, seleção dos quatro perfis, exclusão com histórico e primeira versão online. Produzido [API-FECHAMENTOS.md](API-FECHAMENTOS.md): tabelas propostas de perfis, fechamentos e eventos; valores em centavos; total calculado; data imutável em edição; versão para conflitos; operações HTTP, filtros/paginação, erros e critérios de aceite. Recadastro após exclusão proposto com novo ID e índice único parcial por data ativa. Datas futuras continuam sem novo bloqueio nesta proposta; regra comercial ainda a definir. Mecanismo de autenticação/expiração/recuperação permanece pendente, sem bypass de produção.
+
+Usuário considera o frontend visualmente genérico e quer identidade própria; redesign explicitamente adiado. PROJETO.md atualizado para não tratar visual atual como aprovação definitiva. Nenhum backend/tabela/migração criado ou executado, nenhum teste novo rodado neste bloco documental. Próximo bloco: implementação da base e do primeiro fluxo conforme o contrato, sem publicar dados reais antes de autenticação e recuperação dos dados. Homologação integrada dos ajustes anteriores do frontend continua parcial. Alterações seguem locais, sem commit/push.
+
+
+## Decisões confirmadas na conversa — 09/11/2026
+
+Confirmados FastAPI e quatro perfis de sócios com permissões operacionais iguais. Primeiro acesso autenticado com sessão mantida no navegador/aparelho; depois seleção do nome e opção de trocar perfil. Nome selecionado registra autoria informada, não identidade individual comprovada. Definir mecanismo de entrada, expiração/revogação e recuperação antes de implementar. Exclusões lógicas com histórico aprovadas, retirando registros das listas/totais operacionais. Primeira versão online; falhas devem avisar e preservar preenchimento na tela, sem fila offline. Aplicativo e comercialização continuam futuros. Detalhes em [API-PROPOSTA.md](API-PROPOSTA.md). Esta atualização é documental; nenhum backend, autenticação ou teste novo implementado/executado neste turno.
+
+
+## Ajustes e discussão de API — 09/11/2026
+
+Git estava limpo; `git pull --ff-only` atualizado de bd0fdb7 para 9c0d3d4. Lidos documentos de contexto e convenções após a atualização. Não foi criado backend nesta sessão.
+
+Implementados os quatro ajustes deixados na revisão de 07/11:
+
+- Despesas manuais: exclusão com diálogo, cancelar/Escape, foco inicial em Cancelar, retorno de foco ao histórico, tratamento de erro e recarga da lista. Despesas vinculadas continuam gerenciadas pela conta; o serviço também bloqueia exclusão direta.
+- Formulários: comparação com os campos iniciais protege criação/edição de Fechamentos, Despesas e Contas ao navegar ou selecionar registro, com confirmação nativa. Fechamentos também confirma antes de abrir a edição de data duplicada. Cancelar/salvar reinicia a referência. Listener `beforeunload` somente enquanto houver alterações; o navegador controla o aviso e não garante exibição em todas as situações, principalmente encerramento de aplicativos mobile.
+- Filtros de Dashboard e históricos mantidos na memória do provedor de navegação; recarregar encerra essa sessão. Sem biblioteca nova e sem persistência permanente de filtros.
+- Gerenciar conta passa `origemContaId` e exibe a conta em seção identificada, fora dos filtros preservados do histórico, com ações por situação e aviso de conta ausente.
+
+Arquivos: novo `hooks/SessaoNavegacao.tsx` concentra memória de filtros e proteção; App coordena destinos; formulários informam seus campos; históricos guardam filtros. Novo `ConfirmarExclusaoDespesa.tsx` apresenta confirmação; Despesas coordena exclusão e `despesasStorage.ts` remove somente manual. ContasApagar apresenta conta vinculada usando ItemConta existente.
+
+Verificações nesta sessão: 28 testes de regras aprovados com Node 24.22.1 disponível no runtime do Codex (incluindo dois novos testes de exclusão, vínculo e falha de remoção); build TypeScript/Vite aprovado. Node padrão do terminal continua 20.13.1, abaixo do requisito do projeto; `npm test` nesse Node não expande o glob dos testes, por isso a suíte foi executada explicitamente com Node 24 e os quatro arquivos. Build executado com o Node padrão e aprovado; atualizar o ambiente padrão permanece pendente.
+
+Navegador integrado, somente dados fictícios: cadastro de despesa, confirmação com foco em Cancelar, cancelamento preservando o registro, exclusão confirmada removendo-o, total local voltando a zero e filtro de Despesas preservado ao sair/voltar. Revisão do texto/acentuação realizada. Tentativa de verificar confirmação nativa de saída não produziu evidência suficiente na ferramenta; NÃO considerar esse fluxo homologado. Ainda conferir criação/edição nos três formulários, fechamento/reload de aba, filtros dos outros módulos, navegação até conta vinculada, erros na interface, teclado e largura 375 px. Não reapresentar verificações antigas como atuais. Implementação dos quatro itens entregue, homologação integrada parcial.
+
+API: leitura pontual do CineRAG e pesquisa em documentação oficial geraram [API-PROPOSTA.md](API-PROPOSTA.md). Recomendação discutida: monorepo, API única FastAPI com rotas/serviços/schemas/models, PostgreSQL, SQLAlchemy/Alembic, contrato OpenAPI. É proposta, não implementação nem escolha final de acesso/hospedagem.
+
+Contexto informado hoje: quatro sócios potenciais usuários (responsável, pai, tio e primo); publicação simples e uso no celular desejados; Vercel é ideia do usuário. Aplicativo é possibilidade futura. Acesso ainda a definir: recomendação de contas individuais, inicialmente permissões iguais se aprovadas. Venda futura imaginada como base adaptável por cliente; não há requisito confirmado de serviço multiempresa. Recomendada base comum configurável com implantação separada por cliente, a validar, sem iniciar SaaS ou forks por cliente agora.
+
+Próximo passo: conferir homologação pendente do frontend e discutir contrato de Fechamentos, acesso, correções/auditoria e política de pagamento. Depois implementar o primeiro fluxo de API completo. Alterações locais sem commit/push nesta sessão; revisar antes de trocar de computador.
+
+
+## Registro histórico — ajustes aprovados na revisão de 07/11/2026
 
 O usuário pediu registrar esta revisão para o Codex executar os ajustes na próxima sessão. Priorizar os quatro itens abaixo, um bloco coerente por vez, conferindo o código atualizado antes de implementar. São pendências, não funcionalidades já entregues.
 

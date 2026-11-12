@@ -2,7 +2,7 @@
 
 MVP de gestão financeira para a Peixaria Golfinho, desenvolvido como projeto de extensão universitária e aprendizado prático de React e TypeScript.
 
-**Sprint 1 em andamento:** frontend de demonstração com dados fictícios e armazenamento temporário no navegador. Sem backend, API ou autenticação.
+**Sprint 1 em andamento:** frontend de demonstração com dados fictícios e armazenamento temporário no navegador. A fundação do backend já existe; autenticação e integração financeira ainda não foram implementadas. Veja [backend/README.md](backend/README.md).
 
 ## O que já funciona
 
@@ -22,7 +22,7 @@ MVP de gestão financeira para a Peixaria Golfinho, desenvolvido como projeto de
 
 Contas a pagar tem cadastro, edição, vencimentos/situação, filtros, pagamento, desfazer pagamento e exclusão de contas em aberto. Pagamentos entram automaticamente como despesas vinculadas: não recadastre o mesmo gasto manualmente. Para corrigir conta paga, desfaça o pagamento antes. As regras são propostas do protótipo, detalhadas em [Contas a pagar](docs/CONTAS-A-PAGAR.md).
 
-Dashboard usa exclusivamente os registros locais de demonstração. Faturamento menos despesas registradas não representa lucro, saldo de caixa ou disponibilidade bancária. Sem datas no filtro, são considerados todos os registros; ao navegar de volta à tela, o filtro volta a todas as datas.
+Dashboard usa exclusivamente os registros locais de demonstração. Faturamento menos despesas registradas não representa lucro, saldo de caixa ou disponibilidade bancária. Sem datas no filtro, são considerados todos os registros; os filtros são preservados durante a navegação e reiniciados ao recarregar a aplicação.
 
 ## Rodar em outro computador
 
@@ -70,7 +70,7 @@ Adicione ao `git add` outros arquivos que realmente alterou, se necessário. Con
 
 Siga as [convenções de desenvolvimento e commits](docs/CONVENCOES.md). Os commits usam Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `chore`, entre outros), e os arquivos são separados por responsabilidade.
 
-React, TypeScript, Vite e Tailwind CSS 4. Backend futuro previsto com FastAPI e PostgreSQL; ainda não implementado.
+React, TypeScript, Vite e Tailwind CSS 4 no frontend. Fundação FastAPI/PostgreSQL/SQLAlchemy/Alembic implementada em `backend/`, com migração inicial e rotas de saúde; módulos financeiros e autenticação ainda pendentes. [Como executar e entender o backend](backend/README.md).
 
 ```text
 frontend/
@@ -160,8 +160,10 @@ Consulte o [mapeamento do MVP](docs/MAPEAMENTO-MVP.md) para a avaliação de pro
 
 - Adicionar evolução por período ao Dashboard quando houver dados suficientes.
 - Validar com a peixaria o fluxo de Contas a pagar e conferir o módulo com o usuário.
-- Adicionar exclusão de despesas manuais e concluir revisão geral do frontend demonstrativo.
-- Revisar mobile, acessibilidade e apresentação dos módulos ainda não implementados.
+- Conferir os ajustes recentes: exclusão de despesas, proteção de formulários, filtros e navegação à conta vinculada.
+- Resolver a virtualização indisponível do Docker neste PC e executar a migração/testes PostgreSQL.
+- Concluir acesso e Fechamentos de ponta a ponta antes dos demais módulos do backend.
+- Revisar mobile, acessibilidade e identidade visual em etapa própria.
 - Validar as necessidades com a família antes de ampliar o escopo.
 
 A Sprint 1 ainda não está concluída. Consulte [o contexto do projeto](docs/PROJETO.md) e [o andamento](docs/ANDAMENTO.md) antes de continuar.

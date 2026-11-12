@@ -1,0 +1,24 @@
+# Somente desenvolvimento local com dados fictícios. Não usar como configuração de produção.
+name: golfinho-dev
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: golfinho_dev
+      POSTGRES_USER: golfinho_dev
+      POSTGRES_PASSWORD: golfinho_somente_teste
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./docker/init-test.sql:/docker-entrypoint-initdb.d/01-test.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U golfinho_dev -d golfinho_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  postgres_data:

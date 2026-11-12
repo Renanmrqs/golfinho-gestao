@@ -1,6 +1,6 @@
 # Golfinho Gestão — Contexto e requisitos do MVP
 
-**Status:** Sprint 1 em desenvolvimento; frontend de demonstração. Ver `ANDAMENTO.md` para o estado implementado.
+**Status:** frontend de demonstração e fundação do backend em desenvolvimento; sem integração financeira no servidor. Ver `ANDAMENTO.md` para o estado implementado.
 **Tipo:** projeto de extensão universitária (Unisul / DreamShaper) e possível produto real.
 **Organização parceira:** Peixaria Golfinho, pequeno comércio familiar de aproximadamente 20 anos de atuação.
 **Nome de trabalho:** Golfinho Gestão.
@@ -19,8 +19,10 @@ As entrevistas e a observação participante ainda serão realizadas. Parte das 
 - Interface visualmente moderna, mas sem excesso de gráficos ou configurações.
 - Valorizar o que já funciona na rotina atual.
 
-## 3. Identidade visual aprovada
+## 3. Identidade visual — referência inicial
 Direção visual: SaaS moderno com sidebar azul-marinho, detalhes em azul-oceano/turquesa, fundo claro, cards brancos, tipografia legível, espaçamento generoso e gráficos objetivos. Responsividade é requisito desde o início. Protótipo conversacional v0.1 aprovado como **referência de estilo**, não como código-fonte obrigatório.
+
+Em 09/11/2026, o responsável considerou a interface atual genérica e pediu uma identidade mais própria. Revisão visual adiada para um bloco futuro; a direção inicial acima não representa aprovação definitiva do visual atual. Não misturar redesign com a construção inicial da API.
 
 ## 4. Módulos
 
@@ -70,7 +72,7 @@ Essas ideias podem entrar em um backlog futuro após validação do uso real.
 ```text
 golfinho-gestao/
 ├── frontend/          # React + TypeScript + Vite + Tailwind
-├── backend/           # FastAPI (criar quando necessário)
+├── backend/           # FastAPI, SQLAlchemy, Alembic e PostgreSQL de desenvolvimento
 ├── docs/
 │   └── PROJETO.md
 ├── AGENTS.md
@@ -78,7 +80,7 @@ golfinho-gestao/
 └── README.md
 ```
 
-Na Sprint 1, não é necessário criar a pasta `backend/` antes de usá-la. Para dados reais no futuro: API FastAPI, PostgreSQL, migrações e validações no servidor. Avaliar hospedagem, autenticação, backups e segurança antes de uso operacional.
+A fundação de `backend/` foi criada em 09/11/2026: rotas de saúde, configuração, modelos e migração inicial. Docker local preparado, mas engine indisponível por virtualização; migração ainda não aplicada. Para dados reais no futuro: concluir API financeira, PostgreSQL, migrações e validações no servidor. Avaliar hospedagem, autenticação, backups e segurança antes de uso operacional.
 
 ## 7. Sprint 1 — definição de pronto
 - Aplicação React inicia localmente.
