@@ -1,5 +1,9 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Neon — atualização de 16/11/2026
+
+Usuário relatou sucesso na criação/configuração do banco Neon e no roteiro de migração/conexão da API. Resultados não inspecionados pelo Codex; testes de integração PostgreSQL não executados nesta etapa. Substitui a pendência anterior de criar o Neon, sem concluir o módulo de API: autenticação, operações financeiras e integração React ainda faltam. Frontend permanece demonstrativo/local. Próximo fluxo: acesso e Fechamentos de ponta a ponta. Percentuais históricos não recalculados; detalhes em ANDAMENTO.md.
+
 ## Dashboard — 16/11/2026
 
 Adicionados atalhos Hoje, Este mês até hoje e Mês anterior ao filtro compartilhado dos indicadores e listas. Sem banco ou dependências novas. Nesta sessão: 31 testes e build aprovados; conferência visual/mobile pendente. Sem recalcular percentuais históricos. Notebook sem Docker; Neon ainda não criado/conectado e validação PostgreSQL permanece pendente. Detalhes em ANDAMENTO.md.

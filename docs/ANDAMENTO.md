@@ -1,5 +1,13 @@
 # Andamento — Golfinho Gestão
 
+## Retomada após conexão ao Neon — 16/11/2026
+
+Usuário informou ter criado o banco no Neon e concluído com sucesso o roteiro de configuração local, migração e conexão da API. Evidência relatada pelo usuário; o Codex não executou nem inspecionou os resultados de `alembic current/check` ou `/health/ready` nesta etapa. Não registrar os testes PostgreSQL como executados: continuam pendentes. Notebook sem Docker; usar Neon de desenvolvimento para continuar, sem dados reais.
+
+Frontend ainda usa localStorage. Próximo bloco: definir/implementar autenticação e contexto de perfil, depois schemas, serviço transacional, rotas de Fechamentos e integração React/API com carregamento e erros. Não basta trocar armazenamento por fetch sem implementar esses contratos. Primeira versão integrada de Fechamentos não equivale ao MVP completo: outros módulos financeiros do servidor e preparação de publicação/segurança continuam pendentes.
+
+Atalhos do Dashboard já enviados no commit `99bf55c`, com 31 testes e build aprovados nesta sessão. Nesta etapa final somente documentação alterada; nenhum novo teste executado. `.env`, `.venv` e pacotes instalados permanecem locais e ignorados pelo Git. No outro computador: conferir status, executar `git pull --ff-only`, recriar ambiente Python quando necessário e configurar o `.env` local com segurança; não copiar segredos para o repositório.
+
 ## Atalhos de período no Dashboard — 16/11/2026
 
 Git inicialmente limpo e `git pull --ff-only` confirmou repositório atualizado. Usuário está no notebook sem Docker e com internet instável; projeto Neon ainda não criado. Conexão PostgreSQL, migração aplicada e testes de integração do backend continuam pendentes.
