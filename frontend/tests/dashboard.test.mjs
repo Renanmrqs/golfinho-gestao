@@ -9,7 +9,7 @@ const periodoUrl = await modulo(new URL('../src/utils/periodo.ts', import.meta.u
 const resumoUrl = await modulo(new URL('../src/utils/resumoDashboard.ts', import.meta.url), [
   ["'./financeiro'", JSON.stringify(financeiroUrl)],
 ])
-const { filtrarPeriodo, periodoValido } = await import(periodoUrl)
+const { filtrarPeriodo, periodoValido, periodoRapido } = await import(periodoUrl)
 const { resumirDashboard } = await import(resumoUrl)
 const fechamentos = [
   { data: '2026-11-06', dinheiroCentavos: 1000, pixCentavos: 2000, cartaoCentavos: 3000 },
@@ -19,6 +19,26 @@ const despesas = [
   { id: 'exemplo-1', data: '2026-11-06', descricao: 'Fictícia A', valorCentavos: 500 },
   { id: 'exemplo-2', data: '2026-11-07', descricao: 'Fictícia B', valorCentavos: 1000 },
 ]
+
+test('atalhos de hoje e mês atual usam limites inclusivos até a data informada', () => {
+  assert.deepEqual(periodoRapido('hoje', '2026-11-16'), { inicio: '2026-11-16', fim: '2026-11-16' })
+  const periodo = periodoRapido('mes-atual', '2026-11-06')
+  assert.deepEqual(periodo, { inicio: '2026-11-01', fim: '2026-11-06' })
+  assert.equal(filtrarPeriodo(fechamentos, periodo).length, 1)
+  assert.equal(filtrarPeriodo(despesas, periodo).length, 1)
+})
+
+test('mês anterior respeita virada de ano e fevereiro bissexto', () => {
+  for (const [hoje, inicio, fim] of [
+    ['2026-01-16', '2025-12-01', '2025-12-31'],
+    ['2024-03-01', '2024-02-01', '2024-02-29'],
+    ['2026-03-31', '2026-02-01', '2026-02-28'],
+  ]) assert.deepEqual(periodoRapido('mes-anterior', hoje), { inicio, fim })
+})
+
+test('atalho rejeita data inexistente', () => {
+  assert.throws(() => periodoRapido('mes-anterior', '2026-02-30'), /data válida/)
+})
 
 test('mesmo período inclusivo para faturamento e despesas, com diferença negativa', () => {
   const periodo = { inicio: '2026-11-07', fim: '2026-11-07' }

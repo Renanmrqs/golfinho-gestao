@@ -1,5 +1,13 @@
 # Andamento — Golfinho Gestão
 
+## Atalhos de período no Dashboard — 16/11/2026
+
+Git inicialmente limpo e `git pull --ff-only` confirmou repositório atualizado. Usuário está no notebook sem Docker e com internet instável; projeto Neon ainda não criado. Conexão PostgreSQL, migração aplicada e testes de integração do backend continuam pendentes.
+
+Entregue bloco independente do banco: atalhos Hoje, Este mês até hoje e Mês anterior no Dashboard. Usam a data de America/Sao_Paulo no clique e preenchem o filtro compartilhado entre indicadores e listas. Edição manual, limpeza e memória dos filtros continuam disponíveis. `FiltroPeriodoDashboard.tsx` apresenta os botões; `utils/periodo.ts` calcula os limites; `tests/dashboard.test.mjs` verifica limites inclusivos, virada de ano, fevereiro bissexto e data inválida. Nenhuma dependência adicionada.
+
+Verificado nesta sessão com Node 26.13.0: 31 testes aprovados e build TypeScript/Vite aprovado. Primeira tentativa bloqueada por spawn EPERM do sandbox; repetição com permissão adequada aprovada. Sem nova verificação visual/mobile. Para conferir: em `frontend`, executar `npm run dev`, abrir Dashboard e testar os três atalhos, ajuste manual, Limpar filtros e saída/retorno à tela. Dados continuam locais e demonstrativos; Neon não conectado. Revisar, fazer commit e push antes de trocar de computador.
+
 ## Revisão para envio ao Git — 12/11/2026
 
 Responsável confirmou que este PC contém a versão mais atual e pediu enviar o trabalho existente, sem ajustes funcionais. Remoto consultado com `git fetch origin`: HEAD e origin/main sem divergência antes dos commits; pull dispensado por não haver novidades e haver alterações locais preservadas.

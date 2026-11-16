@@ -1,5 +1,9 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Dashboard — 16/11/2026
+
+Adicionados atalhos Hoje, Este mês até hoje e Mês anterior ao filtro compartilhado dos indicadores e listas. Sem banco ou dependências novas. Nesta sessão: 31 testes e build aprovados; conferência visual/mobile pendente. Sem recalcular percentuais históricos. Notebook sem Docker; Neon ainda não criado/conectado e validação PostgreSQL permanece pendente. Detalhes em ANDAMENTO.md.
+
 ## Fundação do backend — 09/11/2026
 
 Usuário autorizou implementar e explicar em blocos, depois pediu um PostgreSQL local via Docker e limitou esta sessão à fundação por estar cansado. Não avançar silenciosamente para autenticação ou fluxo financeiro completo antes de ele retomar a revisão.

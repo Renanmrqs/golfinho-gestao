@@ -1,4 +1,6 @@
 import type { Periodo } from '../../utils/periodo'
+import { periodoRapido } from '../../utils/periodo'
+import { hojeBrasil } from '../../utils/contas'
 
 type FiltroPeriodoDashboardProps = {
   periodo: Periodo
@@ -14,6 +16,14 @@ export default function FiltroPeriodoDashboard({ periodo, valido, onAlterar }: F
         O mesmo período é aplicado ao faturamento, às despesas e às listas abaixo.
         Sem datas, são considerados todos os registros.
       </p>
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Atalhos de período">
+        <button type="button" className="secondary-button"
+          onClick={() => onAlterar(periodoRapido('hoje', hojeBrasil()))}>Hoje</button>
+        <button type="button" className="secondary-button"
+          onClick={() => onAlterar(periodoRapido('mes-atual', hojeBrasil()))}>Este mês até hoje</button>
+        <button type="button" className="secondary-button"
+          onClick={() => onAlterar(periodoRapido('mes-anterior', hojeBrasil()))}>Mês anterior</button>
+      </div>
       <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <div>
           <label htmlFor="dashboard-inicio">De</label>
