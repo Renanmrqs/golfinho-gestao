@@ -1,48 +1,17 @@
-"""Integração opt-in: somente localhost/golfinho_test, em schema isolado revertido ao final."""
+"""Integração opt-in em schema isolado, com liberação explícita para banco remoto."""
 
-import os
 from datetime import UTC, date, datetime
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from alembic.autogenerate import compare_metadata
-from alembic.config import Config
 from alembic.migration import MigrationContext
-from sqlalchemy import create_engine, insert, select, text, update
-from sqlalchemy.engine import make_url
+from sqlalchemy import insert, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from alembic import command
-from app.models import Base, Fechamento, Perfil
-
-
-@pytest.fixture
-def connection():
-    url = os.getenv("TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("Configure TEST_DATABASE_URL para executar integração PostgreSQL.")
-    parsed = make_url(url)
-    if parsed.host not in {"localhost", "127.0.0.1"} or parsed.database != "golfinho_test":
-        pytest.fail("Integração aceita somente PostgreSQL local na base golfinho_test.")
-    if parsed.drivername not in {"postgresql", "postgresql+psycopg"}:
-        pytest.fail("Integração exige PostgreSQL/psycopg.")
-    engine = create_engine(parsed.set(drivername="postgresql+psycopg"))
-    try:
-        with engine.connect() as conn:
-            transaction = conn.begin()
-            try:
-                schema = f"teste_{uuid4().hex}"
-                conn.execute(text(f'CREATE SCHEMA "{schema}"'))
-                conn.execute(text(f'SET LOCAL search_path TO "{schema}"'))
-                config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
-                config.attributes["connection"] = conn
-                command.upgrade(config, "head")
-                yield conn, config
-            finally:
-                transaction.rollback()
-    finally:
-        engine.dispose()
+from app.bootstrap_perfis import NOMES_PERFIS, cadastrar_perfis
+from app.models import Base, EventoFechamento, Fechamento, Perfil
 
 
 def test_migracao_corresponde_aos_modelos_e_reverte_em_schema_descartavel(connection):
@@ -50,6 +19,17 @@ def test_migracao_corresponde_aos_modelos_e_reverte_em_schema_descartavel(connec
     assert compare_metadata(MigrationContext.configure(conn), Base.metadata) == []
     command.downgrade(config, "base")
     assert conn.execute(text("SELECT to_regclass('fechamentos')")).scalar() is None
+
+
+def test_cadastro_inicial_nao_duplica_nem_reativa_perfis(connection):
+    conn, _ = connection
+    conn.execute(insert(Perfil).values(nome=NOMES_PERFIS[0], ativo=False))
+    assert cadastrar_perfis(conn) == 3
+    assert cadastrar_perfis(conn) == 0
+    registros = conn.execute(select(Perfil.nome, Perfil.ativo)).all()
+    assert {nome for nome, _ in registros} == set(NOMES_PERFIS)
+    assert len(registros) == 4
+    assert dict(registros)[NOMES_PERFIS[0]] is False
 
 
 def test_restricoes_financeiras_unicidade_e_recadastro_apos_exclusao(connection):
@@ -66,6 +46,18 @@ def test_restricoes_financeiras_unicidade_e_recadastro_apos_exclusao(connection)
     }
     registro_id = uuid4()
     conn.execute(insert(Fechamento).values(id=registro_id, **dados))
+    conn.execute(
+        insert(EventoFechamento).values(
+            fechamento_id=registro_id,
+            acao="criar",
+            perfil_id=perfil_id,
+            sessao_referencia=uuid4(),
+            antes=None,
+            depois={"dinheiro_centavos": 1000, "pix_centavos": 2000, "cartao_centavos": 3000},
+        )
+    )
+    evento = conn.execute(select(EventoFechamento.depois)).scalar_one()
+    assert sum(evento.values()) == 6000
     casos = [
         ({}, "uq_fechamentos_data_ativa"),
         (

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     )
 
     database_url: SecretStr | None = None
+    access_password_hash: SecretStr | None = None
+    auth_cookie_secure: bool = True
+    auth_session_days: int = Field(default=30, ge=1, le=90)
+    auth_origins: list[str] = ["http://localhost:5173"]
 
     @field_validator("database_url", mode="before")
     @classmethod

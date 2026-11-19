@@ -16,7 +16,8 @@ def test_api_e_documentacao_funcionam_sem_banco_e_nao_expoem_rotas_financeiras()
         assert ready.status_code == 503
         assert ready.json() == {"status": "indisponivel"}
         assert client.get("/docs").status_code == 200
-        assert set(client.get("/openapi.json").json()["paths"]) == {"/health", "/health/ready"}
+        paths = set(client.get("/openapi.json").json()["paths"])
+        assert {"/health", "/health/ready", "/api/v1/acesso/entrar"} <= paths
         assert client.get("/api/v1/fechamentos").status_code == 404
 
 

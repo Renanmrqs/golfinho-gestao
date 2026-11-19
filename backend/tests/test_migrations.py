@@ -12,7 +12,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 def test_migracao_inicial_gera_sql_postgresql_sem_conexao():
     output = StringIO()
     config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["0001"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["0002"]
     command.upgrade(config, "head", sql=True)
     sql = output.getvalue()
     assert "CREATE TABLE perfis" in sql
@@ -20,3 +20,5 @@ def test_migracao_inicial_gera_sql_postgresql_sem_conexao():
     assert "CREATE UNIQUE INDEX uq_fechamentos_data_ativa" in sql
     assert "WHERE excluido_em IS NULL" in sql
     assert "9007199254740991" in sql
+    assert "CREATE TABLE sessoes" in sql
+    assert "CREATE TABLE tentativas_acesso" in sql
