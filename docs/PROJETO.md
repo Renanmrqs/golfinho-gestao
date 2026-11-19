@@ -1,6 +1,12 @@
 # Golfinho Gestão — Contexto e requisitos do MVP
 
 **Status:** frontend de demonstração e fundação do backend em desenvolvimento; sem integração financeira no servidor. Ver `ANDAMENTO.md` para o estado implementado.
+
+Atualização de 19/11/2026: acesso compartilhado por senha e sessões revogáveis com seleção de
+Renan, Jean, Vonei ou Elian implementados no backend. Permissões operacionais iguais; seleção
+informa autoria, sem provar identidade individual. Contrato e configuração em [API-ACESSO.md](API-ACESSO.md).
+Frontend já possui tela de acesso e seleção de perfil conectadas à API; os módulos financeiros
+ainda usam armazenamento local demonstrativo.
 **Tipo:** projeto de extensão universitária (Unisul / DreamShaper) e possível produto real.
 **Organização parceira:** Peixaria Golfinho, pequeno comércio familiar de aproximadamente 20 anos de atuação.
 **Nome de trabalho:** Golfinho Gestão.
@@ -80,7 +86,7 @@ golfinho-gestao/
 └── README.md
 ```
 
-A fundação de `backend/` foi criada em 09/11/2026: rotas de saúde, configuração, modelos e migração inicial. Docker local preparado, mas engine indisponível por virtualização; migração ainda não aplicada. Para dados reais no futuro: concluir API financeira, PostgreSQL, migrações e validações no servidor. Avaliar hospedagem, autenticação, backups e segurança antes de uso operacional.
+A fundação de `backend/` foi criada em 09/11/2026: rotas de saúde, configuração, modelos e migração inicial. Docker local indisponível por virtualização; continuidade pelo Neon de desenvolvimento. Em 19/11, migração 0002 de acesso aplicada e conferida com Alembic current/check. Para dados reais no futuro: concluir API financeira, integração, validações no servidor e configuração de acesso. Avaliar hospedagem, backups, restauração e segurança antes de uso operacional.
 
 ## 7. Sprint 1 — definição de pronto
 - Aplicação React inicia localmente.

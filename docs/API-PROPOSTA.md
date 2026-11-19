@@ -1,5 +1,9 @@
 # API — proposta para discussão
 
+Atualização de 19/11/2026: autenticação por senha da instalação, sessão mantida e seleção de
+perfil implementadas no backend, conforme [API-ACESSO.md](API-ACESSO.md). Neon de desenvolvimento
+em uso. As referências abaixo a autenticação e banco ainda não implementados são históricas.
+
 09/11/2026. Proposta em discussão, com FastAPI e decisões de acesso/uso aprovadas abaixo; fundação do backend criada, sem rotas financeiras ou autenticação. Ver backend/README.md; migração ainda não aplicada por indisponibilidade do Docker local. O usuário pediu levantar requisitos e viabilidade antes de construir.
 
 ## Recomendação e alternativas

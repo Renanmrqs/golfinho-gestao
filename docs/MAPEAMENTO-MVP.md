@@ -1,5 +1,21 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Acesso na interface — 19/11/2026
+
+Tela de entrada e seleção de perfil integrada à API; consulta de sessão no carregamento, nome/Trocar perfil/Sair no topo e tratamento de falhas. Desenvolvimento requer API 8000, Vite localhost:5173 e cookie sem Secure somente em HTTP local. 33 testes frontend e build aprovados; tela de entrada mobile 390 px conferida no Edge. Login manual com senha do usuário e fluxo visual de seleção/saída ainda a conferir. Finanças continuam locais/demonstrativas, sem associação de autoria financeira ou integração no Neon. Próximo bloco: Fechamentos API/React. Ver ANDAMENTO.md.
+
+## Acesso no backend — 19/11/2026
+
+Implementadas entrada por senha da instalação, sessão persistente/revogável e listagem/seleção dos perfis ativos por sessão. Migração 0002 aplicada no Neon; current confirmou head e check não encontrou diferença dos modelos. 28 testes aprovados nesta etapa, incluindo PostgreSQL e acesso HTTP; Ruff aprovado. Senha local ainda a configurar; nenhuma tela de acesso adicionada. Dependência de autorização pronta para as futuras operações financeiras, que continuam pendentes, assim como integração React/API. Não equivale a Fechamentos completo ou liberação para dados reais. Contrato e roteiro em API-ACESSO.md; evidências em ANDAMENTO.md. Percentuais históricos não recalculados.
+
+## Perfis iniciais — 19/11/2026
+
+Renan, Jean, Vonei e Elian cadastrados no Neon por comando transacional repetível (`app.bootstrap_perfis`); quatro inseridos e zero na repetição. 15 testes do backend aprovados, incluindo três de PostgreSQL. Seleção no frontend, autenticação/sessão e autorização continuam pendentes; cadastro de nomes não conclui acesso nem integração financeira. Detalhes em ANDAMENTO.md.
+
+## Neon — verificação de 19/11/2026
+
+14 testes do backend aprovados nesta sessão, incluindo migração/comparação com modelos e regras financeiras em PostgreSQL no Neon de desenvolvimento. Dados fictícios de perfil, fechamento e evento inseridos somente em schema temporário; transação revertida e remoção do schema confirmada. Nenhuma população permanente ou integração React/API. Estado da migração do schema público não conferido por esses testes. Autenticação e serviços financeiros continuam pendentes; percentuais históricos não recalculados. Ver ANDAMENTO.md e backend/README.md para evidência e comando.
+
 ## Neon — atualização de 16/11/2026
 
 Usuário relatou sucesso na criação/configuração do banco Neon e no roteiro de migração/conexão da API. Resultados não inspecionados pelo Codex; testes de integração PostgreSQL não executados nesta etapa. Substitui a pendência anterior de criar o Neon, sem concluir o módulo de API: autenticação, operações financeiras e integração React ainda faltam. Frontend permanece demonstrativo/local. Próximo fluxo: acesso e Fechamentos de ponta a ponta. Percentuais históricos não recalculados; detalhes em ANDAMENTO.md.

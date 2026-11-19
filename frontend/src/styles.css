@@ -19,6 +19,12 @@
 }
 
 @layer components {
+  .access-page { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px 16px; background: linear-gradient(145deg, #e7f4f6, #f4f7fa 60%); }
+  .access-card { min-width: 0; width: 100%; max-width: 440px; }
+  .access-profile { padding: 20px 12px; border: 1px solid #cce3ed; border-radius: 10px; background: #edf7fc; color: var(--color-navy); font-weight: 650; }
+  .access-profile:hover { background: #d9f0f3; }
+  .access-error { margin-top: 18px; padding: 12px; border-radius: 8px; background: #fff1f2; color: #a61d32; font-size: 13px; }
+  button:disabled { cursor: wait; opacity: .65; }
   .sidebar { background: var(--color-navy); color: #d1e0ec; padding: 26px 22px; }
   .brand { display: flex; align-items: center; gap: 12px; color: white; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -.04em; }
   .brand-mark { display: grid; place-items: center; width: 42px; height: 46px; color: #67dddc; background: #ffffff0c; border-radius: 13px; }

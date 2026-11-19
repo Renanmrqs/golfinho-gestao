@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App'
+import AcessoAplicacao from './components/acesso/AcessoAplicacao'
 import { SessaoNavegacao } from './hooks/SessaoNavegacao'
 import './styles.css'
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode><SessaoNavegacao><App /></SessaoNavegacao></StrictMode>,
+  <StrictMode><SessaoNavegacao><AcessoAplicacao /></SessaoNavegacao></StrictMode>,
 )

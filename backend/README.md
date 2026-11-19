@@ -2,7 +2,9 @@
 
 Primeiro bloco de implementação, em 09/11/2026: estrutura FastAPI, configuração, conexão PostgreSQL,
 modelos de perfis/fechamentos/eventos, migração inicial e verificações da API. O frontend continua
-usando dados fictícios no navegador. Ainda não há autenticação ou operações financeiras HTTP.
+usando dados fictícios no navegador. Em 19/11/2026, adicionadas rotas de autenticação, sessão
+revogável e seleção de perfil. Operações financeiras HTTP continuam pendentes.
+Para configurar senha, conhecer as rotas e testar o acesso: [API-ACESSO.md](../docs/API-ACESSO.md).
 
 ## Como entender este bloco
 
@@ -27,7 +29,8 @@ Leia nesta ordem, sem precisar acompanhar todos os arquivos de uma vez:
    quando executada num PostgreSQL. É separada dos modelos: versões antigas da migração não
    devem depender de modelos que continuarão mudando. Por isso há alguma repetição deliberada.
 7. `tests/`: verifica configuração, respostas HTTP e geração de SQL. A integração PostgreSQL é
-   separada e exige conexão local de testes explicitamente informada.
+   separada e exige conexão de testes explicitamente informada; Neon de desenvolvimento tem
+   liberação adicional, conforme o roteiro abaixo.
 
 O fluxo atual é `requisição → rota de saúde → resposta`; na prontidão, a rota consulta o engine.
 O fluxo futuro de Fechamentos acrescentará schemas (entrada/saída), services (regras/transações)
@@ -163,17 +166,47 @@ $env:TEST_DATABASE_URL = 'postgresql+psycopg://golfinho_dev:golfinho_somente_tes
 Remove-Item Env:TEST_DATABASE_URL
 ```
 
-Os testes aceitam apenas host local e base `golfinho_test`. Criam schema aleatório e executam
+Por padrão, os testes aceitam apenas host local e base `golfinho_test`. Criam schema aleatório e executam
 migração, comparação com modelos, restrições e reversão dentro de transação revertida ao final.
-Não rodam contra a base operacional. São somente testes da fundação; concorrência, serviço de
-auditoria, autenticação e fluxo integrado serão testados quando implementados.
+Não rodam contra a base operacional. A suíte também verifica acesso HTTP com sessão no banco;
+concorrência financeira, serviço de auditoria e fluxo React/API ainda serão testados quando implementados.
+
+Para Neon **de desenvolvimento**, usando o `.env` local já configurado, execute de `backend/`:
+
+```powershell
+.venv\Scripts\python.exe -c "import os, pytest; from app.config import Settings; s = Settings(); assert s.database_url is not None, 'DATABASE_URL ausente'; os.environ['TEST_DATABASE_URL'] = s.database_url.get_secret_value(); os.environ['TEST_ALLOW_REMOTE_DATABASE'] = '1'; raise SystemExit(pytest.main(['-q', '-p', 'no:cacheprovider', '--tb=no']))"
+```
+
+As duas variáveis valem somente para esse processo. Não imprime credenciais. A liberação remota
+é explícita: não usar em produção. O usuário do banco precisa poder criar schemas. Os testes
+inserem perfil, fechamento e evento fictícios no schema isolado; ao final revertem a transação
+e verificam que o schema desapareceu. Não populam as tabelas públicas nem validam o estado
+da migração já aplicada nelas. Em 19/11/2026: 14 testes aprovados, incluindo os dois de PostgreSQL
+no Neon; Ruff aprovado. Aviso de descontinuação do TestClient/HTTPX permanece.
 
 ## Próximo bloco e ponto de parada
 
-Primeiro resolver PostgreSQL/Docker e executar os testes ignorados. Depois implementar o acesso
-autenticado e o contexto de perfil; seguir para schemas, serviço transacional e rotas de
-Fechamentos, integração com React e testes completos. Fechamentos ainda NÃO está concluído de
+### Cadastro inicial dos quatro perfis
+
+Em `backend/`, com `.env` configurado e migração aplicada:
+
+```powershell
+.venv\Scripts\python.exe -m app.bootstrap_perfis
+```
+
+O comando grava Renan, Jean, Vonei e Elian numa única transação. Execuções repetidas
+preservam os cadastros por nome; não excluem outros perfis nem reativam perfis desativados.
+O bloqueio transacional da tabela impede duplicações entre execuções simultâneas desse comando.
+Não faz parte da inicialização automática da API. Esses são nomes operacionais com permissões
+iguais previstas, não contas individuais autenticadas. A seleção está disponível no frontend
+após entrada com a senha da instalação.
+Em 19/11/2026, executado no Neon de desenvolvimento: quatro criados; repetição criou zero.
+15 testes aprovados, incluindo cadastro repetido e preservação de perfil desativado.
+
+Neon de desenvolvimento já verificado; acesso e contexto de perfil implementados no backend.
+Configurar a senha local conforme API-ACESSO.md; tela de acesso React já integrada. Seguir para schemas,
+serviço transacional e rotas de Fechamentos, integração financeira com React e testes completos. Fechamentos ainda NÃO está concluído de
 ponta a ponta. Não iniciar Despesas no backend antes de fechar esse fluxo.
 
 Leia também `docs/API-FECHAMENTOS.md`, `docs/API-PROPOSTA.md` e `docs/ANDAMENTO.md` na raiz.
-Esta sessão terminou na fundação para o responsável retomar a leitura e validação descansado.
+Os registros de 09/11 acima descrevem a fundação inicial; a continuidade atual consta em ANDAMENTO.md.

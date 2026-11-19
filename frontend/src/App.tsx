@@ -6,6 +6,7 @@ import Fechamentos from './pages/Fechamentos'
 import Despesas from './pages/Despesas'
 import ContasApagar from './pages/ContasApagar'
 import type { Fechamento } from './types/fechamentos'
+import type { Perfil } from './types/acesso'
 
 type Page = 'dashboard' | 'fechamentos' | 'despesas' | 'contas'
 
@@ -32,7 +33,15 @@ const navigation: { id: Page; label: string; description: string }[] = [
   },
 ]
 
-export default function App() {
+interface Props {
+  perfil: Perfil
+  ocupado: boolean
+  erroAcesso: string
+  onTrocarPerfil: () => Promise<void>
+  onSair: () => Promise<void>
+}
+
+export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSair }: Props) {
   const [page, setPage] = useState<Page>('dashboard')
   const [menuOpen, setMenuOpen] = useState(false)
   const [fechamentoSelecionado, setFechamentoSelecionado] = useState<Fechamento | null>(null)
@@ -121,7 +130,16 @@ export default function App() {
             Peixaria Golfinho{' '}
             <span className="hidden sm:inline text-muted">/ Visão financeira</span>
           </span>
-          <span className="demo-badge">Demonstração</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="demo-badge">Demonstração</span>
+            <span className="font-semibold">{perfil.nome}</span>
+            <button className="secondary-button" disabled={ocupado} onClick={() => {
+              if (confirmarDescarte()) void onTrocarPerfil()
+            }}>Trocar perfil</button>
+            <button className="secondary-button" disabled={ocupado} onClick={() => {
+              if (confirmarDescarte()) void onSair()
+            }}>Sair</button>
+          </div>
         </header>
 
         <main
@@ -143,6 +161,7 @@ export default function App() {
               podem ser perdidos e não são sincronizados entre computadores.
             </p>
           </div>
+          {erroAcesso && <p className="access-error" role="alert">{erroAcesso}</p>}
 
           {page === 'dashboard' && (
             <Dashboard

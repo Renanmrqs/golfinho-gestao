@@ -2,9 +2,11 @@
 
 MVP de gestão financeira para a Peixaria Golfinho, desenvolvido como projeto de extensão universitária e aprendizado prático de React e TypeScript.
 
-**Sprint 1 em andamento:** frontend de demonstração com dados fictícios e armazenamento temporário no navegador. A fundação do backend já existe; autenticação e integração financeira ainda não foram implementadas. Veja [backend/README.md](backend/README.md).
+**Em desenvolvimento:** frontend de demonstração com dados fictícios e armazenamento temporário no navegador. Acesso por senha/sessão e seleção de perfil integrados ao backend FastAPI/PostgreSQL; integração financeira ainda pendente. Veja [backend/README.md](backend/README.md) e [configuração de acesso](docs/API-ACESSO.md).
 
 ## O que já funciona
+
+- Entrada por senha, sessão mantida, seleção/troca entre quatro perfis e saída pela interface.
 
 - Layout responsivo com sidebar e menu mobile, em português do Brasil.
 - Páginas separadas: Dashboard, Fechamentos, Despesas e Contas a pagar.
@@ -36,7 +38,17 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Abra o endereço exibido pelo Vite no terminal, normalmente http://localhost:5173. Para encerrar, pressione `Ctrl+C`.
+O acesso também exige backend rodando. Configure ambiente Python, banco/migrações e senha conforme
+[API-ACESSO.md](docs/API-ACESSO.md). Em outro terminal, a partir da raiz:
+
+```powershell
+cd backend
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Para HTTP local, use `AUTH_COOKIE_SECURE=false` no `.env` do backend. Abra http://localhost:5173,
+digite a senha e escolha seu perfil. Vite encaminha `/api` ao backend em `127.0.0.1:8000`.
+Para encerrar cada serviço, pressione `Ctrl+C` no terminal correspondente.
 
 No macOS/Linux, use `npm` no lugar de `npm.cmd`. O comando `npm.cmd ci` instala as versões registradas no `package-lock.json`; `node_modules/` não precisa ser copiado entre máquinas.
 
@@ -70,7 +82,7 @@ Adicione ao `git add` outros arquivos que realmente alterou, se necessário. Con
 
 Siga as [convenções de desenvolvimento e commits](docs/CONVENCOES.md). Os commits usam Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `chore`, entre outros), e os arquivos são separados por responsabilidade.
 
-React, TypeScript, Vite e Tailwind CSS 4 no frontend. Fundação FastAPI/PostgreSQL/SQLAlchemy/Alembic implementada em `backend/`, com migração inicial e rotas de saúde; módulos financeiros e autenticação ainda pendentes. [Como executar e entender o backend](backend/README.md).
+React, TypeScript, Vite e Tailwind CSS 4 no frontend. FastAPI/PostgreSQL/SQLAlchemy/Alembic em `backend/`, com rotas de saúde, autenticação por sessão e seleção de perfil; módulos financeiros e integração React/API ainda pendentes. [Como executar e entender o backend](backend/README.md).
 
 ```text
 frontend/

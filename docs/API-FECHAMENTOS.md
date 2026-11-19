@@ -1,5 +1,9 @@
 # API de Fechamentos — contrato e modelo inicial
 
+Atualização de 19/11/2026: modelos/migrações de base existentes, Neon de desenvolvimento verificado
+e acesso/sessões implementados no backend ([API-ACESSO.md](API-ACESSO.md)). Rotas/serviço financeiro
+e integração React permanecem pendentes; o parágrafo datado de 09/11 abaixo é histórico.
+
 09/11/2026. Desenho técnico para orientar a primeira implementação; não há API, tabelas ou migrações executadas. Decisões já aprovadas: FastAPI, quatro perfis com permissões operacionais iguais, acesso autenticado com sessão mantida, seleção de perfil, exclusão lógica com histórico e primeira versão online. As escolhas técnicas abaixo são a proposta do bloco atual, sem representar regras validadas em entrevista.
 
 ## 1. Escopo deste bloco
