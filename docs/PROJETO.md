@@ -1,6 +1,6 @@
 # Golfinho Gestão — Contexto e requisitos do MVP
 
-**Status:** frontend de demonstração e fundação do backend em desenvolvimento; sem integração financeira no servidor. Ver `ANDAMENTO.md` para o estado implementado.
+**Status:** frontend financeiro de demonstração e APIs de Fechamentos e Despesas manuais implementadas. Contas a Pagar no backend e a conexão das telas financeiras à API estão pendentes. Ver `ANDAMENTO.md` para o estado implementado.
 
 Atualização de 19/11/2026: acesso compartilhado por senha e sessões revogáveis com seleção de
 Renan, Jean, Vonei ou Elian implementados no backend. Permissões operacionais iguais; seleção
@@ -52,7 +52,7 @@ Regras:
 - Total não é digitado manualmente.
 - Na fase inicial, salvar no navegador apenas como protótipo; avisar que esses dados podem ser perdidos e não devem ser usados para controle financeiro real.
 
-### 4.3 Despesas — próximo módulo
+### 4.3 Despesas
 - Registro básico: data, descrição, valor.
 - Possíveis campos a validar: categoria, pago/pendente e observações.
 - Listagem, edição e filtros por período.

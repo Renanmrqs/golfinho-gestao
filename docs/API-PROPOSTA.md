@@ -110,7 +110,9 @@ A ideia comercial é uma base adaptável por cliente, ainda exploratória. Recom
 
 ## Ordem proposta
 
-Conferir os ajustes de navegação do frontend; fechar requisitos de acesso e o contrato de Fechamentos; implementar um fluxo completo com migração, serviço, rota e testes; conectar o frontend; depois avançar para Despesas, Contas/Pagamentos e Dashboard. Autorização e recuperação dos dados são condições para uso real, não tarefas a deixar para depois da publicação operacional.
+Ordem acordada em 26/11/2026. Após acesso, Fechamentos e Despesas manuais, concluir
+Contas a Pagar no backend e depois integrar as telas e o Dashboard. Autorização e
+recuperação dos dados são condições para uso real.
 
 ## Fontes consultadas
 

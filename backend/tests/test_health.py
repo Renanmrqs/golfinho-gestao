@@ -7,7 +7,7 @@ from app.config import Settings
 from app.main import create_app
 
 
-def test_api_e_documentacao_funcionam_sem_banco_e_nao_expoem_rotas_financeiras():
+def test_api_e_documentacao_funcionam_sem_banco():
     app = create_app(Settings(_env_file=None, database_url=None))
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
@@ -18,7 +18,8 @@ def test_api_e_documentacao_funcionam_sem_banco_e_nao_expoem_rotas_financeiras()
         assert client.get("/docs").status_code == 200
         paths = set(client.get("/openapi.json").json()["paths"])
         assert {"/health", "/health/ready", "/api/v1/acesso/entrar"} <= paths
-        assert client.get("/api/v1/fechamentos").status_code == 404
+        assert "/api/v1/fechamentos" in paths
+        assert client.get("/api/v1/fechamentos").status_code == 503
 
 
 def test_prontidao_falha_sem_vazar_detalhes_e_libera_recursos():

@@ -3,7 +3,9 @@
 Primeiro bloco de implementação, em 09/11/2026: estrutura FastAPI, configuração, conexão PostgreSQL,
 modelos de perfis/fechamentos/eventos, migração inicial e verificações da API. O frontend continua
 usando dados fictícios no navegador. Em 19/11/2026, adicionadas rotas de autenticação, sessão
-revogável e seleção de perfil. Operações financeiras HTTP continuam pendentes.
+revogável e seleção de perfil. Em 26/11/2026, a API de Fechamentos passou a oferecer
+cadastro, listagem, edição e exclusão lógica. A API de Despesas manuais oferece
+as mesmas operações e usa a migração `0003`. O React ainda usa dados locais.
 Para configurar senha, conhecer as rotas e testar o acesso: [API-ACESSO.md](../docs/API-ACESSO.md).
 
 ## Como entender este bloco
@@ -204,9 +206,9 @@ Em 19/11/2026, executado no Neon de desenvolvimento: quatro criados; repetição
 15 testes aprovados, incluindo cadastro repetido e preservação de perfil desativado.
 
 Neon de desenvolvimento já verificado; acesso e contexto de perfil implementados no backend.
-Configurar a senha local conforme API-ACESSO.md; tela de acesso React já integrada. Seguir para schemas,
-serviço transacional e rotas de Fechamentos, integração financeira com React e testes completos. Fechamentos ainda NÃO está concluído de
-ponta a ponta. Não iniciar Despesas no backend antes de fechar esse fluxo.
+Configurar a senha local conforme API-ACESSO.md. A tela de acesso React já está integrada.
+O próximo bloco é a API de Contas a Pagar, seguida pela integração com o React.
 
 Leia também `docs/API-FECHAMENTOS.md`, `docs/API-PROPOSTA.md` e `docs/ANDAMENTO.md` na raiz.
+O contrato de Despesas está em [API-DESPESAS.md](../docs/API-DESPESAS.md).
 Os registros de 09/11 acima descrevem a fundação inicial; a continuidade atual consta em ANDAMENTO.md.

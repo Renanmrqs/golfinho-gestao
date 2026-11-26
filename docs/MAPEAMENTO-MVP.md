@@ -1,5 +1,19 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Despesas no backend — 26/11/2026
+
+API de despesas manuais disponível para cadastro, consulta por período, edição
+e exclusão lógica com autoria e histórico. Migração `0003` aplicada e conferida
+no Neon de desenvolvimento. Antes da integração com o React, implementar Contas
+a Pagar e definir como a baixa passa a compor a consulta de despesas sem duplicação.
+
+## Fechamentos no backend — 26/11/2026
+
+Listagem por período, cadastro, edição e exclusão lógica disponíveis via API com
+perfil ativo, controle de versão e eventos transacionais. Fluxo HTTP verificado
+no Neon em schema temporário. Fechamentos e Dashboard no React ainda consomem
+dados locais. Próximo bloco: integração React/API. Ver ANDAMENTO.md.
+
 ## Acesso na interface — 19/11/2026
 
 Tela de entrada e seleção de perfil integrada à API; consulta de sessão no carregamento, nome/Trocar perfil/Sair no topo e tratamento de falhas. Desenvolvimento requer API 8000, Vite localhost:5173 e cookie sem Secure somente em HTTP local. 33 testes frontend e build aprovados; tela de entrada mobile 390 px conferida no Edge. Login manual com senha do usuário e fluxo visual de seleção/saída ainda a conferir. Finanças continuam locais/demonstrativas, sem associação de autoria financeira ou integração no Neon. Próximo bloco: Fechamentos API/React. Ver ANDAMENTO.md.

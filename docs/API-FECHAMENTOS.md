@@ -1,4 +1,33 @@
-# API de Fechamentos — contrato e modelo inicial
+# API de Fechamentos
+
+## Contrato implementado em 26/11/2026
+
+As rotas exigem sessão válida e perfil ativo, conforme [API-ACESSO.md](API-ACESSO.md).
+POST, PUT e DELETE também exigem a origem configurada e `X-Golfinho-Request: 1`.
+
+| Método e caminho | Entrada | Sucesso |
+| --- | --- | --- |
+| GET `/api/v1/fechamentos` | `inicio` e `fim` opcionais e inclusivos | 200 com lista de registros ativos, do mais recente para o mais antigo |
+| POST `/api/v1/fechamentos` | `data` e os três valores | 201 com o registro |
+| PUT `/api/v1/fechamentos/{id}` | Os três valores e `versao` consultada | 200 com o registro atualizado |
+| DELETE `/api/v1/fechamentos/{id}?versao=1` | Versão consultada na query | 204 |
+
+Datas de negócio usam AAAA-MM-DD. Os campos `dinheiro_centavos`, `pix_centavos` e
+`cartao_centavos` são inteiros não negativos e a soma tem limite de 9.007.199.254.740.991.
+A resposta inclui `id`, `data`, os três valores, `total_centavos`, `versao`, os IDs
+`criado_por_id` e `atualizado_por_id` e os instantes `criado_em` e `atualizado_em`.
+A data permanece fixa na edição e a exclusão lógica libera a data para outro cadastro.
+
+Os erros seguem o formato `{"detail": "..."}` usado no acesso. Data já ocupada e versão
+desatualizada retornam 409. Para localizar o fechamento que ocupa uma data, consultar a
+lista com `inicio` e `fim` iguais. Edição ou exclusão de registro ausente ou inativo retorna 404.
+O evento de histórico e a alteração são confirmados na mesma transação. A consulta pública
+de eventos, paginação e integração React ficam para etapas posteriores.
+
+## Proposta original de 09/11/2026
+
+As seções abaixo preservam o desenho inicial. Para integrar clientes, usar o contrato
+implementado acima e o OpenAPI da aplicação.
 
 Atualização de 19/11/2026: modelos/migrações de base existentes, Neon de desenvolvimento verificado
 e acesso/sessões implementados no backend ([API-ACESSO.md](API-ACESSO.md)). Rotas/serviço financeiro

@@ -1,5 +1,37 @@
 # Andamento — Golfinho Gestão
 
+## API de Despesas — 26/11/2026
+
+Implementados cadastro manual, listagem por período, edição e exclusão lógica,
+com sessão, perfil ativo, valores inteiros em centavos e controle de versão.
+Permite várias despesas na mesma data e mudança de data na edição. Alteração e
+evento com autoria entram na mesma transação. O contrato está em
+[API-DESPESAS.md](API-DESPESAS.md).
+
+Nesta etapa, 30 testes do backend passaram com o Neon em schemas temporários,
+incluindo Fechamentos, controle de versão, migrações e reversão da edição quando
+a gravação do evento falha. Ruff e `git diff --check` passaram. O aviso conhecido
+do TestClient/HTTPX permanece. A migração `0003` foi aplicada no Neon de
+desenvolvimento. `alembic current` confirmou `0003 (head)` e `alembic check`
+confirmou que o banco corresponde aos modelos.
+
+Ordem acordada com o responsável: concluir Contas a Pagar no backend antes de
+conectar as telas e o Dashboard à API. O React financeiro ainda usa dados locais.
+
+## API de Fechamentos — 26/11/2026
+
+Git sincronizado com `git pull --ff-only`. Backend agora lista por período, cadastra,
+edita e exclui logicamente fechamentos. Exige sessão e perfil ativo, valida centavos
+e total, rejeita data duplicada e usa versão para evitar perda de atualizações.
+Cada gravação registra o evento e a autoria na mesma transação. A implementação
+reutiliza as tabelas existentes e o contrato vigente está em [API-FECHAMENTOS.md](API-FECHAMENTOS.md).
+
+Verificado nesta sessão: 29 testes aprovados, incluindo o fluxo HTTP e o histórico
+no PostgreSQL do Neon de desenvolvimento, em schema temporário revertido ao final.
+Ruff e `git diff --check` aprovados. O aviso do TestClient/HTTPX permanece.
+Próximo bloco: conectar Fechamentos e os
+indicadores que o consomem no React, definindo como tratar os lançamentos locais.
+
 ## Retomada após confirmação do acesso — 19/11/2026
 
 O responsável confirmou que o acesso funcionou no navegador com a senha que configurou. Próxima etapa: implementar a API de Fechamentos com validação, perfil ativo e histórico transacional. Em seguida, conectar o React à API para gravar e consultar no Neon. O responsável quer participar do próximo bloco em formato de aula guiada.

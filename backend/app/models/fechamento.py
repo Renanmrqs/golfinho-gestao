@@ -47,3 +47,7 @@ class Fechamento(Base):
     excluido_por_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("perfis.id", ondelete="RESTRICT")
     )
+
+    @property
+    def total_centavos(self) -> int:
+        return self.dinheiro_centavos + self.pix_centavos + self.cartao_centavos

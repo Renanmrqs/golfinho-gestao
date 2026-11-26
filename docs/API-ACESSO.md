@@ -93,10 +93,10 @@ Sessões expiradas/revogadas permanecem armazenadas; política de limpeza é pen
 Testes HTTP usam PostgreSQL em schema descartável e transação revertida: entrada, seleção,
 troca, isolamento entre aparelhos, logout/replay, expiração, rotação de senha, perfil inativo,
 CSRF, cookie seguro, limite de tentativas e validação sem eco de senha. A migração 0002 adiciona
-`sessoes` e `tentativas_acesso`; não altera perfis ou lançamentos existentes. O histórico financeiro
-ainda não grava operações por sessão: isso será ligado no serviço de Fechamentos.
+`sessoes` e `tentativas_acesso`; não altera perfis ou lançamentos existentes. O serviço de
+Fechamentos grava o perfil e a referência interna da sessão nos eventos desde 26/11/2026.
 
-Tela de acesso/seleção integrada. Ainda faltam integração financeira React/API, operações
-financeiras e preparação de publicação (incluindo HTTPS e recuperação dos dados). O proxy do
+Tela de acesso/seleção integrada. Ainda faltam conexão do React à API de Fechamentos,
+operações dos demais módulos e preparação de publicação (incluindo HTTPS e recuperação dos dados). O proxy do
 Vite funciona no desenvolvimento; produção precisa de proxy `/api` no servidor de hospedagem.
 Este bloco não libera uso financeiro real.

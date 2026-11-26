@@ -1,0 +1,45 @@
+from datetime import date, datetime
+from typing import Annotated
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.schemas.financeiro import MAX_CENTAVOS, Centavos, DataOperacional, Versao
+
+
+class ValoresFechamento(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    dinheiro_centavos: Centavos
+    pix_centavos: Centavos
+    cartao_centavos: Centavos
+
+    @model_validator(mode="after")
+    def validar_total(self):
+        if self.dinheiro_centavos + self.pix_centavos + self.cartao_centavos > MAX_CENTAVOS:
+            raise ValueError("Total acima do limite.")
+        return self
+
+
+class CriarFechamento(ValoresFechamento):
+    data: DataOperacional
+
+
+class EditarFechamento(ValoresFechamento):
+    versao: Annotated[Versao, Field(strict=True)]
+
+
+class FechamentoPublico(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    data: date
+    dinheiro_centavos: int
+    pix_centavos: int
+    cartao_centavos: int
+    total_centavos: int
+    versao: int
+    criado_por_id: UUID
+    atualizado_por_id: UUID
+    criado_em: datetime
+    atualizado_em: datetime
