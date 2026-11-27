@@ -1,5 +1,31 @@
 # Andamento — Golfinho Gestão
 
+## Integração completa de Despesas, Contas a Pagar e Dashboard à API — 27/11/2026
+
+O responsável testou e confirmou no navegador o funcionamento de Fechamentos na API
+(commit `d389849`). Implementado o Bloco 1B encerrando toda a camada local financeira:
+criados `services/despesasApi.ts` e `services/contasApi.ts` sobre `apiFinanceira.ts`
+e removidos `despesasStorage.ts` e `contasStorage.ts`.
+
+Telas atualizadas: `pages/Despesas.tsx` (`FormularioDespesa.tsx`,
+`ConfirmarExclusaoDespesa.tsx`), `pages/ContasApagar.tsx` (`FormularioConta.tsx`,
+`DialogoAcaoConta.tsx`) e `pages/Dashboard.tsx` (que agora busca fechamentos e
+despesas em paralelo via `Promise.allSettled`, preservando falha parcial independente).
+Baixas de contas continuam projetadas automaticamente em `GET /api/v1/despesas` sem
+dupla escrita, com navegação direta por `origemContaId` para gerenciar a conta.
+`App.tsx` atualizado para refletir o ambiente de desenvolvimento 100% conectado à API.
+
+Verificado nesta etapa (Node `v26.13.0`): 22 testes automatizados do frontend
+aprovados (`npm.cmd test`, cobrindo validações de domínio e contratos HTTP de Acesso,
+Fechamentos, Despesas, Contas a Pagar e Dashboard), TypeScript (`tsc -b`), build de
+produção do Vite e `git diff --check` aprovados. Servidores locais (`127.0.0.1:8000`
+e `localhost:5173`) permanecem ativos para conferência manual de Despesas e Contas.
+
+Próximos passos para operação real: conferir manualmente Despesas e Contas no
+navegador/celular, publicar frontend e API em HTTPS (`AUTH_COOKIE_SECURE=true`),
+validar procedimento de backup e restauração no Neon e realizar validação com a
+família na peixaria. Revisar, fazer commit e push antes de trocar de computador.
+
 ## Integração de Fechamentos e cliente HTTP financeiro no React — 27/11/2026
 
 Commit do backend de Contas a Pagar registrado em `e3a7a98`. Implementado o Bloco 1A

@@ -120,7 +120,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
         <div className="sidebar-footer hidden lg:block">
           <span className="status-dot" /> Peixaria Golfinho
           <p>Mais clareza na sua rotina.</p>
-          <span className="version">Protótipo · v0.1</span>
+          <span className="version">MVP · v0.1</span>
         </div>
       </aside>
 
@@ -131,7 +131,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
             <span className="hidden sm:inline text-muted">/ Visão financeira</span>
           </span>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="demo-badge">Demonstração</span>
+            <span className="demo-badge">Desenvolvimento</span>
             <span className="font-semibold">{perfil.nome}</span>
             <button className="secondary-button" disabled={ocupado} onClick={() => {
               if (confirmarDescarte()) void onTrocarPerfil()
@@ -156,9 +156,9 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           <div className="demo-notice">
             <span className="notice-symbol" aria-hidden="true">i</span>
             <p>
-              <strong>Ambiente de desenvolvimento — use apenas dados fictícios.</strong>{' '}
-              Fechamentos diários já são salvos na API; Despesas e Contas a pagar
-              ainda usam armazenamento local temporário neste navegador.
+              <strong>Ambiente de desenvolvimento conectado à API.</strong>{' '}
+              Use apenas dados fictícios até concluir a publicação HTTPS e a
+              conferência de backup para operação real.
             </p>
           </div>
           {erroAcesso && <p className="access-error" role="alert">{erroAcesso}</p>}

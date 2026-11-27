@@ -1,8 +1,8 @@
 # Golfinho Gestão — Contexto e requisitos do MVP
 
-**Status:** backend do MVP 100% implementado (Acesso, Fechamentos, Despesas e Contas a Pagar, migração `0004` no Neon) e módulo de Fechamentos diários (incluindo faturamento no Dashboard) já conectado à API no React. Faltam conectar Despesas e Contas a Pagar no React e publicar online. Ver `ANDAMENTO.md` para o estado implementado.
+**Status:** código funcional do MVP 100% integrado ponta a ponta (React ↔ FastAPI ↔ Neon PostgreSQL de desenvolvimento) para Acesso/Perfis, Dashboard, Fechamentos diários, Despesas e Contas a Pagar. Faltam apenas a publicação online em HTTPS, conferência de backup/restauração e validação em campo com a família. Ver `ANDAMENTO.md` para o estado implementado.
 
-Atualização de 27/11/2026: acesso e seleção de perfil (Renan, Jean, Vonei ou Elian) + módulo de Fechamentos diários integrados ponta a ponta no React/API ([API-ACESSO.md](API-ACESSO.md) e [API-FECHAMENTOS.md](API-FECHAMENTOS.md)); Despesas e Contas a pagar no React ainda usam armazenamento local até o próximo bloco.
+Atualização de 27/11/2026: acesso e seleção de perfil (Renan, Jean, Vonei ou Elian) e todos os quatro módulos financeiros no React já operam conectados à API ([API-ACESSO.md](API-ACESSO.md), [API-FECHAMENTOS.md](API-FECHAMENTOS.md), [API-DESPESAS.md](API-DESPESAS.md) e [API-CONTAS-A-PAGAR.md](API-CONTAS-A-PAGAR.md)), sem armazenamento financeiro em `localStorage`.
 **Tipo:** projeto de extensão universitária (Unisul / DreamShaper) e possível produto real.
 **Organização parceira:** Peixaria Golfinho, pequeno comércio familiar de aproximadamente 20 anos de atuação.
 **Nome de trabalho:** Golfinho Gestão.

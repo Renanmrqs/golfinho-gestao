@@ -1,5 +1,5 @@
 import type { DadosFechamento } from '../types/fechamentos'
-import type { Despesa } from '../types/despesas'
+import type { DadosDespesa } from '../types/despesas'
 import { somarCentavos } from './financeiro'
 
 export type ResumoDashboard = {
@@ -11,7 +11,7 @@ export type ResumoDashboard = {
 // null significa que a fonte falhou ou a soma ultrapassou o limite seguro; não equivale a zero.
 export function resumirDashboard(
   fechamentos: readonly DadosFechamento[] | null,
-  despesas: readonly Despesa[] | null,
+  despesas: readonly Pick<DadosDespesa, 'valorCentavos'>[] | null,
 ): ResumoDashboard {
   const faturamentoCentavos = fechamentos === null ? null : somarCentavos(fechamentos.flatMap(
     (registro) => [registro.dinheiroCentavos, registro.pixCentavos, registro.cartaoCentavos]

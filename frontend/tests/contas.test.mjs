@@ -1,113 +1,158 @@
-import { test, beforeEach } from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { modulo } from './suporte/modulo.mjs'
 
-const contas = await import(await modulo(new URL('../src/services/contasStorage.ts', import.meta.url)))
-const { carregarDespesas, atualizarDespesaLocal } = await import(
-  await modulo(new URL('../src/services/despesasStorage.ts', import.meta.url))
-)
-const { situacaoConta } = await import(await modulo(new URL('../src/utils/contas.ts', import.meta.url)))
-const { resumirDashboard } = await import(await modulo(new URL('../src/utils/resumoDashboard.ts', import.meta.url)))
-const registros = new Map()
-const dados = { descricao: 'Energia fictícia', vencimento: '2026-01-01', valorCentavos: 10000 }
+const financeiroUrl = await modulo(new URL('../src/utils/financeiro.ts', import.meta.url))
+const utilsContasUrl = await modulo(new URL('../src/utils/contas.ts', import.meta.url), [
+  ["'./financeiro'", JSON.stringify(financeiroUrl)],
+])
+const resumoUrl = await modulo(new URL('../src/utils/resumoDashboard.ts', import.meta.url), [
+  ["'./financeiro'", JSON.stringify(financeiroUrl)],
+])
+const apiFinanceiraUrl = await modulo(new URL('../src/services/apiFinanceira.ts', import.meta.url))
+const contasApiUrl = await modulo(new URL('../src/services/contasApi.ts', import.meta.url), [
+  ["'../utils/contas'", JSON.stringify(utilsContasUrl)],
+  ["'../utils/financeiro'", JSON.stringify(financeiroUrl)],
+  ["'./apiFinanceira'", JSON.stringify(apiFinanceiraUrl)],
+])
+const despesasApiUrl = await modulo(new URL('../src/services/despesasApi.ts', import.meta.url), [
+  ["'../utils/financeiro'", JSON.stringify(financeiroUrl)],
+  ["'./apiFinanceira'", JSON.stringify(apiFinanceiraUrl)],
+])
 
-beforeEach(() => {
-  registros.clear()
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
-    get length() { return registros.size },
-    key: (indice) => [...registros.keys()][indice] ?? null,
-    getItem: (chave) => registros.get(chave) ?? null,
-    setItem: (chave, valor) => registros.set(chave, valor),
-    removeItem: (chave) => registros.delete(chave),
-  } })
-})
+const { situacaoConta, dadosContaValidos } = await import(utilsContasUrl)
+const { resumirDashboard } = await import(resumoUrl)
+const {
+  converterContaApi,
+  criarConta,
+  desfazerPagamentoConta,
+  editarConta,
+  excluirConta,
+  listarContas,
+  pagarConta,
+} = await import(contasApiUrl)
+const { converterDespesaApi } = await import(despesasApiUrl)
 
-function cadastrar() {
-  contas.salvarContaLocal(dados)
-  return contas.carregarContas()[0]
+const contaApiAberta = {
+  id: '44444444-4444-4444-8444-444444444444',
+  descricao: 'Energia fictícia',
+  vencimento: '2026-01-10',
+  valor_centavos: 10000,
+  situacao: 'vencida',
+  pago_em_data: null,
+  versao: 1,
 }
 
-test('cadastro e edição preservam identidade e permitem várias contas no mesmo vencimento', () => {
-  const conta = cadastrar()
-  contas.salvarContaLocal(dados)
-  contas.atualizarContaLocal(conta.id, { ...dados, valorCentavos: 2000 })
-  assert.equal(contas.carregarContas().length, 2)
-  assert.equal(contas.carregarContas().find((item) => item.id === conta.id).valorCentavos, 2000)
-  assert.equal(carregarDespesas().length, 0)
-})
-
 test('vencimento hoje é pendente; antes de hoje é vencida e pagamento prevalece', () => {
-  const conta = cadastrar()
-  assert.equal(situacaoConta(conta, '2026-01-01'), 'pendente')
-  assert.equal(situacaoConta(conta, '2026-01-02'), 'vencida')
-  assert.equal(situacaoConta({ ...conta, pagamento: { data: '2026-01-01' } }, '2026-01-02'), 'paga')
+  const conta = converterContaApi(contaApiAberta)
+  assert.equal(situacaoConta(conta, '2026-01-10'), 'pendente')
+  assert.equal(situacaoConta(conta, '2026-01-11'), 'vencida')
+  assert.equal(situacaoConta({ ...conta, pagamento: { data: '2026-01-10' } }, '2026-01-11'), 'paga')
 })
 
-test('pagamento cria uma única despesa derivada na data paga e atualiza Dashboard', () => {
-  const conta = cadastrar()
-  contas.pagarContaLocal(conta.id, '2026-01-02')
-  const despesas = carregarDespesas()
-  assert.equal(despesas.length, 1)
-  assert.equal(despesas[0].origemContaId, conta.id)
-  assert.equal(despesas[0].data, '2026-01-02')
-  assert.equal(registros.size, 1) // Nenhuma segunda escrita para uma cópia da despesa.
-  assert.equal(resumirDashboard([], despesas).diferencaCentavos, -10000)
-  assert.throws(() => contas.pagarContaLocal(conta.id, '2026-01-03'), /já está paga/)
-  assert.equal(carregarDespesas().length, 1)
-})
-
-test('desfazer retira despesa vinculada e permite pagar novamente sem duplicar', () => {
-  const conta = cadastrar()
-  contas.pagarContaLocal(conta.id, '2026-01-02')
-  contas.desfazerPagamentoLocal(conta.id)
-  assert.equal(carregarDespesas().length, 0)
-  assert.equal(contas.carregarContas()[0].pagamento, null)
-  assert.throws(() => contas.desfazerPagamentoLocal(conta.id), /já está pendente/)
-  contas.pagarContaLocal(conta.id, '2026-01-03')
-  assert.equal(carregarDespesas().length, 1)
-})
-
-test('bloqueia editar/excluir conta paga e editar despesa vinculada diretamente', () => {
-  const conta = cadastrar()
-  contas.pagarContaLocal(conta.id, '2026-01-02')
-  assert.throws(() => contas.atualizarContaLocal(conta.id, dados), /Desfaça/)
-  assert.throws(() => contas.excluirContaLocal(conta.id), /Desfaça/)
-  assert.throws(() => atualizarDespesaLocal(carregarDespesas()[0]), /Contas a pagar/)
-  contas.desfazerPagamentoLocal(conta.id)
-  contas.excluirContaLocal(conta.id)
-  assert.equal(contas.carregarContas().length, 0)
-})
-
-test('valida descrição, vencimento, valores e data de pagamento sem alterar registro', () => {
-  for (const alteracao of [{ descricao: ' ' }, { descricao: 'x'.repeat(161) },
-    { vencimento: '2026-02-30' }, { valorCentavos: -1 }, { valorCentavos: 0.5 },
-    { valorCentavos: Number.MAX_SAFE_INTEGER + 1 }]) {
-    assert.throws(() => contas.salvarContaLocal({ ...dados, ...alteracao }))
+test('valida entradas de conta e respostas da API, rejeitando dados malformados', () => {
+  assert.equal(dadosContaValidos({ descricao: '  Água  ', vencimento: '2026-01-10', valorCentavos: 0 }), true)
+  for (const invalido of [
+    { descricao: '   ', vencimento: '2026-01-10', valorCentavos: 100 },
+    { descricao: 'x'.repeat(161), vencimento: '2026-01-10', valorCentavos: 100 },
+    { descricao: 'Água', vencimento: '2026-02-30', valorCentavos: 100 },
+    { descricao: 'Água', vencimento: '2026-01-10', valorCentavos: -1 },
+    { descricao: 'Água', vencimento: '2026-01-10', valorCentavos: 1.5 },
+    { descricao: 'Água', vencimento: '2026-01-10', valorCentavos: Number.MAX_SAFE_INTEGER + 1 },
+  ]) {
+    assert.equal(dadosContaValidos(invalido), false)
   }
-  const conta = cadastrar()
-  assert.throws(() => contas.pagarContaLocal(conta.id, '9999-12-31'), /data de pagamento/)
-  assert.throws(() => contas.pagarContaLocal(conta.id, '2026-02-30'), /data de pagamento/)
-  assert.equal(contas.carregarContas()[0].pagamento, null)
+
+  for (const respostaRuim of [
+    null,
+    { ...contaApiAberta, id: '' },
+    { ...contaApiAberta, vencimento: '2026-02-30' },
+    { ...contaApiAberta, pago_em_data: '2026-02-30' },
+    { ...contaApiAberta, versao: 0 },
+  ]) {
+    assert.throws(() => converterContaApi(respostaRuim))
+  }
 })
 
-test('falha de escrita ao pagar ou desfazer preserva conta e total anterior', () => {
-  const conta = cadastrar()
-  const original = localStorage.setItem
-  localStorage.setItem = () => { throw new Error('QuotaExceededError') }
-  assert.throws(() => contas.pagarContaLocal(conta.id, '2026-01-02'))
-  assert.equal(carregarDespesas().length, 0)
-  localStorage.setItem = original
-  contas.pagarContaLocal(conta.id, '2026-01-02')
-  localStorage.setItem = () => { throw new Error('QuotaExceededError') }
-  assert.throws(() => contas.desfazerPagamentoLocal(conta.id))
-  assert.equal(carregarDespesas().length, 1)
-})
+test('fluxo HTTP de criar, editar, pagar, projetar no Dashboard, desfazer e excluir conta', async () => {
+  const original = globalThis.fetch
+  const chamadas = []
+  try {
+    globalThis.fetch = async (url, opcoes) => {
+      chamadas.push({ url, opcoes })
+      if (opcoes.method === 'POST' && url === '/api/v1/contas-pagar') {
+        return new Response(JSON.stringify(contaApiAberta), {
+          status: 201,
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+      if (opcoes.method === 'PUT') {
+        return new Response(JSON.stringify({ ...contaApiAberta, valor_centavos: 12000, versao: 2 }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+      if (opcoes.method === 'POST' && url.endsWith('/pagamento')) {
+        return new Response(
+          JSON.stringify({ ...contaApiAberta, valor_centavos: 12000, pago_em_data: '2026-01-10', situacao: 'paga', versao: 3 }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        )
+      }
+      if (opcoes.method === 'DELETE' && url.includes('/pagamento?')) {
+        return new Response(
+          JSON.stringify({ ...contaApiAberta, valor_centavos: 12000, pago_em_data: null, versao: 4 }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        )
+      }
+      if (opcoes.method === 'DELETE') {
+        return new Response(null, { status: 204 })
+      }
+      return new Response(JSON.stringify([contaApiAberta]), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    }
 
-test('leitura ignora registros inválidos ou chaves divergentes sem apagar', () => {
-  const conta = cadastrar()
-  registros.set('golfinho:demo:conta:quebrada', '{')
-  registros.set('golfinho:demo:conta:outra', JSON.stringify(conta))
-  assert.equal(contas.carregarContas().length, 1)
-  assert.equal(registros.size, 3)
-  assert.throws(() => contas.excluirContaLocal('inexistente'), /não encontrada/)
+    const criada = await criarConta({ descricao: '  Energia fictícia  ', vencimento: '2026-01-10', valorCentavos: 10000 })
+    assert.equal(criada.pagamento, null)
+
+    const editada = await editarConta(criada, { descricao: 'Energia fictícia', vencimento: '2026-01-10', valorCentavos: 12000 })
+    assert.equal(editada.versao, 2)
+
+    const paga = await pagarConta(editada, '2026-01-10')
+    assert.deepEqual(paga.pagamento, { data: '2026-01-10' })
+    assert.equal(paga.versao, 3)
+
+    // Projeção da conta paga como despesa alimenta o Dashboard sem duplicar.
+    const despesaProjetada = converterDespesaApi({
+      id: paga.id,
+      origem_conta_id: paga.id,
+      data: '2026-01-10',
+      descricao: paga.descricao,
+      valor_centavos: paga.valorCentavos,
+      versao: paga.versao,
+    })
+    assert.equal(resumirDashboard([], [despesaProjetada]).diferencaCentavos, -12000)
+
+    // Conta paga bloqueia nova baixa, edição e exclusão antes de desfazer pagamento.
+    await assert.rejects(() => pagarConta(paga, '2026-01-10'), /já está paga/)
+    await assert.rejects(() => editarConta(paga, { descricao: 'X', vencimento: '2026-01-10', valorCentavos: 1 }), /Desfaça/)
+    await assert.rejects(() => excluirConta(paga), /Desfaça/)
+
+    const reaberta = await desfazerPagamentoConta(paga)
+    assert.equal(reaberta.pagamento, null)
+    assert.equal(reaberta.versao, 4)
+    await assert.rejects(() => desfazerPagamentoConta(reaberta), /já está pendente/)
+    await assert.rejects(() => pagarConta(reaberta, '9999-12-31'), /data de pagamento/)
+
+    await excluirConta(reaberta)
+    assert.equal((await listarContas()).length, 1)
+
+    assert.equal(chamadas[2].url, `/api/v1/contas-pagar/${contaApiAberta.id}/pagamento`)
+    assert.deepEqual(JSON.parse(chamadas[2].opcoes.body), { data: '2026-01-10', versao: 2 })
+    assert.equal(chamadas[3].url, `/api/v1/contas-pagar/${contaApiAberta.id}/pagamento?versao=3`)
+    assert.equal(chamadas[4].url, `/api/v1/contas-pagar/${contaApiAberta.id}?versao=4`)
+  } finally {
+    globalThis.fetch = original
+  }
 })

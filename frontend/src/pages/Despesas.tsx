@@ -1,18 +1,23 @@
 import { useConfirmarDescarte } from '../hooks/SessaoNavegacao'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ConfirmarExclusaoDespesa from '../components/despesas/ConfirmarExclusaoDespesa'
 import FormularioDespesa from '../components/despesas/FormularioDespesa'
 import HistoricoDespesas from '../components/despesas/HistoricoDespesas'
-import { atualizarDespesaLocal, carregarDespesas, excluirDespesaLocal, salvarDespesaLocal } from '../services/despesasStorage'
+import { ErroApiFinanceira } from '../services/apiFinanceira'
+import { criarDespesa, editarDespesa, excluirDespesa, listarDespesas } from '../services/despesasApi'
 import type { DadosDespesa, Despesa } from '../types/despesas'
 
 type DespesasProps = { onOpenDashboard: () => void; onOpenContas: (id: string) => void }
 
 export default function Despesas({ onOpenDashboard, onOpenContas }: DespesasProps) {
   const [exclusao, setExclusao] = useState<Despesa | null>(null)
+  const [excluindo, setExcluindo] = useState(false)
   const [erroExclusao, setErroExclusao] = useState('')
   const historico = useRef<HTMLDivElement>(null)
+  const requisicao = useRef(0)
   const [despesas, setDespesas] = useState<Despesa[]>([])
+  const [carregando, setCarregando] = useState(true)
+  const [salvando, setSalvando] = useState(false)
   const [selecionada, setSelecionada] = useState<Despesa | null>(null)
   const [versaoFormulario, setVersaoFormulario] = useState(0)
   const [erroLeitura, setErroLeitura] = useState('')
@@ -21,15 +26,29 @@ export default function Despesas({ onOpenDashboard, onOpenContas }: DespesasProp
 
   const confirmarDescarte = useConfirmarDescarte()
 
-  function carregar() {
+  const carregar = useCallback(async (signal?: AbortSignal) => {
+    const atual = ++requisicao.current
+    setCarregando(true)
     try {
-      setDespesas(carregarDespesas())
+      const lista = await listarDespesas(undefined, signal)
+      if (signal?.aborted || atual !== requisicao.current) return
+      setDespesas(lista)
       setErroLeitura('')
-    } catch {
-      setErroLeitura('Não foi possível carregar as despesas deste navegador.')
+    } catch (causa) {
+      if (signal?.aborted || atual !== requisicao.current) return
+      setErroLeitura(
+        causa instanceof Error ? causa.message : 'Não foi possível carregar as despesas.',
+      )
+    } finally {
+      if (!signal?.aborted && atual === requisicao.current) setCarregando(false)
     }
-  }
-  useEffect(() => { carregar() }, [])
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void carregar(controller.signal)
+    return () => controller.abort()
+  }, [carregar])
 
   function abrirFormulario(despesa: Despesa | null) {
     setSelecionada(despesa)
@@ -38,59 +57,116 @@ export default function Despesas({ onOpenDashboard, onOpenContas }: DespesasProp
     setMensagem('')
   }
 
-  function salvar(dados: DadosDespesa) {
+  async function salvar(dados: DadosDespesa) {
+    if (salvando) return
     setErroSalvar('')
     setMensagem('')
+    setSalvando(true)
     try {
       if (selecionada) {
-        const resultado = atualizarDespesaLocal({ ...dados, id: selecionada.id })
-        if (resultado === 'nao-encontrado') {
-          setErroSalvar('A despesa não foi encontrada. Cancele a edição e atualize a lista.')
-          return
-        }
+        await editarDespesa(selecionada, dados)
       } else {
-        salvarDespesaLocal(dados)
+        await criarDespesa(dados)
       }
+      const editando = selecionada !== null
       abrirFormulario(null)
-      carregar()
-      setMensagem(selecionada ? 'Despesa de demonstração atualizada.' : 'Despesa de demonstração salva neste navegador.')
-    } catch {
-      setErroSalvar('Não foi possível salvar a despesa. Seus campos foram mantidos. Tente novamente.')
+      void carregar()
+      setMensagem(editando ? 'Despesa atualizada.' : 'Despesa salva.')
+    } catch (causa) {
+      if (
+        selecionada &&
+        causa instanceof ErroApiFinanceira &&
+        (causa.status === 404 || causa.status === 409)
+      ) {
+        void carregar()
+      }
+      setErroSalvar(
+        causa instanceof Error
+          ? causa.message
+          : 'Não foi possível salvar a despesa. Seus campos foram mantidos; tente novamente.',
+      )
+    } finally {
+      setSalvando(false)
     }
   }
 
-  function confirmarExclusao() {
-    if (!exclusao) return
+  async function confirmarExclusao() {
+    if (!exclusao || excluindo) return
+    setExcluindo(true)
+    setErroExclusao('')
     try {
-      const resultado = excluirDespesaLocal(exclusao)
+      await excluirDespesa(exclusao)
       if (selecionada?.id === exclusao.id) abrirFormulario(null)
-      carregar()
+      setDespesas((atuais) => atuais.filter((item) => item.id !== exclusao.id))
       setExclusao(null)
-      setMensagem(resultado === 'excluido' ? 'Despesa excluída deste navegador.' : 'A despesa já não existe. Lista atualizada.')
+      setMensagem('Despesa excluída.')
       requestAnimationFrame(() => historico.current?.focus())
-    } catch {
-      setErroExclusao('Não foi possível excluir. A despesa foi mantida; tente novamente.')
+    } catch (causa) {
+      if (causa instanceof ErroApiFinanceira && causa.status === 404) {
+        if (selecionada?.id === exclusao.id) abrirFormulario(null)
+        void carregar()
+        setExclusao(null)
+        setMensagem('A despesa já não estava ativa. Lista atualizada.')
+        requestAnimationFrame(() => historico.current?.focus())
+        return
+      }
+      if (causa instanceof ErroApiFinanceira && causa.status === 409) {
+        void carregar()
+      }
+      setErroExclusao(
+        causa instanceof Error
+          ? causa.message
+          : 'Não foi possível excluir. A despesa foi mantida; tente novamente.',
+      )
+    } finally {
+      setExcluindo(false)
     }
   }
 
   return (
     <>
-      <FormularioDespesa key={versaoFormulario} despesaInicial={selecionada}
-        onSalvar={salvar} onCancelar={() => abrirFormulario(null)} />
+      <FormularioDespesa
+        key={versaoFormulario}
+        despesaInicial={selecionada}
+        salvando={salvando}
+        onSalvar={(dados) => void salvar(dados)}
+        onCancelar={() => abrirFormulario(null)}
+      />
       {erroSalvar && <p role="alert" className="mt-4 text-red-700">{erroSalvar}</p>}
       {mensagem && <p role="status" className="mt-4 text-ocean">{mensagem}</p>}
       <div ref={historico} tabIndex={-1}>
         {erroLeitura ? (
           <section className="card mt-5">
             <p role="alert" className="text-red-700">{erroLeitura}</p>
-            <button type="button" className="secondary-button mt-3" onClick={carregar}>Tentar carregar novamente</button>
+            <button type="button" className="secondary-button mt-3" onClick={() => void carregar()}>
+              Tentar carregar novamente
+            </button>
           </section>
-        ) : <HistoricoDespesas despesas={despesas} onEditar={(despesa) => { if (confirmarDescarte()) abrirFormulario(despesa) }} onOpenContas={onOpenContas}
-          onExcluir={(despesa) => { setErroExclusao(''); setExclusao(despesa) }} />}
+        ) : carregando ? (
+          <section className="card mt-5">
+            <p role="status" className="text-muted">Carregando despesas...</p>
+          </section>
+        ) : (
+          <HistoricoDespesas
+            despesas={despesas}
+            onEditar={(despesa) => { if (confirmarDescarte()) abrirFormulario(despesa) }}
+            onOpenContas={onOpenContas}
+            onExcluir={(despesa) => { setErroExclusao(''); setExclusao(despesa) }}
+          />
+        )}
       </div>
-      {exclusao && <ConfirmarExclusaoDespesa despesa={exclusao} erro={erroExclusao}
-        onCancelar={() => setExclusao(null)} onConfirmar={confirmarExclusao} />}
-      <button type="button" className="secondary-button mt-6" onClick={onOpenDashboard}>Voltar ao dashboard</button>
+      {exclusao && (
+        <ConfirmarExclusaoDespesa
+          despesa={exclusao}
+          erro={erroExclusao}
+          excluindo={excluindo}
+          onCancelar={() => { if (!excluindo) setExclusao(null) }}
+          onConfirmar={() => void confirmarExclusao()}
+        />
+      )}
+      <button type="button" className="secondary-button mt-6" onClick={onOpenDashboard}>
+        Voltar ao dashboard
+      </button>
     </>
   )
 }

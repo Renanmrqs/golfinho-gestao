@@ -1,9 +1,11 @@
-export type Despesa = {
-  id: string
+export type DadosDespesa = {
   data: string
   descricao: string
   valorCentavos: number
-  origemContaId?: string
 }
 
-export type DadosDespesa = Omit<Despesa, 'id' | 'origemContaId'>
+export type Despesa = DadosDespesa & {
+  id: string
+  versao: number
+  origemContaId?: string
+}

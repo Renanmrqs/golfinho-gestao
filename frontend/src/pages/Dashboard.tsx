@@ -5,7 +5,7 @@ import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboa
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
 import LancamentosRecentes from '../components/dashboard/LancamentosRecentes'
 import { listarFechamentos } from '../services/fechamentosApi'
-import { carregarDespesas } from '../services/despesasStorage'
+import { listarDespesas } from '../services/despesasApi'
 import type { Fechamento } from '../types/fechamentos'
 import type { Despesa } from '../types/despesas'
 import { filtrarPeriodo, periodoValido } from '../utils/periodo'
@@ -38,28 +38,38 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
     const atual = ++requisicao.current
     setCarregando(true)
 
-    try {
-      setDespesas(carregarDespesas())
-      setErroDespesas('')
-    } catch {
-      setDespesas(null)
-      setErroDespesas('Não foi possível carregar as despesas.')
-    }
+    const [resFechamentos, resDespesas] = await Promise.allSettled([
+      listarFechamentos(undefined, signal),
+      listarDespesas(undefined, signal),
+    ])
 
-    try {
-      const lista = await listarFechamentos(undefined, signal)
-      if (signal?.aborted || atual !== requisicao.current) return
-      setFechamentos(lista)
+    if (signal?.aborted || atual !== requisicao.current) return
+
+    if (resFechamentos.status === 'fulfilled') {
+      setFechamentos(resFechamentos.value)
       setErroFechamentos('')
-    } catch (causa) {
-      if (signal?.aborted || atual !== requisicao.current) return
+    } else {
       setFechamentos(null)
       setErroFechamentos(
-        causa instanceof Error ? causa.message : 'Não foi possível carregar os fechamentos.',
+        resFechamentos.reason instanceof Error
+          ? resFechamentos.reason.message
+          : 'Não foi possível carregar os fechamentos.',
       )
-    } finally {
-      if (!signal?.aborted && atual === requisicao.current) setCarregando(false)
     }
+
+    if (resDespesas.status === 'fulfilled') {
+      setDespesas(resDespesas.value)
+      setErroDespesas('')
+    } else {
+      setDespesas(null)
+      setErroDespesas(
+        resDespesas.reason instanceof Error
+          ? resDespesas.reason.message
+          : 'Não foi possível carregar as despesas.',
+      )
+    }
+
+    setCarregando(false)
   }, [])
 
   useEffect(() => {

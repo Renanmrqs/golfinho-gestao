@@ -1,5 +1,26 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Integração financeira React/API 100% concluída — 27/11/2026
+
+Concluído o Bloco 1B (`despesasApi.ts`, `contasApi.ts` e Dashboard em paralelo na API)
+e removidos os últimos módulos de `localStorage` financeiro. 22 testes do frontend e
+build de produção Vite aprovados nesta etapa; Fechamentos homologado manualmente pelo
+responsável no navegador.
+
+### Estimativa recalculada do MVP: **93%** (100% do escopo funcional codificado)
+
+| Frente | Peso no MVP | Pontos concluídos | Estado atual e o que falta |
+| --- | ---: | ---: | --- |
+| Base visual e navegação | 10 | 9 | Layout, proteção de formulários, filtros e reconexão integrados; falta conferência final em celular físico. |
+| Fechamentos diários | 20 | 20 | 100% integrado ponta a ponta e conferido no navegador pelo responsável. |
+| Dashboard | 15 | 15 | Faturamento, despesas (incluindo contas pagas), diferença e atalhos 100% na API. |
+| Despesas | 15 | 15 | Cadastro, edição, exclusão manual e projeção de contas pagas 100% na API. |
+| Contas a pagar | 10 | 10 | Cadastro, edição, baixa, reversão, exclusão e vínculo com Despesas 100% na API. |
+| API, banco e integração | 15 | 15 | React ↔ FastAPI ↔ Neon PostgreSQL (migrações `0001`–`0004`) completos nos 4 módulos e no acesso. |
+| Qualidade e proteção dos dados | 10 | 8 | Testes automatizados de front e back aprovados; faltam conferência manual final de Despesas/Contas e rotina testada de backup/restauração. |
+| Publicação e entrega | 5 | 1 | Documentação e contratos completos; faltam deploy em HTTPS e validação com a família. |
+| **Total** | **100** | **93** | **Código funcional do MVP concluído; restam apenas deploy HTTPS, backup e validação em campo (7%).** |
+
 ## Fechamentos integrados à API no React — 27/11/2026
 
 Cliente HTTP financeiro compartilhado (`apiFinanceira.ts`) e serviço `fechamentosApi.ts`

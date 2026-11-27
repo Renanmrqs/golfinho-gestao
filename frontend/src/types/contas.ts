@@ -6,6 +6,7 @@ export type DadosConta = {
 
 export type ContaPagar = DadosConta & {
   id: string
+  versao: number
   pagamento: { data: string } | null
 }
 
