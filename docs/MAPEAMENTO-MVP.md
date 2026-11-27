@@ -1,5 +1,13 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Preparação para deploy na Vercel e revisão visual — 27/11/2026
+
+Revisão visual marítima aprovada pelo responsável (`3dd855c`) e estrutura de
+publicação unificada na Vercel (`vercel.json`, `api/index.py`, `requirements.txt`,
+`NullPool` automático e [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md)) concluída e testada
+(35 testes backend + 24 testes frontend + build Vite). Repositório pronto para
+`git push` e publicação em HTTPS.
+
 ## Integração financeira React/API 100% concluída — 27/11/2026
 
 Concluído o Bloco 1B (`despesasApi.ts`, `contasApi.ts` e Dashboard em paralelo na API)

@@ -1,5 +1,29 @@
 # Andamento — Golfinho Gestão
 
+## Preparação para publicação unificada na Vercel — 27/11/2026
+
+Revisão visual aprovada e salva no commit `3dd855c`. Preparada a estrutura do
+monorepo para publicação unificada (frontend estático Vite + função serverless
+FastAPI em Python no mesmo domínio da Vercel):
+
+- Raiz: criados `vercel.json` (build `frontend/dist` + rewrites de `/api/*` e
+  `/health*`), `api/index.py` (entrada ASGI do FastAPI) e `requirements.txt`
+  (dependências enxutas de produção); `.vercel/` adicionado ao `.gitignore`.
+- Backend serverless (`config.py`, `database.py`, `main.py`, `routes/health.py`):
+  ativação automática de `NullPool` quando `VERCEL=1`, inicialização sob demanda do
+  gerenciador de conexões caso o runtime serverless não execute `lifespan` e suporte
+  a URL direta, lista separada por vírgula ou JSON em `AUTH_ORIGINS` (removendo `/`
+  final acidental).
+- Documentação: criado [DEPLOY-VERCEL.md](DEPLOY-VERCEL.md) com roteiro passo a passo
+  (migração, pooler e backup/restauração no Neon, geração de hash e variáveis da
+  Vercel) e atualizado o `README.md` principal.
+
+Verificado nesta etapa: 35 testes do backend (incluindo `NullPool`, `AUTH_ORIGINS`,
+entrada `api/index.py` sem `lifespan` e integração PostgreSQL no Neon), Ruff check e
+format check, 24 testes do frontend, build de produção do Vite e `git diff --check`.
+Próximo passo: executar `git push` e realizar o deploy na Vercel conforme
+[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md).
+
 ## Identidade visual marítima e melhorias operacionais no Dashboard — 27/11/2026
 
 Integração completa salva no commit `faf2332`. Realizada revisão visual e ergonômica

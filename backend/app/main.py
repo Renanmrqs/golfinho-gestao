@@ -33,15 +33,22 @@ from app.services.fechamentos import DataOcupada, FechamentoAusente, VersaoDesat
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings if settings is not None else Settings()
 
+    def obter_database() -> Database | None:
+        atual: Database | None = getattr(app.state, "database", None)
+        if atual is None and config.database_url is not None:
+            atual = Database(config)
+            app.state.database = atual
+        return atual
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        database = Database(config) if config.database_url is not None else None
-        app.state.database = database
+        obter_database()
         try:
             yield
         finally:
-            if database is not None:
-                database.close()
+            if app.state.database is not None:
+                app.state.database.close()
+                app.state.database = None
 
     app = FastAPI(
         title="Golfinho Gestão — API",
@@ -49,6 +56,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
+    app.state.database = None
+    app.state.obter_database = obter_database
     app.include_router(health_router)
     app.state.config = config
     app.add_middleware(

@@ -47,3 +47,26 @@ def test_prontidao_consulta_banco_e_retorna_sucesso():
             assert response.status_code == 200
             assert response.json() == {"status": "ok"}
         connection.execute.assert_called_once()
+
+
+def test_entrada_serverless_inicializa_banco_sob_demanda_sem_lifespan():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "vercel_api_index", Path(__file__).resolve().parents[2] / "api" / "index.py"
+    )
+    assert spec is not None and spec.loader is not None
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    assert hasattr(modulo, "app")
+
+    config = Settings(_env_file=None, database_url="postgresql://teste:ficticia@localhost/base")
+    with patch("app.main.Database") as factory:
+        connection = MagicMock()
+        factory.return_value.engine.connect.return_value.__enter__.return_value = connection
+        app_sem_lifespan = create_app(config)
+        assert app_sem_lifespan.state.database is None
+        banco = app_sem_lifespan.state.obter_database()
+        assert banco is factory.return_value
+        assert app_sem_lifespan.state.database is factory.return_value

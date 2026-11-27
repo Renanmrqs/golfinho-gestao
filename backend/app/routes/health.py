@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.database import Database
+from app.database import obter_database_request
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Saúde"])
@@ -29,7 +29,7 @@ def health() -> Health:
 @router.get("/health/ready", response_model=Readiness, responses={503: {"model": Readiness}})
 def ready(request: Request, response: Response) -> Readiness:
     """Confere conexão com PostgreSQL; não certifica migrações ou módulos financeiros."""
-    database: Database | None = request.app.state.database
+    database = obter_database_request(request)
     if database is not None:
         try:
             with database.engine.connect() as connection:
