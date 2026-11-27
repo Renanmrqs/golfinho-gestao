@@ -1,5 +1,28 @@
 # Andamento — Golfinho Gestão
 
+## Identidade visual marítima e melhorias operacionais no Dashboard — 27/11/2026
+
+Integração completa salva no commit `faf2332`. Realizada revisão visual e ergonômica
+focada em legibilidade para usuários menos familiarizados com tecnologia e identidade
+própria da Peixaria Golfinho, sem adicionar dependências de JavaScript:
+
+- Tipografia e conforto visual (`index.html`, `styles.css`): fonte `Plus Jakarta Sans`
+  com fallback nativo, números `tabular-nums`, botões ampliados (`14px`, altura mínima
+  `44px`, botão primário em azul-oceano contrastado) e campos de formulário em `16px`
+  (evitando zoom forçado em navegadores mobile).
+- Dashboard enriquecido (`Dashboard.tsx`, `IndicadoresDashboard.tsx`,
+  `AlertaContasDashboard.tsx`, `FiltroPeriodoDashboard.tsx`, `LancamentosRecentes.tsx`
+  e `utils/resumoDashboard.ts`): cabeçalho marítimo com saudação pelo perfil ativo e
+  atalhos rápidos (`Registrar fechamento` e `Nova despesa`), faixa de aviso automático
+  para contas vencidas ou vencendo hoje, destaque visual do atalho de período ativo,
+  diferenciação cromática entre Entradas, Saídas e Balanço simples, e barra proporcional
+  de faturamento por canal (`Pix · Cartão · Dinheiro`).
+
+Verificado nesta sessão: 24 testes automatizados do frontend (`npm.cmd test`),
+TypeScript (`tsc -b`), build de produção do Vite e `git diff --check` aprovados.
+Servidores locais (`127.0.0.1:8000` e `localhost:5173`) seguem ativos para revisão
+visual do responsável antes de preparar a publicação na Vercel.
+
 ## Integração completa de Despesas, Contas a Pagar e Dashboard à API — 27/11/2026
 
 O responsável testou e confirmou no navegador o funcionamento de Fechamentos na API

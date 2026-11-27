@@ -25,10 +25,10 @@ export default function HistoricoFechamentos({ fechamentos, onEditar, onExcluir 
         <h2>Histórico de fechamentos</h2>
         <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
           <label>De
-            <input type="date" value={inicio} onChange={(event) => setInicio(event.target.value)} className="mt-2 block w-full min-w-0 rounded-lg border border-slate-300 p-3" />
+            <input type="date" value={inicio} onChange={(event) => setInicio(event.target.value)} className="form-input" />
           </label>
           <label>Até
-            <input type="date" value={fim} onChange={(event) => setFim(event.target.value)} className="mt-2 block w-full min-w-0 rounded-lg border border-slate-300 p-3" />
+            <input type="date" value={fim} onChange={(event) => setFim(event.target.value)} className="form-input" />
           </label>
           <button type="button" className="secondary-button" onClick={() => { setInicio(''); setFim('') }}>Limpar filtros</button>
         </div>

@@ -177,7 +177,7 @@ export default function FormularioFechamento({
             type="date"
             value={data}
             onChange={(event) => setData(event.target.value)}
-            className="mt-2 block w-full min-w-0 rounded-lg border border-slate-300 p-3"
+            className="form-input"
             disabled={registroEmEdicao !== null || salvando}
             required
           />
@@ -198,7 +198,7 @@ export default function FormularioFechamento({
               step="0.01"
               value={campo.valor}
               onChange={(event) => campo.alterar(event.target.value)}
-              className="mt-2 block w-full min-w-0 rounded-lg border border-slate-300 p-3"
+              className="form-input"
               disabled={salvando}
               required
             />

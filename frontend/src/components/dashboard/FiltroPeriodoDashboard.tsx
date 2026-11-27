@@ -8,21 +8,60 @@ type FiltroPeriodoDashboardProps = {
   onAlterar: (periodo: Periodo) => void
 }
 
+function mesmoPeriodo(a: Periodo, b: Periodo): boolean {
+  return a.inicio === b.inicio && a.fim === b.fim
+}
+
 export default function FiltroPeriodoDashboard({ periodo, valido, onAlterar }: FiltroPeriodoDashboardProps) {
+  const hoje = hojeBrasil()
+  const atalhoHoje = periodoRapido('hoje', hoje)
+  const atalhoMesAtual = periodoRapido('mes-atual', hoje)
+  const atalhoMesAnterior = periodoRapido('mes-anterior', hoje)
+  const semFiltro = periodo.inicio === '' && periodo.fim === ''
+
   return (
-    <section className="card mt-7" aria-labelledby="periodo-dashboard">
-      <h2 id="periodo-dashboard">Período da visão geral</h2>
-      <p className="mt-2 text-sm text-muted">
-        O mesmo período é aplicado ao faturamento, às despesas e às listas abaixo.
-        Sem datas, são considerados todos os registros.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Atalhos de período">
-        <button type="button" className="secondary-button"
-          onClick={() => onAlterar(periodoRapido('hoje', hojeBrasil()))}>Hoje</button>
-        <button type="button" className="secondary-button"
-          onClick={() => onAlterar(periodoRapido('mes-atual', hojeBrasil()))}>Este mês até hoje</button>
-        <button type="button" className="secondary-button"
-          onClick={() => onAlterar(periodoRapido('mes-anterior', hojeBrasil()))}>Mês anterior</button>
+    <section className="card mt-6" aria-labelledby="periodo-dashboard">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="periodo-dashboard">Período consultado</h2>
+        <span className="text-xs font-semibold text-muted">
+          {semFiltro
+            ? 'Exibindo todo o histórico'
+            : `Filtro ativo: ${periodo.inicio ? periodo.inicio.split('-').reverse().join('/') : 'início'} até ${periodo.fim ? periodo.fim.split('-').reverse().join('/') : 'hoje'}`}
+        </span>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2.5" role="group" aria-label="Atalhos de período">
+        <button
+          type="button"
+          className={`secondary-button ${mesmoPeriodo(periodo, atalhoHoje) ? 'active-filter' : ''}`}
+          aria-pressed={mesmoPeriodo(periodo, atalhoHoje)}
+          onClick={() => onAlterar(atalhoHoje)}
+        >
+          Hoje
+        </button>
+        <button
+          type="button"
+          className={`secondary-button ${mesmoPeriodo(periodo, atalhoMesAtual) ? 'active-filter' : ''}`}
+          aria-pressed={mesmoPeriodo(periodo, atalhoMesAtual)}
+          onClick={() => onAlterar(atalhoMesAtual)}
+        >
+          Este mês até hoje
+        </button>
+        <button
+          type="button"
+          className={`secondary-button ${mesmoPeriodo(periodo, atalhoMesAnterior) ? 'active-filter' : ''}`}
+          aria-pressed={mesmoPeriodo(periodo, atalhoMesAnterior)}
+          onClick={() => onAlterar(atalhoMesAnterior)}
+        >
+          Mês anterior
+        </button>
+        <button
+          type="button"
+          className={`secondary-button ${semFiltro ? 'active-filter' : ''}`}
+          aria-pressed={semFiltro}
+          onClick={() => onAlterar({ inicio: '', fim: '' })}
+        >
+          Todo o histórico
+        </button>
       </div>
       <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <div>

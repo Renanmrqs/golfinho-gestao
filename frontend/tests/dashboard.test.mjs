@@ -3,14 +3,18 @@ import assert from 'node:assert/strict'
 import { modulo } from './suporte/modulo.mjs'
 
 const financeiroUrl = await modulo(new URL('../src/utils/financeiro.ts', import.meta.url))
+const contasUrl = await modulo(new URL('../src/utils/contas.ts', import.meta.url), [
+  ["'./financeiro'", JSON.stringify(financeiroUrl)],
+])
 const periodoUrl = await modulo(new URL('../src/utils/periodo.ts', import.meta.url), [
   ["'./financeiro'", JSON.stringify(financeiroUrl)],
 ])
 const resumoUrl = await modulo(new URL('../src/utils/resumoDashboard.ts', import.meta.url), [
+  ["'./contas'", JSON.stringify(contasUrl)],
   ["'./financeiro'", JSON.stringify(financeiroUrl)],
 ])
 const { filtrarPeriodo, periodoValido, periodoRapido } = await import(periodoUrl)
-const { resumirDashboard } = await import(resumoUrl)
+const { resumirAlertaContas, resumirDashboard, resumirMeiosPagamento } = await import(resumoUrl)
 const fechamentos = [
   { data: '2026-11-06', dinheiroCentavos: 1000, pixCentavos: 2000, cartaoCentavos: 3000 },
   { data: '2026-11-07', dinheiroCentavos: 100, pixCentavos: 200, cartaoCentavos: 300 },
@@ -45,6 +49,35 @@ test('mesmo período inclusivo para faturamento e despesas, com diferença negat
   assert.deepEqual(resumirDashboard(filtrarPeriodo(fechamentos, periodo), filtrarPeriodo(despesas, periodo)), {
     faturamentoCentavos: 600, despesasCentavos: 1000, diferencaCentavos: -400,
   })
+})
+
+test('soma meios de pagamento separadamente e bloqueia overflow', () => {
+  assert.deepEqual(resumirMeiosPagamento(fechamentos), {
+    dinheiroCentavos: 1100,
+    pixCentavos: 2200,
+    cartaoCentavos: 3300,
+    totalCentavos: 6600,
+  })
+  assert.equal(resumirMeiosPagamento(null), null)
+  assert.equal(
+    resumirMeiosPagamento([{ ...fechamentos[0], pixCentavos: Number.MAX_SAFE_INTEGER }]),
+    null,
+  )
+})
+
+test('resume alertas de contas vencidas e vencendo hoje ignorando pagas', () => {
+  const contas = [
+    { vencimento: '2026-11-19', valorCentavos: 3000, pagamento: null },
+    { vencimento: '2026-11-20', valorCentavos: 4500, pagamento: null },
+    { vencimento: '2026-11-18', valorCentavos: 9000, pagamento: { data: '2026-11-18' } },
+  ]
+  assert.deepEqual(resumirAlertaContas(contas, '2026-11-20'), {
+    vencidasQuantidade: 1,
+    vencidasCentavos: 3000,
+    vencemHojeQuantidade: 1,
+    vencemHojeCentavos: 4500,
+  })
+  assert.equal(resumirAlertaContas(null, '2026-11-20'), null)
 })
 
 test('sem datas inclui tudo; limites abertos e período vazio são respeitados', () => {

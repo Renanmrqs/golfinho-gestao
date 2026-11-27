@@ -165,7 +165,10 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
 
           {page === 'dashboard' && (
             <Dashboard
+              nomePerfil={perfil.nome}
               onOpenFechamentos={() => navigate('fechamentos')}
+              onOpenDespesas={() => navigate('despesas')}
+              onOpenContas={() => navigate('contas')}
               onEditarFechamento={abrirEdicao}
             />
           )}

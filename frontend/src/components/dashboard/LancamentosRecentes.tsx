@@ -6,49 +6,90 @@ type LancamentosRecentesProps = {
   fechamentos: Fechamento[] | null
   despesas: Despesa[] | null
   onEditarFechamento: (fechamento: Fechamento) => void
+  onOpenDespesas: () => void
 }
 
-export default function LancamentosRecentes({ fechamentos, despesas, onEditarFechamento }: LancamentosRecentesProps) {
+export default function LancamentosRecentes({
+  fechamentos,
+  despesas,
+  onEditarFechamento,
+  onOpenDespesas,
+}: LancamentosRecentesProps) {
   return (
-    <div className="mt-7 grid gap-5 xl:grid-cols-2">
+    <div className="mt-6 grid gap-5 xl:grid-cols-2">
       <section className="card min-w-0">
-        <h2>Últimos fechamentos do período</h2>
-        <p className="mt-2 text-sm text-muted">Até cinco registros mais recentes.</p>
-        {fechamentos === null ? <p className="mt-4 text-muted">Fechamentos indisponíveis.</p>
-          : fechamentos.length === 0 ? <p className="mt-4 text-muted">Nenhum fechamento neste período.</p>
-          : (
-            <ul className="mt-4 divide-y divide-slate-200">
-              {fechamentos.slice(0, 5).map((registro) => (
-                <li key={registro.data} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <span>{registro.data.split('-').reverse().join('/')}</span>
-                  <strong>{moeda(registro.dinheiroCentavos + registro.pixCentavos + registro.cartaoCentavos)}</strong>
-                  <button type="button" className="secondary-button" onClick={() => onEditarFechamento(registro)}
-                    aria-label={`Editar fechamento de ${registro.data.split('-').reverse().join('/')}`}>
-                    Editar
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-      </section>
-      <section className="card min-w-0">
-        <h2>Últimas despesas do período</h2>
-        <p className="mt-2 text-sm text-muted">Até cinco registros mais recentes. Para corrigir, abra Despesas.</p>
-        {despesas === null ? <p className="mt-4 text-muted">Despesas indisponíveis.</p>
-          : despesas.length === 0 ? <p className="mt-4 text-muted">Nenhuma despesa neste período.</p>
-          : (
-            <ul className="mt-4 divide-y divide-slate-200">
-              {despesas.slice(0, 5).map((registro) => (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2>Últimos fechamentos</h2>
+          <span className="text-xs font-semibold text-muted">Até 5 mais recentes</span>
+        </div>
+        {fechamentos === null ? (
+          <p className="mt-4 text-muted">Fechamentos indisponíveis.</p>
+        ) : fechamentos.length === 0 ? (
+          <p className="mt-4 text-muted">Nenhum fechamento neste período.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-slate-100">
+            {fechamentos.slice(0, 5).map((registro) => {
+              const dataBr = registro.data.split('-').reverse().join('/')
+              const total = registro.dinheiroCentavos + registro.pixCentavos + registro.cartaoCentavos
+              return (
                 <li key={registro.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <div className="min-w-0 flex-1 basis-32">
-                    <h3 className="break-words">{registro.descricao}</h3>
-                    <p className="mt-1 text-sm text-muted">{registro.data.split('-').reverse().join('/')}</p>
+                  <div className="min-w-0 flex-1 basis-44">
+                    <p className="font-bold text-slate-900">{dataBr}</p>
+                    <p className="tabular mt-1 text-xs text-muted">
+                      Pix {moeda(registro.pixCentavos)} · Cartão {moeda(registro.cartaoCentavos)} · Dinheiro {moeda(registro.dinheiroCentavos)}
+                    </p>
                   </div>
-                  <strong>{moeda(registro.valorCentavos)}</strong>
+                  <div className="flex items-center gap-3">
+                    <strong className="tabular text-base font-extrabold text-teal-800">{moeda(total)}</strong>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => onEditarFechamento(registro)}
+                      aria-label={`Editar fechamento de ${dataBr}`}
+                    >
+                      Editar
+                    </button>
+                  </div>
                 </li>
-              ))}
-            </ul>
-          )}
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="card min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2>Últimas despesas</h2>
+          <button type="button" className="text-xs font-bold text-ocean hover:underline" onClick={onOpenDespesas}>
+            Gerenciar despesas →
+          </button>
+        </div>
+        {despesas === null ? (
+          <p className="mt-4 text-muted">Despesas indisponíveis.</p>
+        ) : despesas.length === 0 ? (
+          <p className="mt-4 text-muted">Nenhuma despesa neste período.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-slate-100">
+            {despesas.slice(0, 5).map((registro) => (
+              <li key={registro.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div className="min-w-0 flex-1 basis-40">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="break-words">{registro.descricao}</h3>
+                    {registro.origemContaId && (
+                      <span className="soft-badge">Conta paga</span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs font-medium text-muted">
+                    {registro.data.split('-').reverse().join('/')}
+                  </p>
+                </div>
+                <strong className="tabular text-base font-extrabold text-amber-800">
+                  {moeda(registro.valorCentavos)}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   )

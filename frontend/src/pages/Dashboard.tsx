@@ -1,25 +1,43 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { useFiltroSessao } from '../hooks/SessaoNavegacao'
+import AlertaContasDashboard from '../components/dashboard/AlertaContasDashboard'
 import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboard'
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
 import LancamentosRecentes from '../components/dashboard/LancamentosRecentes'
+import { listarContas } from '../services/contasApi'
 import { listarFechamentos } from '../services/fechamentosApi'
 import { listarDespesas } from '../services/despesasApi'
+import type { ContaPagar } from '../types/contas'
 import type { Fechamento } from '../types/fechamentos'
 import type { Despesa } from '../types/despesas'
+import { hojeBrasil } from '../utils/contas'
 import { filtrarPeriodo, periodoValido } from '../utils/periodo'
 import type { Periodo } from '../utils/periodo'
-import { resumirDashboard } from '../utils/resumoDashboard'
+import {
+  resumirAlertaContas,
+  resumirDashboard,
+  resumirMeiosPagamento,
+} from '../utils/resumoDashboard'
 
 type DashboardProps = {
+  nomePerfil: string
   onOpenFechamentos: () => void
+  onOpenDespesas: () => void
+  onOpenContas: () => void
   onEditarFechamento: (fechamento: Fechamento) => void
 }
 
-export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: DashboardProps) {
+export default function Dashboard({
+  nomePerfil,
+  onOpenFechamentos,
+  onOpenDespesas,
+  onOpenContas,
+  onEditarFechamento,
+}: DashboardProps) {
   const [fechamentos, setFechamentos] = useState<Fechamento[] | null>(null)
   const [despesas, setDespesas] = useState<Despesa[] | null>(null)
+  const [contas, setContas] = useState<ContaPagar[] | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erroFechamentos, setErroFechamentos] = useState('')
   const [erroDespesas, setErroDespesas] = useState('')
@@ -29,6 +47,8 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
   const fechamentosFiltrados = fechamentos === null ? null : filtrarPeriodo(fechamentos, periodo)
   const despesasFiltradas = despesas === null ? null : filtrarPeriodo(despesas, periodo)
   const resumo = resumirDashboard(fechamentosFiltrados, despesasFiltradas)
+  const meiosPagamento = resumirMeiosPagamento(fechamentosFiltrados)
+  const alertaContas = resumirAlertaContas(contas, hojeBrasil())
   const limiteExcedido = valido && (
     (fechamentos !== null && resumo.faturamentoCentavos === null)
     || (despesas !== null && resumo.despesasCentavos === null)
@@ -38,9 +58,10 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
     const atual = ++requisicao.current
     setCarregando(true)
 
-    const [resFechamentos, resDespesas] = await Promise.allSettled([
+    const [resFechamentos, resDespesas, resContas] = await Promise.allSettled([
       listarFechamentos(undefined, signal),
       listarDespesas(undefined, signal),
+      listarContas(signal),
     ])
 
     if (signal?.aborted || atual !== requisicao.current) return
@@ -69,6 +90,7 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
       )
     }
 
+    setContas(resContas.status === 'fulfilled' ? resContas.value : null)
     setCarregando(false)
   }, [])
 
@@ -80,17 +102,44 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
 
   return (
     <>
-      <section className="mt-7 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2>Fechamento do dia</h2>
-          <p className="mt-1 text-sm text-muted">Registre os valores conferidos em Dinheiro, Pix e Cartão.</p>
+      <section className="dashboard-hero mt-6" aria-label="Ações rápidas da peixaria">
+        <div className="ocean-decoration" aria-hidden="true">
+          <Icon name="wave" />
         </div>
-        <button type="button" className="secondary-button" onClick={onOpenFechamentos}>
-          Registrar fechamento <Icon name="arrow" />
-        </button>
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
+          <div>
+            <p className="text-xs font-extrabold tracking-widest text-teal-200 uppercase">
+              Olá, {nomePerfil} · Rotina do dia
+            </p>
+            <h2 className="mt-1">O que você quer registrar agora?</h2>
+            <p className="mt-2">
+              Lance o fechamento conferido no caixa ou registre uma despesa em poucos toques.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="hero-primary-btn" onClick={onOpenFechamentos}>
+              <Icon name="plus" /> Registrar fechamento
+            </button>
+            <button type="button" className="hero-secondary-btn" onClick={onOpenDespesas}>
+              <Icon name="despesas" /> Nova despesa
+            </button>
+          </div>
+        </div>
       </section>
+
+      {!carregando && <AlertaContasDashboard alerta={alertaContas} onOpenContas={onOpenContas} />}
+
       <FiltroPeriodoDashboard periodo={periodo} valido={valido} onAlterar={setPeriodo} />
-      <IndicadoresDashboard resumo={resumo} carregando={carregando} periodoValido={valido} />
+
+      <IndicadoresDashboard
+        resumo={resumo}
+        meiosPagamento={meiosPagamento}
+        carregando={carregando}
+        periodoValido={valido}
+        quantidadeFechamentos={fechamentosFiltrados?.length ?? 0}
+        quantidadeDespesas={despesasFiltradas?.length ?? 0}
+      />
+
       {(erroFechamentos || erroDespesas) && (
         <div className="card mt-5">
           <p role="alert" className="text-red-700">{[erroFechamentos, erroDespesas].filter(Boolean).join(' ')}</p>
@@ -99,10 +148,18 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
           </button>
         </div>
       )}
-      {limiteExcedido && <p role="alert" className="mt-4 text-red-700">O acumulado excede o limite permitido. Selecione um período menor.</p>}
+      {limiteExcedido && (
+        <p role="alert" className="mt-4 text-red-700">
+          O acumulado excede o limite permitido. Selecione um período menor.
+        </p>
+      )}
       {valido && !carregando && (
-        <LancamentosRecentes fechamentos={fechamentosFiltrados} despesas={despesasFiltradas}
-          onEditarFechamento={onEditarFechamento} />
+        <LancamentosRecentes
+          fechamentos={fechamentosFiltrados}
+          despesas={despesasFiltradas}
+          onEditarFechamento={onEditarFechamento}
+          onOpenDespesas={onOpenDespesas}
+        />
       )}
     </>
   )
