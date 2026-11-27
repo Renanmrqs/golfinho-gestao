@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { useFiltroSessao } from '../hooks/SessaoNavegacao'
 import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboard'
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
 import LancamentosRecentes from '../components/dashboard/LancamentosRecentes'
-import { carregarFechamentos } from '../services/fechamentosStorage'
+import { listarFechamentos } from '../services/fechamentosApi'
 import { carregarDespesas } from '../services/despesasStorage'
 import type { Fechamento } from '../types/fechamentos'
 import type { Despesa } from '../types/despesas'
@@ -23,6 +23,7 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
   const [carregando, setCarregando] = useState(true)
   const [erroFechamentos, setErroFechamentos] = useState('')
   const [erroDespesas, setErroDespesas] = useState('')
+  const requisicao = useRef(0)
   const [periodo, setPeriodo] = useFiltroSessao<Periodo>('dashboard.periodo', { inicio: '', fim: '' })
   const valido = periodoValido(periodo)
   const fechamentosFiltrados = fechamentos === null ? null : filtrarPeriodo(fechamentos, periodo)
@@ -33,15 +34,10 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
     || (despesas !== null && resumo.despesasCentavos === null)
   )
 
-  function carregar() {
+  const carregar = useCallback(async (signal?: AbortSignal) => {
+    const atual = ++requisicao.current
     setCarregando(true)
-    try {
-      setFechamentos(carregarFechamentos())
-      setErroFechamentos('')
-    } catch {
-      setFechamentos(null)
-      setErroFechamentos('Não foi possível carregar os fechamentos.')
-    }
+
     try {
       setDespesas(carregarDespesas())
       setErroDespesas('')
@@ -49,10 +45,28 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
       setDespesas(null)
       setErroDespesas('Não foi possível carregar as despesas.')
     }
-    setCarregando(false)
-  }
 
-  useEffect(() => { carregar() }, [])
+    try {
+      const lista = await listarFechamentos(undefined, signal)
+      if (signal?.aborted || atual !== requisicao.current) return
+      setFechamentos(lista)
+      setErroFechamentos('')
+    } catch (causa) {
+      if (signal?.aborted || atual !== requisicao.current) return
+      setFechamentos(null)
+      setErroFechamentos(
+        causa instanceof Error ? causa.message : 'Não foi possível carregar os fechamentos.',
+      )
+    } finally {
+      if (!signal?.aborted && atual === requisicao.current) setCarregando(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void carregar(controller.signal)
+    return () => controller.abort()
+  }, [carregar])
 
   return (
     <>
@@ -70,7 +84,9 @@ export default function Dashboard({ onOpenFechamentos, onEditarFechamento }: Das
       {(erroFechamentos || erroDespesas) && (
         <div className="card mt-5">
           <p role="alert" className="text-red-700">{[erroFechamentos, erroDespesas].filter(Boolean).join(' ')}</p>
-          <button type="button" className="secondary-button mt-3" onClick={carregar}>Tentar carregar novamente</button>
+          <button type="button" className="secondary-button mt-3" onClick={() => void carregar()}>
+            Tentar carregar novamente
+          </button>
         </div>
       )}
       {limiteExcedido && <p role="alert" className="mt-4 text-red-700">O acumulado excede o limite permitido. Selecione um período menor.</p>}

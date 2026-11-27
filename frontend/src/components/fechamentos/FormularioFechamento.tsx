@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import { dataValida, paraCentavos, somarCentavos, moeda } from '../../utils/financeiro'
 import type { FormEvent } from 'react'
 import type { Fechamento } from '../../types/fechamentos'
+import { ErroApiFinanceira } from '../../services/apiFinanceira'
 import {
-  salvarFechamentoLocal,
-  carregarFechamentos,
-  atualizarFechamentoLocal,
-} from '../../services/fechamentosStorage'
+  buscarFechamentoPorData,
+  criarFechamento,
+  editarFechamento,
+} from '../../services/fechamentosApi'
 
 type FormularioFechamentoProps = {
   onSalvo: () => void
@@ -32,23 +33,25 @@ export default function FormularioFechamento({
   )
   const marcarBase = useFormularioProtegido([data, dinheiro, pix, cartao])
   const confirmarDescarte = useConfirmarDescarte()
-  const [dataEmEdicao, setDataEmEdicao] = useState<string | null>(fechamentoInicial?.data ?? null)
+  const [registroEmEdicao, setRegistroEmEdicao] = useState<Fechamento | null>(fechamentoInicial)
+  const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
   const [mensagem, setMensagem] = useState('')
-
   const [duplicado, setDuplicado] = useState<Fechamento | null>(null)
   const dinheiroInput = useRef<HTMLInputElement>(null)
   const parcelas = [dinheiro, pix, cartao].map((texto) => texto === '' ? 0 : paraCentavos(texto))
   const total = parcelas.some((valor) => valor === null) ? null : somarCentavos(parcelas as number[])
+
   useEffect(() => {
     if (fechamentoInicial) dinheiroInput.current?.focus()
   }, [fechamentoInicial])
 
-  function salvarFechamento(event: FormEvent<HTMLFormElement>) {
+  async function salvarFechamento(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (salvando) return
     setMensagem('')
-
     setDuplicado(null)
+
     const dinheiroCentavos = paraCentavos(dinheiro)
     const pixCentavos = paraCentavos(pix)
     const cartaoCentavos = paraCentavos(cartao)
@@ -60,40 +63,29 @@ export default function FormularioFechamento({
       setErro('Preencha os três valores com números não negativos de até duas casas decimais, dentro do limite permitido.')
       return
     }
-    const fechamento: Fechamento = { data, dinheiroCentavos, pixCentavos, cartaoCentavos }
+
+    const editando = registroEmEdicao !== null
+    if (editando && data !== registroEmEdicao.data) {
+      setErro('Mantenha a data original do fechamento durante a edição.')
+      return
+    }
 
     setErro('')
+    setSalvando(true)
 
     try {
-      const editando = dataEmEdicao !== null
-
       if (editando) {
-        if (data !== dataEmEdicao) {
-          setErro('Mantenha a data original do fechamento durante a edição.')
-          return
-        }
-
-        const resultado = atualizarFechamentoLocal(fechamento)
-
-        if (resultado === 'nao-encontrado') {
-          setErro('O fechamento não foi encontrado. Atualize o histórico.')
-          return
-        }
+        await editarFechamento(registroEmEdicao.id, registroEmEdicao.versao, {
+          dinheiroCentavos,
+          pixCentavos,
+          cartaoCentavos,
+        })
       } else {
-        const resultado = salvarFechamentoLocal(fechamento)
-
-        if (resultado === 'duplicado') {
-          const existente = carregarFechamentos().find((registro) => registro.data === data)
-          setDuplicado(existente ?? null)
-          setErro(existente
-            ? 'Já existe um fechamento nesta data. Abra o registro salvo para editar.'
-            : 'Há um registro inválido nesta data. Ele foi preservado; não foi possível abrir a edição.')
-          return
-        }
+        await criarFechamento({ data, dinheiroCentavos, pixCentavos, cartaoCentavos })
       }
 
       marcarBase(['', '', '', ''])
-      setDataEmEdicao(null)
+      setRegistroEmEdicao(null)
       onEdicaoAlterada(null)
       setData('')
       setDinheiro('')
@@ -101,27 +93,57 @@ export default function FormularioFechamento({
       setCartao('')
       setErro('')
       onSalvo()
-      setMensagem(
-        editando
-          ? 'Fechamento de demonstração atualizado.'
-          : 'Fechamento de demonstração salvo neste navegador.'
+      setMensagem(editando ? 'Fechamento atualizado.' : 'Fechamento salvo.')
+    } catch (causa) {
+      if (!editando && causa instanceof ErroApiFinanceira && causa.status === 409) {
+        onSalvo()
+        try {
+          const existente = await buscarFechamentoPorData(data)
+          setDuplicado(existente)
+          setErro(
+            existente
+              ? 'Já existe um fechamento nesta data. Abra o registro salvo para editar.'
+              : causa.message,
+          )
+        } catch {
+          setErro(causa.message)
+        }
+        return
+      }
+      if (
+        editando &&
+        causa instanceof ErroApiFinanceira &&
+        (causa.status === 404 || causa.status === 409)
+      ) {
+        onSalvo()
+      }
+      setErro(
+        causa instanceof Error
+          ? causa.message
+          : 'Não foi possível salvar o fechamento. Tente novamente.',
       )
-    } catch {
-      setErro('Não foi possível salvar no navegador. Tente novamente.')
+    } finally {
+      setSalvando(false)
     }
   }
 
   function iniciarEdicao(fechamento: Fechamento) {
     if (!confirmarDescarte()) return
-    marcarBase([fechamento.data, (fechamento.dinheiroCentavos / 100).toFixed(2), (fechamento.pixCentavos / 100).toFixed(2), (fechamento.cartaoCentavos / 100).toFixed(2)])
+    const valoresTexto = [
+      fechamento.data,
+      (fechamento.dinheiroCentavos / 100).toFixed(2),
+      (fechamento.pixCentavos / 100).toFixed(2),
+      (fechamento.cartaoCentavos / 100).toFixed(2),
+    ]
+    marcarBase(valoresTexto)
     onEdicaoAlterada(fechamento.data)
     setDuplicado(null)
-    setDataEmEdicao(fechamento.data)
+    setRegistroEmEdicao(fechamento)
     dinheiroInput.current?.focus()
-    setData(fechamento.data)
-    setDinheiro((fechamento.dinheiroCentavos / 100).toFixed(2))
-    setPix((fechamento.pixCentavos / 100).toFixed(2))
-    setCartao((fechamento.cartaoCentavos / 100).toFixed(2))
+    setData(valoresTexto[0])
+    setDinheiro(valoresTexto[1])
+    setPix(valoresTexto[2])
+    setCartao(valoresTexto[3])
     setErro('')
     setMensagem('')
   }
@@ -130,7 +152,7 @@ export default function FormularioFechamento({
     marcarBase(['', '', '', ''])
     onEdicaoAlterada(null)
     setDuplicado(null)
-    setDataEmEdicao(null)
+    setRegistroEmEdicao(null)
     setData('')
     setDinheiro('')
     setPix('')
@@ -144,9 +166,9 @@ export default function FormularioFechamento({
       <span className="empty-icon">
         <Icon name="fechamentos" />
       </span>
-      <h2>{dataEmEdicao !== null ? 'Editar fechamento' : 'Registrar fechamento'}</h2>
+      <h2>{registroEmEdicao !== null ? 'Editar fechamento' : 'Registrar fechamento'}</h2>
 
-      <form className="mt-6 grid gap-x-5 sm:grid-cols-3" onSubmit={salvarFechamento}>
+      <form className="mt-6 grid gap-x-5 sm:grid-cols-3" onSubmit={(event) => void salvarFechamento(event)}>
         <div className="sm:col-span-3">
           <label htmlFor="data">Data do fechamento</label>
           <input
@@ -156,10 +178,9 @@ export default function FormularioFechamento({
             value={data}
             onChange={(event) => setData(event.target.value)}
             className="mt-2 block w-full min-w-0 rounded-lg border border-slate-300 p-3"
-            disabled={dataEmEdicao !== null}
+            disabled={registroEmEdicao !== null || salvando}
             required
           />
-
         </div>
         {[
           { id: 'dinheiro', label: 'Dinheiro', valor: dinheiro, alterar: setDinheiro },
@@ -178,6 +199,7 @@ export default function FormularioFechamento({
               value={campo.valor}
               onChange={(event) => campo.alterar(event.target.value)}
               className="mt-2 block w-full min-w-0 rounded-lg border border-slate-300 p-3"
+              disabled={salvando}
               required
             />
           </div>
@@ -194,7 +216,12 @@ export default function FormularioFechamento({
             <p role="alert" className="mt-4 text-red-700">{erro}</p>
           )}
           {duplicado && (
-            <button type="button" className="secondary-button mt-3" onClick={() => iniciarEdicao(duplicado)}>
+            <button
+              type="button"
+              className="secondary-button mt-3"
+              disabled={salvando}
+              onClick={() => iniciarEdicao(duplicado)}
+            >
               Editar fechamento de {duplicado.data.split('-').reverse().join('/')}
             </button>
           )}
@@ -202,13 +229,18 @@ export default function FormularioFechamento({
             <p role="status" className="mt-4 text-ocean">{mensagem}</p>
           )}
 
-          <button type="submit" className="primary-button">
-            {dataEmEdicao !== null ? 'Salvar alterações' : 'Salvar fechamento'}
+          <button type="submit" className="primary-button" disabled={salvando}>
+            {salvando
+              ? 'Salvando...'
+              : registroEmEdicao !== null
+                ? 'Salvar alterações'
+                : 'Salvar fechamento'}
           </button>
-          {dataEmEdicao !== null && (
+          {registroEmEdicao !== null && (
             <button
               type="button"
               className="secondary-button mt-3"
+              disabled={salvando}
               onClick={cancelarEdicao}
             >
               Cancelar edição
@@ -216,7 +248,6 @@ export default function FormularioFechamento({
           )}
         </div>
       </form>
-
     </section>
   )
 }

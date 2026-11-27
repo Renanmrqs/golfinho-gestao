@@ -1,9 +1,10 @@
 import { useConfirmarDescarte } from '../hooks/SessaoNavegacao'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import FormularioFechamento from '../components/fechamentos/FormularioFechamento'
 import HistoricoFechamentos from '../components/fechamentos/HistoricoFechamentos'
 import ConfirmarExclusaoFechamento from '../components/fechamentos/ConfirmarExclusaoFechamento'
-import { carregarFechamentos, excluirFechamentoLocal } from '../services/fechamentosStorage'
+import { ErroApiFinanceira } from '../services/apiFinanceira'
+import { excluirFechamento, listarFechamentos } from '../services/fechamentosApi'
 import type { Fechamento } from '../types/fechamentos'
 
 type FechamentosProps = {
@@ -13,26 +14,44 @@ type FechamentosProps = {
 
 export default function Fechamentos({ onOpenDashboard, fechamentoInicial }: FechamentosProps) {
   const [fechamentos, setFechamentos] = useState<Fechamento[]>([])
+  const [carregando, setCarregando] = useState(true)
   const [selecionado, setSelecionado] = useState(fechamentoInicial)
   const [erro, setErro] = useState('')
   const [mensagem, setMensagem] = useState('')
   const [exclusao, setExclusao] = useState<Fechamento | null>(null)
+  const [excluindo, setExcluindo] = useState(false)
   const [erroExclusao, setErroExclusao] = useState('')
   const [dataEmEdicao, setDataEmEdicao] = useState(fechamentoInicial?.data ?? null)
   const historico = useRef<HTMLElement>(null)
+  const requisicao = useRef(0)
   // A chave reinicia os campos mesmo ao selecionar novamente a mesma data.
   const [versaoFormulario, setVersaoFormulario] = useState(0)
 
-  function atualizarHistorico() {
+  const atualizarHistorico = useCallback(async (signal?: AbortSignal) => {
+    const atual = ++requisicao.current
+    setCarregando(true)
     try {
-      setFechamentos(carregarFechamentos())
+      const lista = await listarFechamentos(undefined, signal)
+      if (signal?.aborted || atual !== requisicao.current) return
+      setFechamentos(lista)
       setErro('')
-    } catch {
-      setErro('N\u00e3o foi poss\u00edvel carregar os fechamentos deste navegador.')
+    } catch (causa) {
+      if (signal?.aborted || atual !== requisicao.current) return
+      setErro(
+        causa instanceof Error
+          ? causa.message
+          : 'Não foi possível carregar os fechamentos.',
+      )
+    } finally {
+      if (!signal?.aborted && atual === requisicao.current) setCarregando(false)
     }
-  }
+  }, [])
 
-  useEffect(() => { atualizarHistorico() }, [])
+  useEffect(() => {
+    const controller = new AbortController()
+    void atualizarHistorico(controller.signal)
+    return () => controller.abort()
+  }, [atualizarHistorico])
 
   const confirmarDescarte = useConfirmarDescarte()
 
@@ -50,23 +69,44 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial }: Fech
     setExclusao(fechamento)
   }
 
-  function confirmarExclusao() {
-    if (!exclusao) return
+  async function confirmarExclusao() {
+    if (!exclusao || excluindo) return
+    setExcluindo(true)
+    setErroExclusao('')
     try {
-      const resultado = excluirFechamentoLocal(exclusao.data)
-      setFechamentos((registros) => registros.filter((registro) => registro.data !== exclusao.data))
+      await excluirFechamento(exclusao.id, exclusao.versao)
+      setFechamentos((registros) => registros.filter((registro) => registro.id !== exclusao.id))
       if (dataEmEdicao === exclusao.data) {
         setSelecionado(null)
         setDataEmEdicao(null)
         setVersaoFormulario((versao) => versao + 1)
       }
-      setMensagem(resultado === 'excluido'
-        ? 'Fechamento de demonstração excluído deste navegador.'
-        : 'Este fechamento já não está salvo neste navegador. O histórico foi atualizado.')
+      setMensagem('Fechamento excluído.')
       setExclusao(null)
       requestAnimationFrame(() => historico.current?.focus())
-    } catch {
-      setErroExclusao('Não foi possível excluir o fechamento. O registro foi mantido. Tente novamente.')
+    } catch (causa) {
+      if (causa instanceof ErroApiFinanceira && causa.status === 404) {
+        void atualizarHistorico()
+        if (dataEmEdicao === exclusao.data) {
+          setSelecionado(null)
+          setDataEmEdicao(null)
+          setVersaoFormulario((versao) => versao + 1)
+        }
+        setMensagem('Este fechamento já não estava ativo. O histórico foi atualizado.')
+        setExclusao(null)
+        requestAnimationFrame(() => historico.current?.focus())
+        return
+      }
+      if (causa instanceof ErroApiFinanceira && causa.status === 409) {
+        void atualizarHistorico()
+      }
+      setErroExclusao(
+        causa instanceof Error
+          ? causa.message
+          : 'Não foi possível excluir o fechamento. O registro foi mantido. Tente novamente.',
+      )
+    } finally {
+      setExcluindo(false)
     }
   }
 
@@ -75,13 +115,24 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial }: Fech
       <FormularioFechamento
         key={versaoFormulario}
         fechamentoInicial={selecionado}
-        onSalvo={atualizarHistorico}
+        onSalvo={() => void atualizarHistorico()}
         onEdicaoAlterada={setDataEmEdicao}
       />
       <section ref={historico} tabIndex={-1} className="card mt-5" aria-label="Histórico de fechamentos">
         {mensagem && <p role="status" className="mb-4 text-ocean">{mensagem}</p>}
         {erro ? (
-          <p role="alert" className="text-red-700">{erro}</p>
+          <div>
+            <p role="alert" className="text-red-700">{erro}</p>
+            <button
+              type="button"
+              className="secondary-button mt-3"
+              onClick={() => void atualizarHistorico()}
+            >
+              Tentar carregar novamente
+            </button>
+          </div>
+        ) : carregando ? (
+          <p role="status" className="text-muted">Carregando fechamentos...</p>
         ) : (
           <HistoricoFechamentos
             fechamentos={fechamentos}
@@ -94,8 +145,9 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial }: Fech
         <ConfirmarExclusaoFechamento
           fechamento={exclusao}
           erro={erroExclusao}
-          onCancelar={() => setExclusao(null)}
-          onConfirmar={confirmarExclusao}
+          excluindo={excluindo}
+          onCancelar={() => { if (!excluindo) setExclusao(null) }}
+          onConfirmar={() => void confirmarExclusao()}
         />
       )}
       <button className="secondary-button mt-6" onClick={onOpenDashboard}>

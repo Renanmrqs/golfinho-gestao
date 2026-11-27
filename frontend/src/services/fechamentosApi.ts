@@ -1,0 +1,109 @@
+import type { DadosFechamento, Fechamento, ValoresFechamento } from '../types/fechamentos'
+import { dataValida, somarCentavos } from '../utils/financeiro'
+import { solicitarFinanceiro } from './apiFinanceira'
+
+const idValido = (valor: unknown): valor is string =>
+  typeof valor === 'string' && /^[a-zA-Z0-9-]{1,64}$/.test(valor)
+
+const inteiroPositivo = (valor: unknown): valor is number =>
+  typeof valor === 'number' && Number.isSafeInteger(valor) && valor >= 1
+
+export function converterFechamentoApi(valor: unknown): Fechamento {
+  if (typeof valor !== 'object' || valor === null) {
+    throw new Error('Resposta inválida de fechamento.')
+  }
+  const item = valor as Record<string, unknown>
+  if (!idValido(item.id) || typeof item.data !== 'string' || !dataValida(item.data)) {
+    throw new Error('Identificador ou data inválida no fechamento recebido.')
+  }
+  if (!inteiroPositivo(item.versao)) {
+    throw new Error('Versão inválida no fechamento recebido.')
+  }
+  const parcelas = [item.dinheiro_centavos, item.pix_centavos, item.cartao_centavos]
+  if (!parcelas.every((centavos) => typeof centavos === 'number')) {
+    throw new Error('Valores inválidos no fechamento recebido.')
+  }
+  const soma = somarCentavos(parcelas as number[])
+  if (soma === null) {
+    throw new Error('Soma do fechamento recebido excede o limite seguro.')
+  }
+  if ('total_centavos' in item && item.total_centavos !== soma) {
+    throw new Error('Total divergente no fechamento recebido.')
+  }
+  return {
+    id: item.id,
+    data: item.data,
+    dinheiroCentavos: item.dinheiro_centavos as number,
+    pixCentavos: item.pix_centavos as number,
+    cartaoCentavos: item.cartao_centavos as number,
+    versao: item.versao,
+  }
+}
+
+function validarValores(valores: ValoresFechamento): void {
+  const soma = somarCentavos([
+    valores.dinheiroCentavos,
+    valores.pixCentavos,
+    valores.cartaoCentavos,
+  ])
+  if (soma === null) throw new Error('Valores de fechamento inválidos.')
+}
+
+export async function listarFechamentos(
+  periodo?: { inicio?: string; fim?: string },
+  signal?: AbortSignal,
+): Promise<Fechamento[]> {
+  const parametros = new URLSearchParams()
+  if (periodo?.inicio) parametros.set('inicio', periodo.inicio)
+  if (periodo?.fim) parametros.set('fim', periodo.fim)
+  const sufixo = parametros.size > 0 ? `?${parametros.toString()}` : ''
+  const resposta = await solicitarFinanceiro<unknown[]>(`fechamentos${sufixo}`, 'GET', undefined, signal)
+  if (!Array.isArray(resposta)) throw new Error('Lista inválida de fechamentos.')
+  return resposta.map(converterFechamentoApi)
+}
+
+export async function buscarFechamentoPorData(data: string): Promise<Fechamento | null> {
+  if (!dataValida(data)) throw new Error('Data inválida.')
+  const encontrados = await listarFechamentos({ inicio: data, fim: data })
+  return encontrados.find((item) => item.data === data) ?? null
+}
+
+export async function criarFechamento(dados: DadosFechamento): Promise<Fechamento> {
+  if (!dataValida(dados.data)) throw new Error('Data inválida.')
+  validarValores(dados)
+  const resposta = await solicitarFinanceiro<unknown>('fechamentos', 'POST', {
+    data: dados.data,
+    dinheiro_centavos: dados.dinheiroCentavos,
+    pix_centavos: dados.pixCentavos,
+    cartao_centavos: dados.cartaoCentavos,
+  })
+  return converterFechamentoApi(resposta)
+}
+
+export async function editarFechamento(
+  id: string,
+  versao: number,
+  valores: ValoresFechamento,
+): Promise<Fechamento> {
+  if (!idValido(id) || !inteiroPositivo(versao)) throw new Error('Referência de edição inválida.')
+  validarValores(valores)
+  const resposta = await solicitarFinanceiro<unknown>(
+    `fechamentos/${encodeURIComponent(id)}`,
+    'PUT',
+    {
+      dinheiro_centavos: valores.dinheiroCentavos,
+      pix_centavos: valores.pixCentavos,
+      cartao_centavos: valores.cartaoCentavos,
+      versao,
+    },
+  )
+  return converterFechamentoApi(resposta)
+}
+
+export async function excluirFechamento(id: string, versao: number): Promise<void> {
+  if (!idValido(id) || !inteiroPositivo(versao)) throw new Error('Referência de exclusão inválida.')
+  await solicitarFinanceiro<void>(
+    `fechamentos/${encodeURIComponent(id)}?versao=${versao}`,
+    'DELETE',
+  )
+}

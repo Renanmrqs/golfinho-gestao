@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import App from '../../App'
 import * as api from '../../services/acessoApi'
+import { aoPerderAutorizacao } from '../../services/apiFinanceira'
 import type { Perfil, SessaoAcesso } from '../../types/acesso'
 import TelaAcesso from './TelaAcesso'
 
@@ -53,6 +54,18 @@ export default function AcessoAplicacao() {
     const controller = new AbortController()
     void carregar(controller.signal)
     return () => controller.abort()
+  }, [carregar])
+
+  useEffect(() => {
+    return aoPerderAutorizacao((status) => {
+      if (status === 401) {
+        setSessao(null)
+        setEtapa('entrada')
+        setErro('Sua sessão terminou. Entre novamente. Seu preenchimento continua nesta aba.')
+        return
+      }
+      void carregar()
+    })
   }, [carregar])
 
   useEffect(() => {

@@ -1,5 +1,33 @@
 # Andamento — Golfinho Gestão
 
+## Integração de Fechamentos e cliente HTTP financeiro no React — 27/11/2026
+
+Commit do backend de Contas a Pagar registrado em `e3a7a98`. Implementado o Bloco 1A
+de integração financeira no React: criado `services/apiFinanceira.ts` (cliente HTTP
+compartilhado com cookie de sessão, `cache: no-store`, cabeçalho `X-Golfinho-Request: 1`,
+mensagens sanitizadas e notificação automática de perda de autorização `401`/`403`
+integrada à `AcessoAplicacao`, preservando rascunhos na aba) e `services/fechamentosApi.ts`
+(conversão validada do contrato da API, listagem por período, busca por data, criação,
+edição e exclusão com `versao`). Removido o armazenamento legado `fechamentosStorage.ts`.
+
+Telas atualizadas: `pages/Fechamentos.tsx`, `FormularioFechamento.tsx` e
+`ConfirmarExclusaoFechamento.tsx` agora consultam, cadastram, editam e excluem
+diretamente na API, desabilitando ações durante o envio, buscando o registro ativo em
+conflitos de data duplicada (`409`) para oferecer edição e mantendo o preenchimento em
+falhas de rede ou conflito de versão. `pages/Dashboard.tsx` passou a carregar o
+faturamento da API mantendo falha parcial independente em relação às despesas locais.
+`App.tsx` ajustado para informar que Fechamentos já grava na API enquanto Despesas e
+Contas a pagar permanecem temporariamente locais.
+
+Verificado nesta sessão (Node `v26.13.0`): 30 testes automatizados do frontend
+aprovados (`npm.cmd test`), checagem TypeScript (`tsc -b`), build Vite de produção e
+`git diff --check` aprovados. Não foi executado teste manual em navegador com API/Neon
+levantados nesta etapa.
+
+Próximo bloco (Bloco 1B): conectar Despesas, Contas a Pagar e a parcela de despesas do
+Dashboard à API, removendo o armazenamento financeiro local restante. Revisar, fazer
+commit e push antes de trocar de computador.
+
 ## API de Contas a Pagar e projeção em Despesas — 27/11/2026
 
 Implementado o módulo de Contas a Pagar no backend com cadastro em aberto, consulta

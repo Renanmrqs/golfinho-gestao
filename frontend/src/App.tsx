@@ -156,9 +156,9 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           <div className="demo-notice">
             <span className="notice-symbol" aria-hidden="true">i</span>
             <p>
-              <strong>Você está em um ambiente de demonstração.</strong>{' '}
-              Use apenas dados fictícios. Os registros ficam neste navegador,
-              podem ser perdidos e não são sincronizados entre computadores.
+              <strong>Ambiente de desenvolvimento — use apenas dados fictícios.</strong>{' '}
+              Fechamentos diários já são salvos na API; Despesas e Contas a pagar
+              ainda usam armazenamento local temporário neste navegador.
             </p>
           </div>
           {erroAcesso && <p className="access-error" role="alert">{erroAcesso}</p>}
