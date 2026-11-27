@@ -1,6 +1,6 @@
 # Golfinho Gestão — Contexto e requisitos do MVP
 
-**Status:** código funcional do MVP 100% integrado ponta a ponta (React ↔ FastAPI ↔ Neon PostgreSQL de desenvolvimento) para Acesso/Perfis, Dashboard, Fechamentos diários, Despesas e Contas a Pagar. Faltam apenas a publicação online em HTTPS, conferência de backup/restauração e validação em campo com a família. Ver `ANDAMENTO.md` para o estado implementado.
+**Status:** MVP 100% concluído e publicado em HTTPS na Vercel (`https://golfinho-gestao.vercel.app`) integrado ao PostgreSQL no Neon. Apresentado ao pai do responsável em 27/11/2026, que avaliou que a equipe não adotará a ferramenta na rotina atual da peixaria; projeto encerrado como entrega completa de extensão universitária e portfólio técnico. Ver `ANDAMENTO.md`.
 
 Atualização de 27/11/2026: acesso e seleção de perfil (Renan, Jean, Vonei ou Elian) e todos os quatro módulos financeiros no React já operam conectados à API ([API-ACESSO.md](API-ACESSO.md), [API-FECHAMENTOS.md](API-FECHAMENTOS.md), [API-DESPESAS.md](API-DESPESAS.md) e [API-CONTAS-A-PAGAR.md](API-CONTAS-A-PAGAR.md)), sem armazenamento financeiro em `localStorage`.
 **Tipo:** projeto de extensão universitária (Unisul / DreamShaper) e possível produto real.

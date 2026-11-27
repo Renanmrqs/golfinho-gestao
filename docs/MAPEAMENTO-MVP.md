@@ -1,5 +1,13 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Encerramento do MVP publicado e validado — 27/11/2026
+
+Publicação unificada em HTTPS na Vercel concluída e confirmada pelo responsável
+(`https://golfinho-gestao.vercel.app`), com acesso autenticado e integração completa ao
+PostgreSQL no Neon. Após demonstração ao pai do responsável, foi informado que a equipe
+da peixaria não adotará o sistema na rotina diária — resultado real de validação de
+campo que encerra o escopo do MVP (100% das entregas técnicas e de validação concluídas).
+
 ## Preparação para deploy na Vercel e revisão visual — 27/11/2026
 
 Revisão visual marítima aprovada pelo responsável (`3dd855c`) e estrutura de

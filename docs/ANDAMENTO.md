@@ -1,5 +1,17 @@
 # Andamento — Golfinho Gestão
 
+## Publicação concluída na Vercel e apresentação familiar — 27/11/2026
+
+Aplicação publicada e verificada em produção HTTPS na Vercel
+(`https://golfinho-gestao.vercel.app`) com frontend Vite e API FastAPI serverless no
+mesmo domínio, conectada ao PostgreSQL no Neon com credencial renovada via `scrypt` e
+origens autorizadas configuradas.
+
+O responsável apresentou o MVP funcionando ao pai, que relatou que os demais sócios/
+operadores não devem utilizar o sistema no dia a dia da peixaria. Com isso, o ciclo do
+MVP encerra-se com 100% do escopo técnico entregue, testado, documentado e publicado,
+cumprindo integralmente o propósito acadêmico e de portfólio de engenharia de software.
+
 ## Preparação para publicação unificada na Vercel — 27/11/2026
 
 Revisão visual aprovada e salva no commit `3dd855c`. Preparada a estrutura do
