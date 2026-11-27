@@ -1,12 +1,17 @@
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from re import fullmatch
 from typing import Annotated
 
 from pydantic import BeforeValidator, Field
 
 MAX_CENTAVOS = 9_007_199_254_740_991
+FUSO_BRASIL = timezone(timedelta(hours=-3))
 Centavos = Annotated[int, Field(strict=True, ge=0, le=MAX_CENTAVOS)]
 Versao = Annotated[int, Field(ge=1, le=2_147_483_647)]
+
+
+def hoje_brasil() -> date:
+    return datetime.now(FUSO_BRASIL).date()
 
 
 def validar_formato_data(valor: object) -> object:

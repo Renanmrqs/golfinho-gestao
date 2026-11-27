@@ -1,5 +1,38 @@
 # Andamento — Golfinho Gestão
 
+## API de Contas a Pagar e projeção em Despesas — 27/11/2026
+
+Implementado o módulo de Contas a Pagar no backend com cadastro em aberto, consulta
+por período de vencimento e situação (`pendente`, `vencida`, `paga` em `UTC-03:00`),
+consulta individual por ID, edição, baixa de pagamento (até hoje), reversão de
+pagamento e exclusão lógica. Exige sessão válida, perfil ativo, cabeçalho de origem
+nas mutações e controle de versão (`FOR UPDATE`). Contas pagas bloqueiam nova baixa,
+edição e exclusão direta (`409`), exigindo desfazer o pagamento antes; a restrição
+também é garantida no PostgreSQL (`ck_contas_pagar_exclusao_exige_conta_aberta`).
+Cada operação grava seu evento em `eventos_conta_pagar` na mesma transação.
+
+Integração sem dupla contagem: pagar ou desfazer pagamento altera apenas
+`contas_pagar`, e `GET /api/v1/despesas` passa a projetar cada conta ativa paga no
+período filtrado pela data do pagamento (`pago_em_data`), preenchendo
+`origem_conta_id` com o ID da conta (`null` nas despesas manuais). Tentativas de
+editar ou excluir diretamente uma despesa vinculada em `/api/v1/despesas/{id}`
+retornam `409`. Contratos documentados em [API-CONTAS-A-PAGAR.md](API-CONTAS-A-PAGAR.md)
+e atualizados em [API-DESPESAS.md](API-DESPESAS.md).
+
+Verificado nesta sessão: 32 testes do backend aprovados contra o PostgreSQL do Neon
+de desenvolvimento em schemas temporários revertidos ao final (incluindo fluxo HTTP
+completo de Contas a Pagar, atomicidade de eventos, projeção/reversão em Despesas e
+restrições de banco). Ruff check, Ruff format check e `git diff --check` aprovados.
+Migração `0004` aplicada no Neon de desenvolvimento; `alembic current` confirmou
+`0004 (head)` e `alembic check` não apontou diferenças para os modelos. O aviso
+conhecido do TestClient/HTTPX permanece. Frontend não alterado nem reexecutado nesta
+etapa.
+
+Próximo bloco: conectar as telas financeiras do React (Fechamentos, Despesas, Contas
+a Pagar e Dashboard) à API, tratando estados de carregamento, erros e transição dos
+dados locais demonstrativos. Revisar, fazer commit e push antes de trocar de
+computador.
+
 ## API de Despesas — 26/11/2026
 
 Implementados cadastro manual, listagem por período, edição e exclusão lógica,

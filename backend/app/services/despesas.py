@@ -1,11 +1,11 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Despesa, EventoDespesa
+from app.models import ContaPagar, Despesa, EventoDespesa
 from app.schemas.despesas import CriarDespesa, DespesaPublica, EditarDespesa
 
 
@@ -17,8 +17,46 @@ class VersaoDespesaDesatualizada(Exception):
     pass
 
 
+class DespesaVinculadaConta(Exception):
+    pass
+
+
 def despesas_ativas():
     return select(Despesa).where(Despesa.excluido_em.is_(None))
+
+
+def listar_com_contas_pagas(
+    db: Session, inicio: date | None = None, fim: date | None = None
+) -> list[DespesaPublica]:
+    consulta_manuais = despesas_ativas()
+    consulta_contas = select(ContaPagar).where(
+        ContaPagar.excluido_em.is_(None), ContaPagar.pago_em_data.is_not(None)
+    )
+    if inicio is not None:
+        consulta_manuais = consulta_manuais.where(Despesa.data >= inicio)
+        consulta_contas = consulta_contas.where(ContaPagar.pago_em_data >= inicio)
+    if fim is not None:
+        consulta_manuais = consulta_manuais.where(Despesa.data <= fim)
+        consulta_contas = consulta_contas.where(ContaPagar.pago_em_data <= fim)
+
+    manuais = [DespesaPublica.model_validate(item) for item in db.scalars(consulta_manuais)]
+    vinculadas = [
+        DespesaPublica(
+            id=conta.id,
+            origem_conta_id=conta.id,
+            data=conta.pago_em_data,
+            descricao=conta.descricao,
+            valor_centavos=conta.valor_centavos,
+            versao=conta.versao,
+            criado_por_id=conta.criado_por_id,
+            atualizado_por_id=conta.atualizado_por_id,
+            criado_em=conta.criado_em,
+            atualizado_em=conta.atualizado_em,
+        )
+        for conta in db.scalars(consulta_contas)
+        if conta.pago_em_data is not None
+    ]
+    return sorted([*manuais, *vinculadas], key=lambda item: (item.data, item.id.int), reverse=True)
 
 
 def estado(despesa: Despesa) -> dict:
@@ -60,6 +98,11 @@ def criar(db: Session, dados: CriarDespesa, perfil_id: UUID, sessao_id: UUID) ->
 def buscar_para_alterar(db: Session, id: UUID, versao: int) -> Despesa:
     despesa = db.scalar(despesas_ativas().where(Despesa.id == id).with_for_update())
     if despesa is None:
+        conta = db.scalar(
+            select(ContaPagar.id).where(ContaPagar.id == id, ContaPagar.excluido_em.is_(None))
+        )
+        if conta is not None:
+            raise DespesaVinculadaConta
         raise DespesaAusente
     if despesa.versao != versao:
         raise VersaoDespesaDesatualizada

@@ -10,10 +10,23 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config import Settings
 from app.database import Database
 from app.routes.acesso import router as acesso_router
+from app.routes.contas_pagar import router as contas_pagar_router
 from app.routes.despesas import router as despesas_router
 from app.routes.fechamentos import router as fechamentos_router
 from app.routes.health import router as health_router
-from app.services.despesas import DespesaAusente, VersaoDespesaDesatualizada
+from app.services.contas_pagar import (
+    ContaJaPaga,
+    ContaNaoPaga,
+    ContaPagarAusente,
+    DataPagamentoFutura,
+    OperacaoExigeContaAberta,
+    VersaoContaDesatualizada,
+)
+from app.services.despesas import (
+    DespesaAusente,
+    DespesaVinculadaConta,
+    VersaoDespesaDesatualizada,
+)
 from app.services.fechamentos import DataOcupada, FechamentoAusente, VersaoDesatualizada
 
 
@@ -32,7 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="Golfinho Gestão — API",
-        description="API de acesso, fechamentos diários e despesas em desenvolvimento.",
+        description="API de acesso, fechamentos diários, despesas e contas a pagar.",
         version="0.1.0",
         lifespan=lifespan,
     )
@@ -48,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(acesso_router)
     app.include_router(fechamentos_router)
     app.include_router(despesas_router)
+    app.include_router(contas_pagar_router)
 
     @app.middleware("http")
     async def impedir_cache_da_api(request, call_next):
@@ -88,6 +102,56 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(
             status_code=409,
             content={"detail": "A despesa foi alterada. Atualize a lista e tente novamente."},
+        )
+
+    @app.exception_handler(DespesaVinculadaConta)
+    async def despesa_vinculada_conta(request, erro):
+        return JSONResponse(
+            status_code=409,
+            content={
+                "detail": (
+                    "Esta despesa vem de uma conta paga. Gerencie o pagamento em Contas a pagar."
+                )
+            },
+        )
+
+    @app.exception_handler(ContaPagarAusente)
+    async def conta_pagar_ausente(request, erro):
+        return JSONResponse(status_code=404, content={"detail": "Conta a pagar não encontrada."})
+
+    @app.exception_handler(VersaoContaDesatualizada)
+    async def versao_conta_desatualizada(request, erro):
+        return JSONResponse(
+            status_code=409,
+            content={"detail": "A conta foi alterada. Atualize a lista e tente novamente."},
+        )
+
+    @app.exception_handler(ContaJaPaga)
+    async def conta_ja_paga(request, erro):
+        return JSONResponse(
+            status_code=409,
+            content={"detail": "Esta conta já está paga. Atualize a lista."},
+        )
+
+    @app.exception_handler(ContaNaoPaga)
+    async def conta_nao_paga(request, erro):
+        return JSONResponse(
+            status_code=409,
+            content={"detail": "Esta conta não está paga. Atualize a lista."},
+        )
+
+    @app.exception_handler(OperacaoExigeContaAberta)
+    async def operacao_exige_conta_aberta(request, erro):
+        return JSONResponse(
+            status_code=409,
+            content={"detail": "Desfaça o pagamento antes de editar ou excluir esta conta."},
+        )
+
+    @app.exception_handler(DataPagamentoFutura)
+    async def data_pagamento_futura(request, erro):
+        return JSONResponse(
+            status_code=422,
+            content={"detail": "A data do pagamento não pode ser futura."},
         )
 
     @app.exception_handler(SQLAlchemyError)

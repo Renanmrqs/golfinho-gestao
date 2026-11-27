@@ -12,7 +12,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 def test_migracao_inicial_gera_sql_postgresql_sem_conexao():
     output = StringIO()
     config = Config(str(BACKEND / "alembic.ini"), output_buffer=output)
-    assert ScriptDirectory.from_config(config).get_heads() == ["0003"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["0004"]
     command.upgrade(config, "head", sql=True)
     sql = output.getvalue()
     assert "CREATE TABLE perfis" in sql
@@ -24,3 +24,5 @@ def test_migracao_inicial_gera_sql_postgresql_sem_conexao():
     assert "CREATE TABLE tentativas_acesso" in sql
     assert "CREATE TABLE despesas" in sql
     assert "CREATE TABLE eventos_despesa" in sql
+    assert "CREATE TABLE contas_pagar" in sql
+    assert "CREATE TABLE eventos_conta_pagar" in sql

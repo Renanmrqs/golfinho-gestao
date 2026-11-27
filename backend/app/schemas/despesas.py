@@ -32,6 +32,7 @@ class DespesaPublica(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    origem_conta_id: UUID | None = None
     data: date
     descricao: str
     valor_centavos: int

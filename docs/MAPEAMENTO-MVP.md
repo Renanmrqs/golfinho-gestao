@@ -1,5 +1,30 @@
 # Mapeamento do MVP — Golfinho Gestão
 
+## Contas a Pagar no backend e estimativa atualizada — 27/11/2026
+
+API de Contas a Pagar concluída com cadastro, listagem por vencimento/situação,
+busca por ID, edição, baixa, reversão, exclusão lógica e auditoria transacional.
+`GET /api/v1/despesas` projeta contas ativas pagas pela data do pagamento com
+`origem_conta_id`, evitando dupla escrita. Migração `0004` aplicada e conferida no
+Neon de desenvolvimento (`0004 (head)` e `alembic check` limpo); 32 testes do
+backend e Ruff aprovados nesta sessão.
+
+### Estimativa recalculada do MVP: **82%**
+
+Recálculo em 27/11/2026 mantendo os mesmos pesos planejados em 05/11:
+
+| Frente | Peso no MVP | Pontos concluídos | Estado atual e o que falta |
+| --- | ---: | ---: | --- |
+| Base visual e navegação | 10 | 9 | Layout, confirmação de descarte, filtros em sessão e tela de acesso/perfil integrados; falta revisão em celular físico. |
+| Fechamentos diários | 20 | 18 | Frontend local completo + API (`0001`) pronta e testada; falta conectar a tela do React à API. |
+| Dashboard | 15 | 13 | Indicadores, atalhos de período e listas recentes prontos localmente; falta consumir dados da API. |
+| Despesas | 15 | 13 | Frontend local completo + API (`0003`) com projeção de contas pagas; falta conectar a tela do React à API. |
+| Contas a pagar | 10 | 8 | Frontend local completo + API (`0004`) com baixa/reversão e vínculo sem duplicação; falta conectar a tela do React à API. |
+| API, banco e integração | 15 | 12 | FastAPI, Neon, migrações `0001`–`0004`, acesso integrado e todos os módulos financeiros prontos na API; falta integração React financeira. |
+| Qualidade e proteção dos dados | 10 | 8 | 33 testes frontend (sessão anterior) + 32 testes backend (nesta sessão), versão otimista, auditoria atômica, hash scrypt e CSRF; faltam rotina verificada de backup/restauração e homologação integrada final. |
+| Publicação e entrega | 5 | 1 | Documentação e contratos prontos; faltam deploy online em HTTPS e validação real com a família. |
+| **Total** | **100** | **82** | **Backend do MVP 100% concluído; restam integração React/API (~11%) e deploy/operação (~7%).** |
+
 ## Despesas no backend — 26/11/2026
 
 API de despesas manuais disponível para cadastro, consulta por período, edição

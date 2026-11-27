@@ -19,6 +19,8 @@ def test_api_e_documentacao_funcionam_sem_banco():
         paths = set(client.get("/openapi.json").json()["paths"])
         assert {"/health", "/health/ready", "/api/v1/acesso/entrar"} <= paths
         assert "/api/v1/fechamentos" in paths
+        assert "/api/v1/despesas" in paths
+        assert "/api/v1/contas-pagar" in paths
         assert client.get("/api/v1/fechamentos").status_code == 503
 
 

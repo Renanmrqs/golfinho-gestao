@@ -1,6 +1,6 @@
 # Golfinho Gestão — Contexto e requisitos do MVP
 
-**Status:** frontend financeiro de demonstração e APIs de Fechamentos e Despesas manuais implementadas. Contas a Pagar no backend e a conexão das telas financeiras à API estão pendentes. Ver `ANDAMENTO.md` para o estado implementado.
+**Status:** frontend financeiro de demonstração e APIs de Acesso, Fechamentos, Despesas e Contas a Pagar implementadas no backend (migração `0004` aplicada no Neon de desenvolvimento). A conexão das telas financeiras do React à API e a publicação online estão pendentes. Ver `ANDAMENTO.md` para o estado implementado.
 
 Atualização de 19/11/2026: acesso compartilhado por senha e sessões revogáveis com seleção de
 Renan, Jean, Vonei ou Elian implementados no backend. Permissões operacionais iguais; seleção

@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.acesso import Acesso, Banco, perfil_autorizado, validar_origem
-from app.models import Despesa, Perfil
+from app.models import Perfil
 from app.schemas.despesas import CriarDespesa, DespesaPublica, EditarDespesa
 from app.schemas.financeiro import DataOperacional, Versao
 from app.services import despesas as servico
@@ -23,12 +23,7 @@ def listar(
 ):
     if inicio and fim and inicio > fim:
         raise HTTPException(status_code=422, detail="O início deve ser anterior ou igual ao fim.")
-    consulta = servico.despesas_ativas()
-    if inicio:
-        consulta = consulta.where(Despesa.data >= inicio)
-    if fim:
-        consulta = consulta.where(Despesa.data <= fim)
-    return db.scalars(consulta.order_by(Despesa.data.desc(), Despesa.id.desc())).all()
+    return servico.listar_com_contas_pagas(db, inicio, fim)
 
 
 @router.post("", dependencies=mutacao, status_code=201, response_model=DespesaPublica)

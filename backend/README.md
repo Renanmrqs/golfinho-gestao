@@ -5,7 +5,10 @@ modelos de perfis/fechamentos/eventos, migração inicial e verificações da AP
 usando dados fictícios no navegador. Em 19/11/2026, adicionadas rotas de autenticação, sessão
 revogável e seleção de perfil. Em 26/11/2026, a API de Fechamentos passou a oferecer
 cadastro, listagem, edição e exclusão lógica. A API de Despesas manuais oferece
-as mesmas operações e usa a migração `0003`. O React ainda usa dados locais.
+as mesmas operações e usa a migração `0003`. Em 27/11/2026, a API de Contas a Pagar
+foi concluída com a migração `0004` e projeção automática de contas pagas em
+`GET /api/v1/despesas` (contrato em [API-CONTAS-A-PAGAR.md](../docs/API-CONTAS-A-PAGAR.md)).
+O React financeiro ainda usa dados locais; a conexão das telas à API é o próximo bloco.
 Para configurar senha, conhecer as rotas e testar o acesso: [API-ACESSO.md](../docs/API-ACESSO.md).
 
 ## Como entender este bloco
