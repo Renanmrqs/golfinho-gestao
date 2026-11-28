@@ -78,10 +78,14 @@ export async function buscarFechamentoPorData(data: string): Promise<Fechamento 
   return encontrados.find((item) => item.data === data) ?? null
 }
 
-export async function criarFechamento(dados: DadosFechamento): Promise<Fechamento> {
+export async function criarFechamento(
+  dados: DadosFechamento,
+  opcoes?: { notificar?: boolean },
+): Promise<Fechamento> {
   if (!dataValida(dados.data)) throw new Error('Data inválida.')
   validarValores(dados)
-  const resposta = await solicitarFinanceiro<unknown>('fechamentos', 'POST', {
+  const sufixo = opcoes?.notificar === false ? '?notificar=false' : ''
+  const resposta = await solicitarFinanceiro<unknown>(`fechamentos${sufixo}`, 'POST', {
     data: dados.data,
     dinheiro_centavos: dados.dinheiroCentavos,
     pix_centavos: dados.pixCentavos,
@@ -95,14 +99,16 @@ export async function editarFechamento(
   id: string,
   versao: number,
   valores: ValoresFechamento & { data?: string },
+  opcoes?: { notificar?: boolean },
 ): Promise<Fechamento> {
   if (!idValido(id) || !inteiroPositivo(versao)) throw new Error('Referência de edição inválida.')
   if (valores.data !== undefined && !dataValida(valores.data)) {
     throw new Error('Data inválida.')
   }
   validarValores(valores)
+  const sufixo = opcoes?.notificar === false ? '?notificar=false' : ''
   const resposta = await solicitarFinanceiro<unknown>(
-    `fechamentos/${encodeURIComponent(id)}`,
+    `fechamentos/${encodeURIComponent(id)}${sufixo}`,
     'PUT',
     {
       ...(valores.data !== undefined ? { data: valores.data } : {}),

@@ -29,6 +29,7 @@ export default function ImportarFotoFechamentos({
 }: ImportarFotoFechamentosProps) {
   const [lendo, setLendo] = useState(false)
   const [salvandoLote, setSalvandoLote] = useState(false)
+  const [notificarAoSalvar, setNotificarAoSalvar] = useState(true)
   const [erro, setErro] = useState('')
   const [rascunhos, setRascunhos] = useState<RascunhoFechamento[]>([])
   const cameraRef = useRef<HTMLInputElement>(null)
@@ -51,6 +52,7 @@ export default function ImportarFotoFechamentos({
         return
       }
       const vistasNaFoto = new Set<string>()
+      setNotificarAoSalvar(sugestoes.length === 1)
       setRascunhos(
         sugestoes.map((item, idx) => {
           const repetida = datasOcupadas.has(item.data) || vistasNaFoto.has(item.data)
@@ -121,20 +123,26 @@ export default function ImportarFotoFechamentos({
       try {
         if (item.apenasTotal) {
           const total = paraCentavos(item.totalTexto)!
-          await criarFechamento({
-            data: item.data,
-            dinheiroCentavos: total,
-            pixCentavos: 0,
-            cartaoCentavos: 0,
-            apenasTotal: true,
-          })
+          await criarFechamento(
+            {
+              data: item.data,
+              dinheiroCentavos: total,
+              pixCentavos: 0,
+              cartaoCentavos: 0,
+              apenasTotal: true,
+            },
+            { notificar: notificarAoSalvar },
+          )
         } else {
-          await criarFechamento({
-            data: item.data,
-            dinheiroCentavos: paraCentavos(item.dinheiroTexto)!,
-            pixCentavos: paraCentavos(item.pixTexto)!,
-            cartaoCentavos: paraCentavos(item.cartaoTexto)!,
-          })
+          await criarFechamento(
+            {
+              data: item.data,
+              dinheiroCentavos: paraCentavos(item.dinheiroTexto)!,
+              pixCentavos: paraCentavos(item.pixTexto)!,
+              cartaoCentavos: paraCentavos(item.cartaoTexto)!,
+            },
+            { notificar: notificarAoSalvar },
+          )
         }
         salvos++
       } catch {
@@ -314,6 +322,17 @@ export default function ImportarFotoFechamentos({
               )
             })}
           </ul>
+
+          <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-700">
+            <input
+              type="checkbox"
+              checked={notificarAoSalvar}
+              disabled={salvandoLote}
+              onChange={(e) => setNotificarAoSalvar(e.target.checked)}
+              className="h-4.5 w-4.5 accent-teal-700"
+            />
+            Enviar notificação nos celulares ao salvar
+          </label>
 
           <div className="mt-4 flex flex-wrap gap-3">
             <button

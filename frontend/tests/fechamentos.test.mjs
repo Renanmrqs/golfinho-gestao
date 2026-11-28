@@ -158,6 +158,12 @@ test('listagem, busca por data, criação, edição e exclusão enviam credencia
     })
     assert.equal(chamadas[3].url, `/api/v1/fechamentos/${respostaValida.id}?versao=2`)
     assert.equal(chamadas[3].opcoes.headers['X-Golfinho-Request'], '1')
+
+    await criarFechamento(
+      { data: '2026-11-09', dinheiroCentavos: 100, pixCentavos: 0, cartaoCentavos: 0 },
+      { notificar: false },
+    )
+    assert.equal(chamadas[chamadas.length - 1].url, '/api/v1/fechamentos?notificar=false')
   } finally {
     globalThis.fetch = original
   }

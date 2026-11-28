@@ -37,16 +37,31 @@ def listar(
 
 
 @router.post("", dependencies=mutacao, status_code=201, response_model=FechamentoPublico)
-def criar(dados: CriarFechamento, db: Banco, perfil: PerfilAtivo, sessao: Acesso):
+def criar(
+    dados: CriarFechamento,
+    db: Banco,
+    perfil: PerfilAtivo,
+    sessao: Acesso,
+    notificar: bool = True,
+):
     criado = servico.criar(db, dados, perfil, sessao)
-    notificar_fechamento_salvo(db, criado, perfil, editado=False)
+    if notificar:
+        notificar_fechamento_salvo(db, criado, perfil, editado=False)
     return criado
 
 
 @router.put("/{id}", dependencies=mutacao, response_model=FechamentoPublico)
-def editar(id: UUID, dados: EditarFechamento, db: Banco, perfil: PerfilAtivo, sessao: Acesso):
+def editar(
+    id: UUID,
+    dados: EditarFechamento,
+    db: Banco,
+    perfil: PerfilAtivo,
+    sessao: Acesso,
+    notificar: bool = True,
+):
     atualizado = servico.editar(db, id, dados, perfil, sessao)
-    notificar_fechamento_salvo(db, atualizado, perfil, editado=True)
+    if notificar:
+        notificar_fechamento_salvo(db, atualizado, perfil, editado=True)
     return atualizado
 
 

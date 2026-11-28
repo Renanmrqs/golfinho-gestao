@@ -48,6 +48,7 @@ export default function FormularioFechamento({
   ])
   const confirmarDescarte = useConfirmarDescarte()
   const [registroEmEdicao, setRegistroEmEdicao] = useState<Fechamento | null>(fechamentoInicial)
+  const [notificar, setNotificar] = useState(true)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
   const [mensagem, setMensagem] = useState('')
@@ -104,21 +105,29 @@ export default function FormularioFechamento({
 
     try {
       if (editando) {
-        await editarFechamento(registroEmEdicao.id, registroEmEdicao.versao, {
-          data,
-          dinheiroCentavos,
-          pixCentavos,
-          cartaoCentavos,
-          apenasTotal,
-        })
+        await editarFechamento(
+          registroEmEdicao.id,
+          registroEmEdicao.versao,
+          {
+            data,
+            dinheiroCentavos,
+            pixCentavos,
+            cartaoCentavos,
+            apenasTotal,
+          },
+          { notificar },
+        )
       } else {
-        await criarFechamento({
-          data,
-          dinheiroCentavos,
-          pixCentavos,
-          cartaoCentavos,
-          ...(apenasTotal ? { apenasTotal: true } : {}),
-        })
+        await criarFechamento(
+          {
+            data,
+            dinheiroCentavos,
+            pixCentavos,
+            cartaoCentavos,
+            ...(apenasTotal ? { apenasTotal: true } : {}),
+          },
+          { notificar },
+        )
       }
 
       marcarBase(['', apenasTotal ? '1' : '0', '', '', '', ''])
@@ -304,6 +313,17 @@ export default function FormularioFechamento({
               {total === null ? 'Confira os valores informados' : moeda(total)}
             </output>
           </p>
+
+          <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-700">
+            <input
+              type="checkbox"
+              checked={notificar}
+              disabled={salvando}
+              onChange={(event) => setNotificar(event.target.checked)}
+              className="h-4.5 w-4.5 accent-teal-700"
+            />
+            Enviar notificação deste fechamento nos celulares da equipe
+          </label>
 
           {erro && (
             <p role="alert" className="mt-4 text-red-700">{erro}</p>
