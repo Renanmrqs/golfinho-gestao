@@ -9,7 +9,12 @@ Com o MVP base 100% entregue, iniciou-se uma trilha de evolução focada em perc
 - **Bloco 3 (concluído):** atalho *Últimos 7 dias*, comparativo automático dos indicadores com o período equivalente anterior e gráfico interativo de evolução diária/mensal no Dashboard.
 - **Bloco 4 (concluído):** busca rápida por texto (sem acento/maiúsculas) no histórico de Despesas, exportação do período no Dashboard (resumo copiável para WhatsApp, planilha CSV para Excel e impressão/PDF limpa) e bloqueio de tradução automática indevida no navegador (`notranslate`).
 - **Bloco 5 (concluído):** aba `Histórico` (`/historico` e `GET /api/v1/historico`) com linha do tempo auditada (antes/depois, pagamentos e exclusões) e identificação de autoria (`Por Elian`, etc.) diretamente nos itens de Fechamentos, Despesas e Contas.
-- **Bloco 6 (concluído):** modo `"Só o total (caderno)"` em Fechamentos (migração `0005` com atualização automática segura de `0004` e sem distorcer a barra de meios de pagamento) + leitura por foto de caderno/cupons em Despesas e Fechamentos via Gemini Flash (`POST /api/v1/ia/ler-foto`, `GEMINI_API_KEY` no servidor, compressão JPEG no navegador e conferência humana em lote antes de salvar).
+- **Bloco 6 (concluído):** modo `"Só o total (caderno)"` em Fechamentos (migração `0005` com atualização automática segura de `0004` e sem distorcer a barra de meios de pagamento) + leitura por foto de caderno/cupons em Despesas e Fechamentos via Gemini Flash (`POST /api/v1/ia/ler-foto`, `GEMINI_API_KEY` no servidor, compressão JPEG no navegador e conferência humana em lote antes de salvar) + liberação da correção de data em Fechamentos.
+
+### Ideias salvas para depois do teste de campo (sem alterar código agora)
+- **Notificações Push no celular (Web Push / VAPID no PWA):** avisar automaticamente nos celulares dos 4 perfis quando alguém salvar um fechamento diário (ex.: *"Elian gerou o fechamento de hoje — Total: R$ ..."*), usando o PWA já instalado na tela inicial sem custo de serviço externo.
+- **Simplificação visual do Dashboard:** recolher gráficos/exportações secundárias, remover botão `Imprimir` e simplificar os filtros de data para facilitar o uso pelos sócios mais velhos, além de eventual ajuste de paleta.
+- **Base configurável para venda ("white-label"):** separar nome do comércio e equipe em configuração para facilitar implantação isolada em outros comércios.
 
 ## Encerramento do MVP publicado e validado — 27/11/2026
 

@@ -1,8 +1,10 @@
 # Andamento — Golfinho Gestão
 
-## Liberação da edição de data em Fechamentos — 28/11/2026
+## Liberação da edição de data em Fechamentos e registro de ideias futuras — 28/11/2026
 
 Após teste real da leitura por foto em produção pelo responsável, foi liberada a edição da data de um fechamento já salvo (`PUT /api/v1/fechamentos/{id}` aceitando `data` com proteção de conflito `409` no índice único `uq_fechamentos_data_ativa`, campo de data habilitado em `FormularioFechamento.tsx` e resumo de troca de data em `utils/historico.ts`). Verificados Ruff, `pytest`, 36 testes do frontend e build Vite de produção.
+
+Registradas também em `PROJETO.md` e `MAPEAMENTO-MVP.md` (sem alterar código da aplicação, aguardando período de testes reais) as próximas ideias do responsável: **notificações Web Push no PWA** quando alguém salvar um fechamento diário (avisando nos celulares dos quatro integrantes), simplificação dos filtros/ações do Dashboard para os sócios mais velhos e preparação futura de *white-label* comercial.
 
 ## Histórico de auditoria, modo Só o total e leitura por foto com IA (Blocos 5 e 6) — 28/11/2026
 

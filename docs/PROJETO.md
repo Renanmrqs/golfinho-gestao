@@ -79,6 +79,10 @@ Itens priorizados para evolução incremental:
 5. **Fechamento com opção `"Só o total (caderno)"` e leitura inteligente por foto via IA leve (Gemini Flash)** *(concluído em 28/11/2026 — requer apenas configurar `GEMINI_API_KEY` gratuita no ambiente para uso da câmera)*:
    - Permitir fotografar a folha do caderno de despesas ou cupons/comprovantes pelo celular (com compressão no navegador e sem armazenar a foto no banco), gerando uma lista pré-preenchida para **conferência humana rápida em lote** antes de salvar.
    - Avaliar extensão também para **Fechamentos**, considerando a limitação histórica real do papel da peixaria: os registros antigos em papel pequeno guardam apenas o **faturamento total** diário (sem divisão entre Dinheiro, Pix e Cartão), enquanto novos comprovantes do PDV trazem os três canais.
+6. **Ideias futuras pós-validação em campo (registradas em 28/11/2026 — não implementar antes de testar o uso real):**
+   - **Notificações Push nos celulares da equipe (Web Push / VAPID via PWA):** disparar alerta automático nos aparelhos cadastrados dos 4 perfis sempre que alguém registrar (ou editar) o fechamento diário — ex.: *"Elian registrou o fechamento de hoje — Total: R$ ..."* (avaliando com os sócios se o valor aparece direto na notificação da tela bloqueada ou apenas ao tocar). Viável gratuitamente sobre o `sw.js` já existente (Android e iOS com o app adicionado à Tela de Início).
+   - **Enxugamento do Dashboard para usuários mais velhos:** após período de teste real, avaliar ocultar filtros manuais de datas (`De / Até`), remover botão de impressão e manter na frente apenas atalhos grandes de período + botão de resumo no WhatsApp, além de suavizar o tom turquesa caso desejado.
+   - **Configuração por estabelecimento ("white-label" simples):** parametrizar nome/cores da loja caso surja oportunidade comercial em outros pequenos comércios.
 
 ## 6. Arquitetura proporcional ao projeto
 **Monorepo:**
