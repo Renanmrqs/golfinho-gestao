@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import FormularioFechamento from '../components/fechamentos/FormularioFechamento'
 import HistoricoFechamentos from '../components/fechamentos/HistoricoFechamentos'
 import ConfirmarExclusaoFechamento from '../components/fechamentos/ConfirmarExclusaoFechamento'
+import ImportarFotoFechamentos from '../components/fechamentos/ImportarFotoFechamentos'
 import { ErroApiFinanceira } from '../services/apiFinanceira'
 import { excluirFechamento, listarFechamentos } from '../services/fechamentosApi'
 import type { Fechamento } from '../types/fechamentos'
@@ -10,9 +11,10 @@ import type { Fechamento } from '../types/fechamentos'
 type FechamentosProps = {
   onOpenDashboard: () => void
   fechamentoInicial: Fechamento | null
+  mapaPerfis?: Record<string, string>
 }
 
-export default function Fechamentos({ onOpenDashboard, fechamentoInicial }: FechamentosProps) {
+export default function Fechamentos({ onOpenDashboard, fechamentoInicial, mapaPerfis = {} }: FechamentosProps) {
   const [fechamentos, setFechamentos] = useState<Fechamento[]>([])
   const [carregando, setCarregando] = useState(true)
   const [selecionado, setSelecionado] = useState(fechamentoInicial)
@@ -112,6 +114,13 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial }: Fech
 
   return (
     <>
+      <ImportarFotoFechamentos
+        fechamentosExistentes={fechamentos}
+        onImportado={(qtd) => {
+          setMensagem(`${qtd} ${qtd === 1 ? 'fechamento importado' : 'fechamentos importados'} da foto.`)
+          void atualizarHistorico()
+        }}
+      />
       <FormularioFechamento
         key={versaoFormulario}
         fechamentoInicial={selecionado}
@@ -136,6 +145,7 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial }: Fech
         ) : (
           <HistoricoFechamentos
             fechamentos={fechamentos}
+            mapaPerfis={mapaPerfis}
             onEditar={editar}
             onExcluir={solicitarExclusao}
           />

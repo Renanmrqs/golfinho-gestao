@@ -3,13 +3,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import ConfirmarExclusaoDespesa from '../components/despesas/ConfirmarExclusaoDespesa'
 import FormularioDespesa from '../components/despesas/FormularioDespesa'
 import HistoricoDespesas from '../components/despesas/HistoricoDespesas'
+import ImportarFotoDespesas from '../components/despesas/ImportarFotoDespesas'
 import { ErroApiFinanceira } from '../services/apiFinanceira'
 import { criarDespesa, editarDespesa, excluirDespesa, listarDespesas } from '../services/despesasApi'
 import type { DadosDespesa, Despesa } from '../types/despesas'
 
-type DespesasProps = { onOpenDashboard: () => void; onOpenContas: (id: string) => void }
+type DespesasProps = {
+  onOpenDashboard: () => void
+  onOpenContas: (id: string) => void
+  mapaPerfis?: Record<string, string>
+}
 
-export default function Despesas({ onOpenDashboard, onOpenContas }: DespesasProps) {
+export default function Despesas({ onOpenDashboard, onOpenContas, mapaPerfis = {} }: DespesasProps) {
   const [exclusao, setExclusao] = useState<Despesa | null>(null)
   const [excluindo, setExcluindo] = useState(false)
   const [erroExclusao, setErroExclusao] = useState('')
@@ -125,6 +130,12 @@ export default function Despesas({ onOpenDashboard, onOpenContas }: DespesasProp
 
   return (
     <>
+      <ImportarFotoDespesas
+        onImportado={(qtd) => {
+          setMensagem(`${qtd} ${qtd === 1 ? 'despesa importada' : 'despesas importadas'} da foto.`)
+          void carregar()
+        }}
+      />
       <FormularioDespesa
         key={versaoFormulario}
         despesaInicial={selecionada}
@@ -149,6 +160,7 @@ export default function Despesas({ onOpenDashboard, onOpenContas }: DespesasProp
         ) : (
           <HistoricoDespesas
             despesas={despesas}
+            mapaPerfis={mapaPerfis}
             onEditar={(despesa) => { if (confirmarDescarte()) abrirFormulario(despesa) }}
             onOpenContas={onOpenContas}
             onExcluir={(despesa) => { setErroExclusao(''); setExclusao(despesa) }}

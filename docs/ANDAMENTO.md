@@ -1,5 +1,15 @@
 # Andamento — Golfinho Gestão
 
+## Histórico de auditoria, modo Só o total e leitura por foto com IA (Blocos 5 e 6) — 28/11/2026
+
+Concluídos os Blocos 5 e 6 de evolução do produto:
+
+- **Histórico de alterações e autoria (`GET /api/v1/historico`, `pages/Historico.tsx`, `utils/historico.ts`):** nova rota autenticada unificando `eventos_fechamento`, `eventos_despesa` e `eventos_conta_pagar` com nome do perfil responsável e filtro por módulo; nova página `/historico` na barra lateral exibindo criações, edições (`antes → depois`), baixas e exclusões; autoria exibida diretamente nos itens de Fechamentos, Despesas e Contas (`Por Elian · editado por ...`).
+- **Fechamentos com modo `"Só o total (caderno)"` (migração `0005`, `models/fechamento.py`, `FormularioFechamento.tsx`, `resumoDashboard.ts`):** flag `apenas_total` com restrição de banco (`pix = 0` e `cartao = 0`), atualização automática idempotente de bases em `0004` para `0005` na primeira conexão, seletor no formulário e contabilização integral no faturamento/evolução sem distorcer a barra proporcional de meios de pagamento.
+- **Leitura por foto via Gemini Flash (`POST /api/v1/ia/ler-foto`, `services/leitor_foto.py`, `ImportarFotoDespesas.tsx`, `ImportarFotoFechamentos.tsx`):** compressão local da foto em JPEG no navegador (`<= 1400 px`), extração estruturada via `GEMINI_API_KEY` no servidor (sem persistir imagens no banco) e tela de conferência editável em lote antes de salvar (desmarcando automaticamente datas já ocupadas em Fechamentos).
+
+Verificado nesta sessão neste PC: Ruff check/format aprovados, 26 testes sem banco do backend aprovados (incluindo migração `0005`, rota de histórico e mock da API Gemini; 15 de PostgreSQL ignorados sem `.env` local), 36 testes automatizados do frontend aprovados, TypeScript (`tsc -b`), build Vite de produção e `git diff --check` limpos.
+
 ## Busca rápida em Despesas e exportação do período no Dashboard (Bloco 4) — 28/11/2026
 
 Descartada a inclusão de categorias obrigatórias em Despesas para manter o cadastro rápido na rotina operacional do Elian (primo responsável pela administração, sendo o pai e o tio os sócios). Entregues no lugar as melhorias diretas de consulta e compartilhamento:

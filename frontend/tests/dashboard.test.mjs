@@ -64,6 +64,12 @@ test('soma meios de pagamento separadamente e bloqueia overflow', () => {
     cartaoCentavos: 3300,
     totalCentavos: 6600,
   })
+  const comCaderno = [
+    ...fechamentos,
+    { data: '2026-11-08', dinheiroCentavos: 9000, pixCentavos: 0, cartaoCentavos: 0, apenasTotal: true },
+  ]
+  assert.equal(resumirDashboard(comCaderno, []).faturamentoCentavos, 15600)
+  assert.equal(resumirMeiosPagamento(comCaderno).totalCentavos, 6600)
   assert.equal(resumirMeiosPagamento(null), null)
   assert.equal(
     resumirMeiosPagamento([{ ...fechamentos[0], pixCentavos: Number.MAX_SAFE_INTEGER }]),

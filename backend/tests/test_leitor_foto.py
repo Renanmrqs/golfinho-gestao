@@ -1,0 +1,132 @@
+import base64
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import SecretStr, ValidationError
+
+from app.acesso import perfil_autorizado
+from app.config import Settings
+from app.main import create_app
+from app.models import Perfil
+from app.schemas.fechamentos import CriarFechamento
+from app.services import leitor_foto
+
+ORIGEM = {"Origin": "http://localhost:5173", "X-Golfinho-Request": "1"}
+IMAGEM_VALIDA = base64.b64encode(b"\xff\xd8\xff\xe0" + b"0" * 32).decode("ascii")
+
+
+def _app_com_perfil_autorizado(gemini_key: str | None = "chave-ficticia-teste"):
+    config = Settings(
+        _env_file=None,
+        database_url=None,
+        access_password_hash=SecretStr("scrypt-v1$a$b"),
+        gemini_api_key=SecretStr(gemini_key) if gemini_key else None,
+    )
+    app = create_app(config)
+    app.dependency_overrides[perfil_autorizado] = lambda: Perfil(
+        id=uuid4(), nome="Elian", ativo=True
+    )
+    return app
+
+
+def test_fechamento_apenas_total_rejeita_parcelas_separadas():
+    valido = CriarFechamento(
+        data="2026-11-27",
+        dinheiro_centavos=250000,
+        pix_centavos=0,
+        cartao_centavos=0,
+        apenas_total=True,
+    )
+    assert valido.apenas_total is True
+
+    with pytest.raises(ValidationError):
+        CriarFechamento(
+            data="2026-11-27",
+            dinheiro_centavos=100000,
+            pix_centavos=50000,
+            cartao_centavos=0,
+            apenas_total=True,
+        )
+
+
+def test_leitor_foto_sem_chave_retorna_503_amigavel():
+    app = _app_com_perfil_autorizado(gemini_key=None)
+    with TestClient(app) as client:
+        resp = client.post(
+            "/api/v1/ia/ler-foto",
+            json={"tipo": "despesas", "mime_type": "image/jpeg", "imagem_base64": IMAGEM_VALIDA},
+            headers=ORIGEM,
+        )
+        assert resp.status_code == 503
+        assert "GEMINI_API_KEY" in resp.json()["detail"]
+
+
+def test_leitor_foto_interpreta_despesas_e_fechamentos_do_caderno(monkeypatch):
+    app = _app_com_perfil_autorizado()
+
+    monkeypatch.setattr(
+        leitor_foto,
+        "chamar_gemini_json",
+        lambda **kwargs: {
+            "itens": [
+                {"data": "2026-11-27", "descricao": "  Gelo escama  ", "valor_centavos": 12000},
+                {"data": "invalida", "descricao": "", "valor_centavos": 5000},
+                {"data": "2026-11-28", "descricao": "Sacolas", "valor_centavos": -10},
+            ]
+        },
+    )
+    with TestClient(app) as client:
+        resp_desp = client.post(
+            "/api/v1/ia/ler-foto",
+            json={"tipo": "despesas", "mime_type": "image/jpeg", "imagem_base64": IMAGEM_VALIDA},
+            headers=ORIGEM,
+        )
+        assert resp_desp.status_code == 200
+        dados = resp_desp.json()
+        assert len(dados["despesas"]) == 1
+        assert dados["despesas"][0] == {
+            "data": "2026-11-27",
+            "descricao": "Gelo escama",
+            "valor_centavos": 12000,
+        }
+
+    monkeypatch.setattr(
+        leitor_foto,
+        "chamar_gemini_json",
+        lambda **kwargs: {
+            "itens": [
+                {
+                    "data": "2026-11-26",
+                    "apenas_total": True,
+                    "total_centavos": 284000,
+                    "dinheiro_centavos": 0,
+                    "pix_centavos": 0,
+                    "cartao_centavos": 0,
+                },
+                {
+                    "data": "2026-11-27",
+                    "apenas_total": False,
+                    "total_centavos": 150000,
+                    "dinheiro_centavos": 30000,
+                    "pix_centavos": 70000,
+                    "cartao_centavos": 50000,
+                },
+            ]
+        },
+    )
+    with TestClient(app) as client:
+        resp_fech = client.post(
+            "/api/v1/ia/ler-foto",
+            json={"tipo": "fechamentos", "mime_type": "image/jpeg", "imagem_base64": IMAGEM_VALIDA},
+            headers=ORIGEM,
+        )
+        assert resp_fech.status_code == 200
+        lista = resp_fech.json()["fechamentos"]
+        assert len(lista) == 2
+        assert lista[0]["apenas_total"] is True
+        assert lista[0]["dinheiro_centavos"] == 284000
+        assert lista[0]["pix_centavos"] == 0
+        assert lista[0]["total_centavos"] == 284000
+        assert lista[1]["apenas_total"] is False
+        assert lista[1]["total_centavos"] == 150000

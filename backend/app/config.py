@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     auth_cookie_secure: bool = True
     auth_session_days: int = Field(default=365, ge=1, le=365)
     auth_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = Field(default="gemini-2.5-flash", min_length=3, max_length=80)
 
     @field_validator("database_url", mode="before")
     @classmethod

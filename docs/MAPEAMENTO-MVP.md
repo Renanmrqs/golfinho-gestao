@@ -8,8 +8,8 @@ Com o MVP base 100% entregue, iniciou-se uma trilha de evolução focada em perc
 - **Bloco 2 (concluído):** senha a partir de 6 caracteres, sessão renovável automática de 365 dias e suavização do limite de tentativas (10 falhas seguidas em 1 minuto).
 - **Bloco 3 (concluído):** atalho *Últimos 7 dias*, comparativo automático dos indicadores com o período equivalente anterior e gráfico interativo de evolução diária/mensal no Dashboard.
 - **Bloco 4 (concluído):** busca rápida por texto (sem acento/maiúsculas) no histórico de Despesas, exportação do período no Dashboard (resumo copiável para WhatsApp, planilha CSV para Excel e impressão/PDF limpa) e bloqueio de tradução automática indevida no navegador (`notranslate`).
-- **Bloco 5 (próximo):** consulta de histórico/auditoria na tela (quem criou, editou ou excluiu) e, se desejado, contas fixas/recorrentes.
-- **Bloco 6 (planejado — backlog IA):** **leitura por foto (câmera + Gemini Flash via `GEMINI_API_KEY` no backend)** para lançar despesas do caderno/cupons em lote após revisão humana e suporte a fechamentos históricos do caderno contendo apenas o total do dia.
+- **Bloco 5 (concluído):** aba `Histórico` (`/historico` e `GET /api/v1/historico`) com linha do tempo auditada (antes/depois, pagamentos e exclusões) e identificação de autoria (`Por Elian`, etc.) diretamente nos itens de Fechamentos, Despesas e Contas.
+- **Bloco 6 (concluído):** modo `"Só o total (caderno)"` em Fechamentos (migração `0005` com atualização automática segura de `0004` e sem distorcer a barra de meios de pagamento) + leitura por foto de caderno/cupons em Despesas e Fechamentos via Gemini Flash (`POST /api/v1/ia/ler-foto`, `GEMINI_API_KEY` no servidor, compressão JPEG no navegador e conferência humana em lote antes de salvar).
 
 ## Encerramento do MVP publicado e validado — 27/11/2026
 

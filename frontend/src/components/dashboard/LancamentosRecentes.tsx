@@ -34,9 +34,14 @@ export default function LancamentosRecentes({
               return (
                 <li key={registro.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div className="min-w-0 flex-1 basis-44">
-                    <p className="font-bold text-slate-900">{dataBr}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-bold text-slate-900">{dataBr}</p>
+                      {registro.apenasTotal && <span className="soft-badge">Caderno · só total</span>}
+                    </div>
                     <p className="tabular mt-1 text-xs text-muted">
-                      Pix {moeda(registro.pixCentavos)} · Cartão {moeda(registro.cartaoCentavos)} · Dinheiro {moeda(registro.dinheiroCentavos)}
+                      {registro.apenasTotal
+                        ? 'Faturamento total sem divisão por meio de pagamento'
+                        : `Pix ${moeda(registro.pixCentavos)} · Cartão ${moeda(registro.cartaoCentavos)} · Dinheiro ${moeda(registro.dinheiroCentavos)}`}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">

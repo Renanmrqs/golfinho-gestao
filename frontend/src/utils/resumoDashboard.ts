@@ -42,9 +42,10 @@ export function resumirMeiosPagamento(
   fechamentos: readonly DadosFechamento[] | null,
 ): ResumoMeiosPagamento | null {
   if (fechamentos === null) return null
-  const dinheiroCentavos = somarCentavos(fechamentos.map((item) => item.dinheiroCentavos))
-  const pixCentavos = somarCentavos(fechamentos.map((item) => item.pixCentavos))
-  const cartaoCentavos = somarCentavos(fechamentos.map((item) => item.cartaoCentavos))
+  const detalhados = fechamentos.filter((item) => !item.apenasTotal)
+  const dinheiroCentavos = somarCentavos(detalhados.map((item) => item.dinheiroCentavos))
+  const pixCentavos = somarCentavos(detalhados.map((item) => item.pixCentavos))
+  const cartaoCentavos = somarCentavos(detalhados.map((item) => item.cartaoCentavos))
   if (dinheiroCentavos === null || pixCentavos === null || cartaoCentavos === null) return null
   const totalCentavos = somarCentavos([dinheiroCentavos, pixCentavos, cartaoCentavos])
   if (totalCentavos === null) return null

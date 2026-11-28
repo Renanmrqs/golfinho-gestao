@@ -1,14 +1,21 @@
 import { useFiltroSessao } from '../../hooks/SessaoNavegacao'
 import type { Fechamento } from '../../types/fechamentos'
 import { dataValida, moeda } from '../../utils/financeiro'
+import { textoAutoria } from '../../utils/historico'
 
 type HistoricoFechamentosProps = {
   fechamentos: Fechamento[]
+  mapaPerfis?: Record<string, string>
   onEditar: (fechamento: Fechamento) => void
   onExcluir: (fechamento: Fechamento) => void
 }
 
-export default function HistoricoFechamentos({ fechamentos, onEditar, onExcluir }: HistoricoFechamentosProps) {
+export default function HistoricoFechamentos({
+  fechamentos,
+  mapaPerfis = {},
+  onEditar,
+  onExcluir,
+}: HistoricoFechamentosProps) {
   const [inicio, setInicio] = useFiltroSessao('fechamentos.inicio', '')
   const [fim, setFim] = useFiltroSessao('fechamentos.fim', '')
   const periodoInvalido = Boolean(
@@ -45,14 +52,28 @@ export default function HistoricoFechamentos({ fechamentos, onEditar, onExcluir 
               fechamento.pixCentavos +
               fechamento.cartaoCentavos
 
+            const autoria = textoAutoria(fechamento.criadoPorId, fechamento.atualizadoPorId, mapaPerfis)
+
             return (
               <li key={fechamento.data} className="rounded-lg border border-slate-200 p-4">
-                <h3>{fechamento.data.split('-').reverse().join('/')}</h3>
-                <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-                  <div><dt className="text-muted">Dinheiro</dt><dd>{moeda(fechamento.dinheiroCentavos)}</dd></div>
-                  <div><dt className="text-muted">Pix</dt><dd>{moeda(fechamento.pixCentavos)}</dd></div>
-                  <div><dt className="text-muted">Cartão</dt><dd>{moeda(fechamento.cartaoCentavos)}</dd></div>
-                </dl>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3>{fechamento.data.split('-').reverse().join('/')}</h3>
+                    {fechamento.apenasTotal && <span className="soft-badge">Caderno · só total</span>}
+                  </div>
+                  {autoria && <span className="text-xs font-medium text-muted">{autoria}</span>}
+                </div>
+                {fechamento.apenasTotal ? (
+                  <p className="mt-2 text-xs text-muted">
+                    Registrado apenas com o valor total do dia (sem separar Pix, Cartão e Dinheiro).
+                  </p>
+                ) : (
+                  <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+                    <div><dt className="text-muted">Dinheiro</dt><dd>{moeda(fechamento.dinheiroCentavos)}</dd></div>
+                    <div><dt className="text-muted">Pix</dt><dd>{moeda(fechamento.pixCentavos)}</dd></div>
+                    <div><dt className="text-muted">Cartão</dt><dd>{moeda(fechamento.cartaoCentavos)}</dd></div>
+                  </dl>
+                )}
                 <p className="mt-3 font-semibold">
                   Total:{' '}
                   {(totalCentavos / 100).toLocaleString('pt-BR', {

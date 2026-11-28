@@ -2,15 +2,23 @@ import { useFiltroSessao } from '../../hooks/SessaoNavegacao'
 import type { Despesa } from '../../types/despesas'
 import { filtrarDespesasPorBusca } from '../../utils/exportacaoDashboard'
 import { dataValida, moeda, somarCentavos } from '../../utils/financeiro'
+import { textoAutoria } from '../../utils/historico'
 
 type HistoricoDespesasProps = {
   despesas: Despesa[]
+  mapaPerfis?: Record<string, string>
   onEditar: (despesa: Despesa) => void
   onOpenContas: (id: string) => void
   onExcluir: (despesa: Despesa) => void
 }
 
-export default function HistoricoDespesas({ despesas, onEditar, onOpenContas, onExcluir }: HistoricoDespesasProps) {
+export default function HistoricoDespesas({
+  despesas,
+  mapaPerfis = {},
+  onEditar,
+  onOpenContas,
+  onExcluir,
+}: HistoricoDespesasProps) {
   const [inicio, setInicio] = useFiltroSessao('despesas.inicio', '')
   const [fim, setFim] = useFiltroSessao('despesas.fim', '')
   const [busca, setBusca] = useFiltroSessao('despesas.busca', '')
@@ -72,11 +80,16 @@ export default function HistoricoDespesas({ despesas, onEditar, onOpenContas, on
               : 'Nenhuma despesa encontrada para os filtros informados.'}</p>
           ) : (
             <ul className="mt-4 divide-y divide-slate-200">
-              {filtradas.map((despesa) => (
+              {filtradas.map((despesa) => {
+                const autoria = textoAutoria(despesa.criadoPorId, despesa.atualizadoPorId, mapaPerfis)
+                return (
                 <li key={despesa.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div className="min-w-0 flex-1 basis-40">
                     <h3 className="break-words">{despesa.descricao}</h3>
-                    <p className="mt-1 text-sm text-muted">{despesa.data.split('-').reverse().join('/')}</p>
+                    <p className="mt-1 text-sm text-muted">
+                      {despesa.data.split('-').reverse().join('/')}
+                      {autoria ? ` · ${autoria}` : ''}
+                    </p>
                     {despesa.origemContaId && <p className="mt-1 text-xs text-ocean">Pagamento vinculado a uma conta</p>}
                   </div>
                   <strong>{moeda(despesa.valorCentavos)}</strong>
@@ -90,7 +103,8 @@ export default function HistoricoDespesas({ despesas, onEditar, onOpenContas, on
                       aria-label={`Excluir despesa ${despesa.descricao}`}>Excluir</button>
                   )}
                 </li>
-              ))}
+                )
+              })}
             </ul>
           )}
         </>

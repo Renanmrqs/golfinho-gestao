@@ -53,6 +53,27 @@ test('converte contrato da API e rejeita payloads inconsistentes ou soma insegur
     cartaoCentavos: 3000,
     versao: 1,
   })
+  assert.deepEqual(
+    converterFechamentoApi({
+      ...respostaValida,
+      dinheiro_centavos: 6000,
+      pix_centavos: 0,
+      cartao_centavos: 0,
+      apenas_total: true,
+    }),
+    {
+      id: respostaValida.id,
+      data: '2026-11-07',
+      dinheiroCentavos: 6000,
+      pixCentavos: 0,
+      cartaoCentavos: 0,
+      apenasTotal: true,
+      versao: 1,
+    },
+  )
+  assert.throws(() =>
+    converterFechamentoApi({ ...respostaValida, apenas_total: true }),
+  )
   for (const invalido of [
     null,
     { ...respostaValida, id: '' },

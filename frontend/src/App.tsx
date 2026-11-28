@@ -6,6 +6,8 @@ import Dashboard from './pages/Dashboard'
 import Fechamentos from './pages/Fechamentos'
 import Despesas from './pages/Despesas'
 import ContasApagar from './pages/ContasApagar'
+import Historico from './pages/Historico'
+import { listarPerfis } from './services/acessoApi'
 import type { Fechamento } from './types/fechamentos'
 import type { Perfil } from './types/acesso'
 import { caminhoDaPagina, paginaDaUrl, tituloDaPagina } from './utils/rotas'
@@ -32,6 +34,11 @@ const navigation: { id: PaginaApp; label: string; description: string }[] = [
     label: 'Contas a pagar',
     description: 'Acompanhe os próximos vencimentos.',
   },
+  {
+    id: 'historico',
+    label: 'Histórico',
+    description: 'Quem criou, editou ou removeu cada lançamento.',
+  },
 ]
 
 interface Props {
@@ -49,11 +56,35 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
   const confirmarDescarte = useConfirmarDescarte()
   const { podeInstalar, dicaIosAberta, instalar } = useInstalacaoPwa()
   const [contaSelecionadaId, setContaSelecionadaId] = useState<string | null>(null)
+  const [mapaPerfis, setMapaPerfis] = useState<Record<string, string>>(() => ({
+    [perfil.id]: perfil.nome,
+  }))
   const paginaAtualRef = useRef(page)
   const confirmarRef = useRef(confirmarDescarte)
   paginaAtualRef.current = page
   confirmarRef.current = confirmarDescarte
   const current = navigation.find((item) => item.id === page)!
+
+  useEffect(() => {
+    setMapaPerfis((atual) => ({ ...atual, [perfil.id]: perfil.nome }))
+  }, [perfil.id, perfil.nome])
+
+  useEffect(() => {
+    let cancelado = false
+    void listarPerfis()
+      .then((lista) => {
+        if (cancelado) return
+        setMapaPerfis((atual) => {
+          const proximo = { ...atual }
+          for (const item of lista) proximo[item.id] = item.nome
+          return proximo
+        })
+      })
+      .catch(() => {})
+    return () => {
+      cancelado = true
+    }
+  }, [])
 
   useEffect(() => {
     document.title = tituloDaPagina(page)
@@ -227,16 +258,29 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
             <Fechamentos
               key={fechamentoSelecionado?.data ?? 'novo'}
               fechamentoInicial={fechamentoSelecionado}
+              mapaPerfis={mapaPerfis}
               onOpenDashboard={() => navigate('dashboard')}
             />
           )}
 
           {page === 'despesas' && (
-            <Despesas onOpenDashboard={() => navigate('dashboard')} onOpenContas={(id) => { if (navigate('contas')) setContaSelecionadaId(id) }} />
+            <Despesas
+              mapaPerfis={mapaPerfis}
+              onOpenDashboard={() => navigate('dashboard')}
+              onOpenContas={(id) => { if (navigate('contas')) setContaSelecionadaId(id) }}
+            />
           )}
 
           {page === 'contas' && (
-            <ContasApagar contaSelecionadaId={contaSelecionadaId} onOpenDashboard={() => navigate('dashboard')} />
+            <ContasApagar
+              contaSelecionadaId={contaSelecionadaId}
+              mapaPerfis={mapaPerfis}
+              onOpenDashboard={() => navigate('dashboard')}
+            />
+          )}
+
+          {page === 'historico' && (
+            <Historico onOpenDashboard={() => navigate('dashboard')} />
           )}
           <footer className="page-footer">
             Golfinho Gestão <span>Feito para simplificar o dia a dia.</span>

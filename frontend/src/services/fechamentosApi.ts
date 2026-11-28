@@ -30,6 +30,10 @@ export function converterFechamentoApi(valor: unknown): Fechamento {
   if ('total_centavos' in item && item.total_centavos !== soma) {
     throw new Error('Total divergente no fechamento recebido.')
   }
+  const apenasTotal = item.apenas_total === true
+  if (apenasTotal && (item.pix_centavos !== 0 || item.cartao_centavos !== 0)) {
+    throw new Error('Fechamento apenas total não deve separar Pix ou Cartão.')
+  }
   return {
     id: item.id,
     data: item.data,
@@ -37,6 +41,9 @@ export function converterFechamentoApi(valor: unknown): Fechamento {
     pixCentavos: item.pix_centavos as number,
     cartaoCentavos: item.cartao_centavos as number,
     versao: item.versao,
+    ...(apenasTotal ? { apenasTotal: true } : {}),
+    ...(idValido(item.criado_por_id) ? { criadoPorId: item.criado_por_id } : {}),
+    ...(idValido(item.atualizado_por_id) ? { atualizadoPorId: item.atualizado_por_id } : {}),
   }
 }
 
@@ -47,6 +54,9 @@ function validarValores(valores: ValoresFechamento): void {
     valores.cartaoCentavos,
   ])
   if (soma === null) throw new Error('Valores de fechamento inválidos.')
+  if (valores.apenasTotal && (valores.pixCentavos !== 0 || valores.cartaoCentavos !== 0)) {
+    throw new Error('No modo somente total, Pix e Cartão devem ser zero.')
+  }
 }
 
 export async function listarFechamentos(
@@ -76,6 +86,7 @@ export async function criarFechamento(dados: DadosFechamento): Promise<Fechament
     dinheiro_centavos: dados.dinheiroCentavos,
     pix_centavos: dados.pixCentavos,
     cartao_centavos: dados.cartaoCentavos,
+    ...(dados.apenasTotal ? { apenas_total: true } : {}),
   })
   return converterFechamentoApi(resposta)
 }
@@ -94,6 +105,7 @@ export async function editarFechamento(
       dinheiro_centavos: valores.dinheiroCentavos,
       pix_centavos: valores.pixCentavos,
       cartao_centavos: valores.cartaoCentavos,
+      ...(valores.apenasTotal !== undefined ? { apenas_total: valores.apenasTotal } : {}),
       versao,
     },
   )

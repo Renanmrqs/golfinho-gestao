@@ -49,6 +49,7 @@ Digite uma senha combinada entre os sócios (mínimo de 6 caracteres) e copie o 
 | `DATABASE_URL` | Sua URL **pooled (`-pooler`)** do Neon com `?sslmode=require` |
 | `ACCESS_PASSWORD_HASH` | O hash `scrypt-v1$...` gerado no passo 2 |
 | `AUTH_ORIGINS` | O domínio HTTPS do projeto na Vercel, ex.: `https://golfinho-gestao.vercel.app` |
+| `GEMINI_API_KEY` *(opcional)* | Chave gratuita do [Google AI Studio](https://aistudio.google.com/apikey) para habilitar a leitura de fotos de caderno/cupons |
 
 *(Observação: se você ainda não souber o subdomínio exato antes do primeiro deploy, publique com um valor provisório, copie a URL final gerada pela Vercel, atualize `AUTH_ORIGINS` em **Settings → Environment Variables** e clique em **Redeploy**.)*
 

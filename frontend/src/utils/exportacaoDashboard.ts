@@ -123,10 +123,10 @@ export function gerarCsvPeriodo(dados: {
       [
         'Entrada (Fechamento)',
         dataBr(f.data),
-        'Fechamento diário',
-        reaisCsv(f.dinheiroCentavos),
-        reaisCsv(f.pixCentavos),
-        reaisCsv(f.cartaoCentavos),
+        f.apenasTotal ? 'Fechamento (só total · caderno)' : 'Fechamento diário',
+        f.apenasTotal ? '' : reaisCsv(f.dinheiroCentavos),
+        f.apenasTotal ? '' : reaisCsv(f.pixCentavos),
+        f.apenasTotal ? '' : reaisCsv(f.cartaoCentavos),
         reaisCsv(total),
       ].join(';'),
     )

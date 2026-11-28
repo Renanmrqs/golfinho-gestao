@@ -1,7 +1,17 @@
 from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import BigInteger, CheckConstraint, Date, DateTime, ForeignKey, Index, func, text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -20,6 +30,10 @@ class Fechamento(Base):
         ),
         CheckConstraint("versao >= 1", name="versao_positiva"),
         CheckConstraint(
+            "(NOT apenas_total) OR (pix_centavos = 0 AND cartao_centavos = 0)",
+            name="apenas_total_sem_parcelas",
+        ),
+        CheckConstraint(
             "(excluido_em IS NULL) = (excluido_por_id IS NULL)",
             name="exclusao_com_autor",
         ),
@@ -36,6 +50,7 @@ class Fechamento(Base):
     dinheiro_centavos: Mapped[int] = mapped_column(BigInteger)
     pix_centavos: Mapped[int] = mapped_column(BigInteger)
     cartao_centavos: Mapped[int] = mapped_column(BigInteger)
+    apenas_total: Mapped[bool] = mapped_column(Boolean, server_default=text("false"), default=False)
     versao: Mapped[int] = mapped_column(server_default=text("1"))
     criado_por_id: Mapped[UUID] = mapped_column(ForeignKey("perfis.id", ondelete="RESTRICT"))
     atualizado_por_id: Mapped[UUID] = mapped_column(ForeignKey("perfis.id", ondelete="RESTRICT"))

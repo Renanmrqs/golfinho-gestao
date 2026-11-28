@@ -75,8 +75,8 @@ Itens priorizados para evolução incremental:
 1. **Polimento de produto, PWA instalável no celular e acesso contínuo** *(concluído em 28/11/2026)*.
 2. **Gráfico de evolução (diária/mensal) e comparativo com o período anterior no Dashboard** *(concluído em 28/11/2026)*.
 3. **Busca rápida por descrição em Despesas e exportação do período no Dashboard** (resumo pronto para WhatsApp dos sócios, planilha CSV compatível com Excel PT-BR e impressão/PDF limpa) *(concluído em 28/11/2026)*.
-4. **Contas fixas/recorrentes** (se Contas a pagar entrar na rotina) e **Histórico de alterações visível na interface** (expondo os eventos de criação, edição e exclusão já gravados no banco).
-5. **Leitura inteligente por foto via IA leve (bloco futuro — Gemini Flash):**
+4. **Histórico de alterações e autoria visíveis na interface** (expondo os eventos de criação, edição e exclusão já gravados no banco) *(concluído em 28/11/2026)*.
+5. **Fechamento com opção `"Só o total (caderno)"` e leitura inteligente por foto via IA leve (Gemini Flash)** *(concluído em 28/11/2026 — requer apenas configurar `GEMINI_API_KEY` gratuita no ambiente para uso da câmera)*:
    - Permitir fotografar a folha do caderno de despesas ou cupons/comprovantes pelo celular (com compressão no navegador e sem armazenar a foto no banco), gerando uma lista pré-preenchida para **conferência humana rápida em lote** antes de salvar.
    - Avaliar extensão também para **Fechamentos**, considerando a limitação histórica real do papel da peixaria: os registros antigos em papel pequeno guardam apenas o **faturamento total** diário (sem divisão entre Dinheiro, Pix e Cartão), enquanto novos comprovantes do PDV trazem os três canais.
 
