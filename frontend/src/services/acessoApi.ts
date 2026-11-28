@@ -33,7 +33,7 @@ async function solicitar<T>(caminho: string, metodo = 'GET', dados?: object, sig
       403: 'A solicitação não foi autorizada. Confira a configuração de acesso.',
       404: 'Este perfil não está disponível. Atualize a lista e tente novamente.',
       422: 'Confira os dados informados.',
-      429: 'Muitas tentativas. Aguarde 15 minutos antes de tentar novamente.',
+      429: 'Muitas tentativas seguidas. Aguarde 1 minuto antes de tentar novamente.',
       503: 'O acesso está indisponível. Confira se a API e a senha estão configuradas.',
     }
     throw new ErroAcesso(resposta.status, mensagens[resposta.status] ?? 'Não foi possível concluir. Tente novamente.')

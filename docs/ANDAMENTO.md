@@ -1,5 +1,16 @@
 # Andamento — Golfinho Gestão
 
+## Acabamento de produção, PWA instalável, URLs e sessão contínua — 28/11/2026
+
+Repositório sincronizado neste PC com `git pull --ff-only` (`60b374b..2f3398e`). Entregues os Blocos 1 e 2 de evolução pós-MVP para remover avisos fixos de protótipo em produção, habilitar instalação como aplicativo no celular (PWA), sincronizar a navegação com a URL e simplificar o acesso contínuo nos celulares:
+
+- **Visual de produto final (`App.tsx`, `TelaAcesso.tsx`):** removidos em produção o banner fixo de dados fictícios e o selo `Desenvolvimento` (exibido apenas em `import.meta.env.DEV` como `Ambiente local`); adicionada ação `Mostrar senha / Ocultar` na tela de acesso; rodapé da sidebar atualizado para `Golfinho Gestão · v1.0`.
+- **PWA instalável (`public/manifest.webmanifest`, `public/sw.js`, ícones PNG/SVG, `index.html`, `main.tsx`, `hooks/useInstalacaoPwa.ts`):** manifesto `standalone` em `pt-BR`, ícones `192x192`, `512x512` (normal e `maskable`) e `apple-touch-icon.png`, meta tags mobile/iOS, Service Worker enxuto em produção sem cachear dados financeiros (`/api/*`) e botão `Instalar no celular` na navegação quando disponível (com instrução para Safari/iOS).
+- **Navegação com URL e botão Voltar (`utils/rotas.ts`, `App.tsx`, `vercel.json`):** sincronização de `/`, `/fechamentos`, `/despesas` e `/contas` via History API (`pushState` / `popstate`), preservando a confirmação de descarte de formulários alterados ao usar o botão Voltar e permitindo recarregar diretamente nas rotas na Vercel.
+- **Acesso simples e sessão contínua de 365 dias (`backend/app/senhas.py`, `config.py`, `services/acesso.py`, `routes/acesso.py`, `frontend/src/services/acessoApi.ts`):** senha permitida a partir de 6 caracteres; sessão padrão ampliada de 30 para 365 dias com renovação automática do banco e do cookie em `GET /api/v1/acesso/sessao` após 1 dia de uso; bloqueio de tentativas suavizado de 5 erros/15 min para 10 erros seguidos em 1 minuto (`Retry-After: 60`), limpando falhas anteriores ao acertar a senha.
+
+Verificado nesta sessão neste PC: 26 testes automatizados do frontend aprovados, TypeScript (`tsc -b`) e build de produção do Vite aprovados, Ruff check/format aprovados, 22 testes sem banco do backend aprovados (`14` de PostgreSQL ignorados por ausência de `backend/.env` local) e `git diff --check` limpo.
+
 ## Publicação concluída na Vercel e apresentação familiar — 27/11/2026
 
 Aplicação publicada e verificada em produção HTTPS na Vercel

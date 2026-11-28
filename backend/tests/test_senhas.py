@@ -18,5 +18,6 @@ def test_hash_invalido_nao_autoriza(valor):
 
 
 def test_senha_curta_nao_pode_ser_configurada():
+    assert verificar_senha("123456", gerar_hash("123456"))
     with pytest.raises(ValueError):
         gerar_hash("curta")

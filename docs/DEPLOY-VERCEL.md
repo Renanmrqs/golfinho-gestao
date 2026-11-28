@@ -34,7 +34,7 @@ cd backend
 .venv\Scripts\python.exe -m app.senhas
 ```
 
-Digite uma senha forte combinada entre os sócios (mínimo de 8 caracteres) e copie o hash gerado (`scrypt-v1$...`). Nunca salve a senha nem o hash no Git.
+Digite uma senha combinada entre os sócios (mínimo de 6 caracteres) e copie o hash gerado (`scrypt-v1$...`). Nunca salve a senha nem o hash no Git.
 
 ---
 

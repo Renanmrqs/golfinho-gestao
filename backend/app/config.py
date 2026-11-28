@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     database_null_pool: bool = Field(default_factory=padrao_null_pool)
     access_password_hash: SecretStr | None = None
     auth_cookie_secure: bool = True
-    auth_session_days: int = Field(default=30, ge=1, le=90)
+    auth_session_days: int = Field(default=365, ge=1, le=365)
     auth_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
     @field_validator("database_url", mode="before")

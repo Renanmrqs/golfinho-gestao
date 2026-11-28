@@ -14,10 +14,12 @@ uma identidade individual comprovada. Não existe cadastro público ou multiempr
 5. A dependência `perfil_autorizado` exige sessão válida e perfil ativo nas futuras operações
    financeiras. Não aceitar autoria informada livremente no corpo de um fechamento.
 
-Cada aparelho tem sua sessão. O cookie persiste por 30 dias, com prazo absoluto sem renovação
-automática; `AUTH_SESSION_DAYS` aceita 1 a 90 dias. Sair revoga a sessão no banco e remove o
-cookie. Alterar o hash da senha e reiniciar todos os processos da API invalida as sessões
-anteriores. A revogação é conferida em cada requisição, inclusive se alguém reapresentar o cookie.
+Cada aparelho tem sua sessão. O cookie persiste por **365 dias** por padrão (`AUTH_SESSION_DAYS`
+aceita 1 a 365 dias) e é **renovado automaticamente** em `GET /api/v1/acesso/sessao` sempre que
+passa pelo menos 1 dia desde a última renovação — quem entra uma vez no celular e usa o sistema
+não precisa digitar a senha novamente. Sair revoga a sessão no banco e remove o cookie. Alterar o
+hash da senha e reiniciar todos os processos da API invalida as sessões anteriores. A revogação é
+conferida em cada requisição, inclusive se alguém reapresentar o cookie.
 
 ## Configurar e executar
 
@@ -29,7 +31,7 @@ Em `backend/`:
 .venv\Scripts\python.exe -m app.senhas
 ```
 
-O último comando pede e confirma uma senha de 12 a 256 caracteres sem exibi-la. Copie a linha
+O último comando pede e confirma uma senha de 6 a 256 caracteres sem exibi-la. Copie a linha
 `ACCESS_PASSWORD_HASH='...'` que ele gera para `backend/.env` local. Não copie a senha em texto,
 não envie hash ou senha para o chat/Git. Sem configuração, a entrada retorna 503.
 
@@ -37,7 +39,7 @@ Para desenvolvimento HTTP local, acrescente ao `.env`:
 
 ```dotenv
 AUTH_COOKIE_SECURE=false
-AUTH_SESSION_DAYS=30
+AUTH_SESSION_DAYS=365
 AUTH_ORIGINS=["http://localhost:5173"]
 ```
 
@@ -78,10 +80,10 @@ o valor recebido, para não expor senhas. Falhas de banco respondem 503 sem deta
 
 401: senha inválida ou sessão ausente/expirada/revogada. 403: origem inválida ou perfil ativo
 ainda não selecionado nas operações protegidas. 404: perfil inexistente/inativo na seleção.
-422: corpo inválido. 429: cinco falhas de senha na instalação nos últimos 15 minutos; aguardar
-15 minutos (`Retry-After: 900`). O limite é global e persistente no PostgreSQL, serializado por
-lock transacional, não por memória de um processo nem por IP fornecido pelo cliente. Tentativas
-antigas são removidas na próxima entrada. O bloqueio global pode afetar os quatro usuários.
+422: corpo inválido. 429: dez falhas seguidas de senha na instalação no último 1 minuto; aguardar
+60 segundos (`Retry-After: 60`). Um acesso bem-sucedido limpa imediatamente as tentativas anteriores.
+O limite é global e persistente no PostgreSQL, serializado por lock transacional, não por memória
+de um processo nem por IP fornecido pelo cliente.
 
 ## Recuperação e limites
 

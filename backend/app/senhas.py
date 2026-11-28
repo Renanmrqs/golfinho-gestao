@@ -7,8 +7,8 @@ from getpass import getpass
 
 
 def gerar_hash(senha: str) -> str:
-    if not 12 <= len(senha) <= 256:
-        raise ValueError("Use uma senha entre 12 e 256 caracteres.")
+    if not 6 <= len(senha) <= 256:
+        raise ValueError("Use uma senha entre 6 e 256 caracteres.")
     salt = secrets.token_bytes(16)
     digest = _derivar(senha, salt)
     return "scrypt-v1$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(digest).decode()
@@ -33,7 +33,7 @@ def verificar_senha(senha: str, codificado: str) -> bool:
 
 
 def main() -> None:
-    senha = getpass("Senha da instalação (mínimo 12 caracteres): ")
+    senha = getpass("Senha da instalação (mínimo 6 caracteres): ")
     if senha != getpass("Repita a senha: "):
         raise SystemExit("Senhas diferentes. Nada alterado.")
     try:

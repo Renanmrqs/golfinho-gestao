@@ -244,17 +244,35 @@ def test_csrf_e_validacao_nao_expoem_senha(cliente):
 
 def test_limite_de_tentativas_persiste_entre_clientes(cliente):
     client, conn, _ = cliente
-    for _ in range(5):
+    for _ in range(9):
+        assert client.post(ENTRAR, json={"senha": "errada"}, headers=ORIGEM).status_code == 401
+    # Acertar limpa as tentativas anteriores antes de atingir o limite.
+    assert login(client).status_code == 200
+    for _ in range(10):
         assert client.post(ENTRAR, json={"senha": "errada"}, headers=ORIGEM).status_code == 401
     assert login(client).status_code == 429
-    assert login(client).headers["Retry-After"] == "900"
+    assert login(client).headers["Retry-After"] == "60"
     with TestClient(client.app) as outro:
         assert login(outro).status_code == 429
 
     with Session(bind=conn, join_transaction_mode="create_savepoint") as db, db.begin():
         for tentativa in db.scalars(select(TentativaAcesso)):
-            tentativa.ocorrido_em = datetime.now(UTC) - timedelta(minutes=16)
+            tentativa.ocorrido_em = datetime.now(UTC) - timedelta(seconds=61)
     assert login(client).status_code == 200
+
+
+def test_renovacao_automatica_da_sessao_em_uso(cliente):
+    client, conn, config = cliente
+    assert login(client).status_code == 200
+    quase_vencendo = datetime.now(UTC) + timedelta(days=10)
+    with Session(bind=conn, join_transaction_mode="create_savepoint") as db, db.begin():
+        sessao = db.scalars(select(Sessao)).one()
+        sessao.expira_em = quase_vencendo
+    resposta = client.get(SESSAO)
+    assert resposta.status_code == 200
+    assert "golfinho_sessao=" in resposta.headers["set-cookie"]
+    renovado = datetime.fromisoformat(resposta.json()["expira_em"])
+    assert renovado > datetime.now(UTC) + timedelta(days=config.auth_session_days - 1)
 
 
 def test_expiracao_rotacao_da_senha_e_perfil_inativo(cliente):
