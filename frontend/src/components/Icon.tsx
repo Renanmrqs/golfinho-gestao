@@ -8,6 +8,7 @@ type IconName =
   | 'plus'
   | 'alert'
   | 'check'
+  | 'install'
 
 export default function Icon({ name, className = '' }: { name: IconName; className?: string }) {
   const paths: Record<IconName, string> = {
@@ -20,6 +21,7 @@ export default function Icon({ name, className = '' }: { name: IconName; classNa
     plus: 'M12 5v14 M5 12h14',
     alert: 'M12 9v4 M12 17h.01 M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z',
     check: 'M20 6L9 17l-5-5',
+    install: 'M12 3v12 M7 10l5 5 5-5 M5 20h14',
   }
   return (
     <svg

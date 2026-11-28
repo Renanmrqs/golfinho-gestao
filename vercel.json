@@ -15,6 +15,10 @@
     {
       "source": "/health/ready",
       "destination": "/api/index.py"
+    },
+    {
+      "source": "/(fechamentos|despesas|contas)",
+      "destination": "/index.html"
     }
   ]
 }

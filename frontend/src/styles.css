@@ -109,6 +109,23 @@
     color: #99f6e4;
     box-shadow: inset 3.5px 0 #2dd4bf;
   }
+  .install-app-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1px solid #5eead44d;
+    background: #16496970;
+    color: #99f6e4;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .install-app-btn:hover { background: #1c5b8299; border-color: #5eead48c; color: #ffffff; }
   .sidebar-footer { margin-top: auto; font-size: 13px; padding: 22px 10px 0; border-top: 1px solid #ffffff1a; }
   .sidebar-footer p { color: #9db8ce; margin-top: 8px; font-size: 12.5px; }
   .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px #34d3992e; margin-right: 7px; }

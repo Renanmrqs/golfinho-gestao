@@ -16,11 +16,13 @@ interface Props {
 
 export default function TelaAcesso(props: Props) {
   const [senha, setSenha] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
 
   async function enviar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     await props.onEntrar(senha)
     setSenha('')
+    setMostrarSenha(false)
   }
 
   return (
@@ -39,8 +41,18 @@ export default function TelaAcesso(props: Props) {
         )}
         {props.etapa === 'entrada' && (
           <form onSubmit={enviar} className="mt-6">
-            <label className="text-sm font-semibold" htmlFor="senha-acesso">Senha de acesso</label>
-            <input id="senha-acesso" className="form-input" type="password" autoComplete="current-password"
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-sm font-semibold" htmlFor="senha-acesso">Senha de acesso</label>
+              <button
+                type="button"
+                className="text-xs font-bold text-ocean hover:underline"
+                onClick={() => setMostrarSenha((atual) => !atual)}
+                disabled={props.ocupado}
+              >
+                {mostrarSenha ? 'Ocultar' : 'Mostrar senha'}
+              </button>
+            </div>
+            <input id="senha-acesso" className="form-input" type={mostrarSenha ? 'text' : 'password'} autoComplete="current-password"
               value={senha} onChange={(event) => setSenha(event.target.value)} required maxLength={256}
               disabled={props.ocupado} autoFocus />
             <button className="primary-button w-full" type="submit" disabled={props.ocupado}>
@@ -63,7 +75,9 @@ export default function TelaAcesso(props: Props) {
             </div>
           </div>
         )}
-        <p className="mt-7 text-xs leading-relaxed text-muted">Ambiente de demonstração. Use apenas dados fictícios.</p>
+        <p className="mt-7 text-xs leading-relaxed text-muted">
+          Acesso exclusivo da equipe · Peixaria Golfinho{import.meta.env.DEV ? ' · Ambiente local' : ''}
+        </p>
       </section>
     </main>
   )

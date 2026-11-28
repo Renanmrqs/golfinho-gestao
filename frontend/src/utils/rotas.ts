@@ -1,0 +1,31 @@
+export type PaginaApp = 'dashboard' | 'fechamentos' | 'despesas' | 'contas'
+
+const CAMINHOS: Record<PaginaApp, string> = {
+  dashboard: '/',
+  fechamentos: '/fechamentos',
+  despesas: '/despesas',
+  contas: '/contas',
+}
+
+const TITULOS: Record<PaginaApp, string> = {
+  dashboard: 'Golfinho Gestão · Peixaria Golfinho',
+  fechamentos: 'Fechamentos diários · Golfinho Gestão',
+  despesas: 'Despesas · Golfinho Gestão',
+  contas: 'Contas a pagar · Golfinho Gestão',
+}
+
+export function paginaDaUrl(pathname: string): PaginaApp {
+  const limpo = pathname.trim().toLowerCase().replace(/\/+$/, '') || '/'
+  if (limpo === '/fechamentos') return 'fechamentos'
+  if (limpo === '/despesas') return 'despesas'
+  if (limpo === '/contas') return 'contas'
+  return 'dashboard'
+}
+
+export function caminhoDaPagina(pagina: PaginaApp): string {
+  return CAMINHOS[pagina]
+}
+
+export function tituloDaPagina(pagina: PaginaApp): string {
+  return TITULOS[pagina]
+}

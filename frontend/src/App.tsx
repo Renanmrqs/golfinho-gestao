@@ -1,16 +1,17 @@
-﻿import { useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import Icon from './components/Icon'
 import { useConfirmarDescarte } from './hooks/SessaoNavegacao'
+import { useInstalacaoPwa } from './hooks/useInstalacaoPwa'
 import Dashboard from './pages/Dashboard'
 import Fechamentos from './pages/Fechamentos'
 import Despesas from './pages/Despesas'
 import ContasApagar from './pages/ContasApagar'
 import type { Fechamento } from './types/fechamentos'
 import type { Perfil } from './types/acesso'
+import { caminhoDaPagina, paginaDaUrl, tituloDaPagina } from './utils/rotas'
+import type { PaginaApp } from './utils/rotas'
 
-type Page = 'dashboard' | 'fechamentos' | 'despesas' | 'contas'
-
-const navigation: { id: Page; label: string; description: string }[] = [
+const navigation: { id: PaginaApp; label: string; description: string }[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
@@ -42,19 +43,57 @@ interface Props {
 }
 
 export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSair }: Props) {
-  const [page, setPage] = useState<Page>('dashboard')
+  const [page, setPage] = useState<PaginaApp>(() => paginaDaUrl(window.location.pathname))
   const [menuOpen, setMenuOpen] = useState(false)
   const [fechamentoSelecionado, setFechamentoSelecionado] = useState<Fechamento | null>(null)
   const confirmarDescarte = useConfirmarDescarte()
+  const { podeInstalar, dicaIosAberta, instalar } = useInstalacaoPwa()
   const [contaSelecionadaId, setContaSelecionadaId] = useState<string | null>(null)
+  const paginaAtualRef = useRef(page)
+  const confirmarRef = useRef(confirmarDescarte)
+  paginaAtualRef.current = page
+  confirmarRef.current = confirmarDescarte
   const current = navigation.find((item) => item.id === page)!
 
-  function navigate(next: Page) {
+  useEffect(() => {
+    document.title = tituloDaPagina(page)
+    const esperado = caminhoDaPagina(page)
+    if (window.location.pathname !== esperado) {
+      window.history.replaceState(null, '', esperado)
+    }
+  }, [page])
+
+  useEffect(() => {
+    const aoMudarHistorico = () => {
+      const destino = paginaDaUrl(window.location.pathname)
+      if (destino === paginaAtualRef.current) return
+      if (!confirmarRef.current()) {
+        window.history.pushState(null, '', caminhoDaPagina(paginaAtualRef.current))
+        return
+      }
+      setContaSelecionadaId(null)
+      setFechamentoSelecionado(null)
+      setMenuOpen(false)
+      setPage(destino)
+    }
+    window.addEventListener('popstate', aoMudarHistorico)
+    return () => window.removeEventListener('popstate', aoMudarHistorico)
+  }, [])
+
+  function navigate(next: PaginaApp) {
+    if (next === page && !fechamentoSelecionado && !contaSelecionadaId) {
+      setMenuOpen(false)
+      return true
+    }
     if (!confirmarDescarte()) return false
     setContaSelecionadaId(null)
     setFechamentoSelecionado(null)
     setPage(next)
     setMenuOpen(false)
+    const destino = caminhoDaPagina(next)
+    if (window.location.pathname !== destino) {
+      window.history.pushState(null, '', destino)
+    }
     return true
   }
 
@@ -115,12 +154,31 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
               </button>
             ))}
           </div>
+
+          {podeInstalar && (
+            <div className="mt-6 border-t border-white/10 pt-5">
+              <button
+                type="button"
+                className="install-app-btn"
+                onClick={() => void instalar()}
+              >
+                <Icon name="install" />
+                Instalar no celular
+              </button>
+              {dicaIosAberta && (
+                <p className="mt-2.5 rounded-lg bg-white/10 p-3 text-xs leading-relaxed text-teal-100">
+                  No iPhone/iPad: toque em <strong>Compartilhar</strong> no navegador e escolha{' '}
+                  <strong>Adicionar à Tela de Início</strong>.
+                </p>
+              )}
+            </div>
+          )}
         </nav>
 
         <div className="sidebar-footer hidden lg:block">
           <span className="status-dot" /> Peixaria Golfinho
           <p>Mais clareza na sua rotina.</p>
-          <span className="version">MVP · v0.1</span>
+          <span className="version">Golfinho Gestão · v1.0</span>
         </div>
       </aside>
 
@@ -131,7 +189,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
             <span className="hidden sm:inline text-muted">/ Visão financeira</span>
           </span>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="demo-badge">Desenvolvimento</span>
+            {import.meta.env.DEV && <span className="demo-badge">Ambiente local</span>}
             <span className="font-semibold">{perfil.nome}</span>
             <button className="secondary-button" disabled={ocupado} onClick={() => {
               if (confirmarDescarte()) void onTrocarPerfil()
@@ -153,14 +211,6 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
             <p className="mt-2 text-muted">{current.description}</p>
           </div>
 
-          <div className="demo-notice">
-            <span className="notice-symbol" aria-hidden="true">i</span>
-            <p>
-              <strong>Ambiente de desenvolvimento conectado à API.</strong>{' '}
-              Use apenas dados fictícios até concluir a publicação HTTPS e a
-              conferência de backup para operação real.
-            </p>
-          </div>
           {erroAcesso && <p className="access-error" role="alert">{erroAcesso}</p>}
 
           {page === 'dashboard' && (
