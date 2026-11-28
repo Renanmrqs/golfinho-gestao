@@ -1,14 +1,64 @@
 import Icon from '../Icon'
 import { moeda } from '../../utils/financeiro'
+import type { ComparativoDashboard, VariacaoIndicador } from '../../utils/evolucaoDashboard'
 import type { ResumoDashboard, ResumoMeiosPagamento } from '../../utils/resumoDashboard'
 
 type IndicadoresDashboardProps = {
   resumo: ResumoDashboard
   meiosPagamento: ResumoMeiosPagamento | null
+  comparativo: ComparativoDashboard | null
   carregando: boolean
   periodoValido: boolean
   quantidadeFechamentos: number
   quantidadeDespesas: number
+}
+
+function formatarPercentual(valor: number): string {
+  const sinal = valor > 0 ? '+' : ''
+  return `${sinal}${valor.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+}
+
+function BlocoComparativo({
+  variacao,
+  rotulo,
+  inverterCores = false,
+}: {
+  variacao: VariacaoIndicador
+  rotulo: string
+  inverterCores?: boolean
+}) {
+  if (variacao.anteriorCentavos === 0) {
+    return (
+      <p className="mt-2.5 text-xs font-semibold text-slate-500">
+        {variacao.diferencaCentavos === 0
+          ? `Também R$ 0,00 ${rotulo}`
+          : `Sem registros ${rotulo}`}
+      </p>
+    )
+  }
+
+  const subiu = variacao.diferencaCentavos > 0
+  const zerado = variacao.diferencaCentavos === 0
+  const favoravel = zerado ? null : inverterCores ? !subiu : subiu
+  const classeBadge =
+    favoravel === null
+      ? 'bg-slate-100 text-slate-700'
+      : favoravel
+        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80'
+        : 'bg-amber-50 text-amber-900 border border-amber-200/80'
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+      {variacao.percentual !== null && (
+        <span className={`tabular rounded-md px-1.5 py-0.5 font-extrabold ${classeBadge}`}>
+          {formatarPercentual(variacao.percentual)}
+        </span>
+      )}
+      <span className="tabular font-medium text-slate-500">
+        {rotulo} ({moeda(variacao.anteriorCentavos)})
+      </span>
+    </div>
+  )
 }
 
 function textoValor(valor: number | null, carregando: boolean, periodoValido: boolean): string {
@@ -21,6 +71,7 @@ function textoValor(valor: number | null, carregando: boolean, periodoValido: bo
 export default function IndicadoresDashboard({
   resumo,
   meiosPagamento,
+  comparativo,
   carregando,
   periodoValido,
   quantidadeFechamentos,
@@ -65,6 +116,9 @@ export default function IndicadoresDashboard({
               ? `${quantidadeFechamentos} ${quantidadeFechamentos === 1 ? 'fechamento considerado' : 'fechamentos considerados'}`
               : 'Soma dos fechamentos no período selecionado'}
           </p>
+          {!carregando && periodoValido && comparativo?.faturamento && (
+            <BlocoComparativo variacao={comparativo.faturamento} rotulo={comparativo.rotulo} />
+          )}
 
           {mostrarDivisao && (
             <div className="mt-5 border-t border-slate-100 pt-4">
@@ -110,6 +164,13 @@ export default function IndicadoresDashboard({
               ? `${quantidadeDespesas} ${quantidadeDespesas === 1 ? 'lançamento (inclui contas pagas)' : 'lançamentos (inclui contas pagas)'}`
               : 'Soma das despesas e contas baixadas no período'}
           </p>
+          {!carregando && periodoValido && comparativo?.despesas && (
+            <BlocoComparativo
+              variacao={comparativo.despesas}
+              rotulo={comparativo.rotulo}
+              inverterCores
+            />
+          )}
         </article>
 
         <article
@@ -125,6 +186,12 @@ export default function IndicadoresDashboard({
           <p className="tabular mt-2 break-words text-3xl font-extrabold tracking-tight text-white">
             {textoValor(resumo.diferencaCentavos, carregando, periodoValido)}
           </p>
+          {!carregando && periodoValido && comparativo?.diferenca && (
+            <p className="tabular mt-2.5 text-xs font-bold text-teal-100">
+              {comparativo.diferenca.diferencaCentavos > 0 ? '+' : ''}
+              {moeda(comparativo.diferenca.diferencaCentavos)} {comparativo.rotulo} ({moeda(comparativo.diferenca.anteriorCentavos)})
+            </p>
+          )}
           <p className="mt-3 text-sm text-slate-200/90">
             Diferença operacional do período. Não representa lucro contábil nem saldo em caixa.
           </p>

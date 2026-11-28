@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { useFiltroSessao } from '../hooks/SessaoNavegacao'
 import AlertaContasDashboard from '../components/dashboard/AlertaContasDashboard'
+import EvolucaoDashboard from '../components/dashboard/EvolucaoDashboard'
 import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboard'
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
 import LancamentosRecentes from '../components/dashboard/LancamentosRecentes'
@@ -12,7 +13,8 @@ import type { ContaPagar } from '../types/contas'
 import type { Fechamento } from '../types/fechamentos'
 import type { Despesa } from '../types/despesas'
 import { hojeBrasil } from '../utils/contas'
-import { filtrarPeriodo, periodoValido } from '../utils/periodo'
+import { compararDashboardPeriodoAnterior, construirEvolucaoDashboard } from '../utils/evolucaoDashboard'
+import { filtrarPeriodo, periodoRapido, periodoValido } from '../utils/periodo'
 import type { Periodo } from '../utils/periodo'
 import {
   resumirAlertaContas,
@@ -48,6 +50,10 @@ export default function Dashboard({
   const despesasFiltradas = despesas === null ? null : filtrarPeriodo(despesas, periodo)
   const resumo = resumirDashboard(fechamentosFiltrados, despesasFiltradas)
   const meiosPagamento = resumirMeiosPagamento(fechamentosFiltrados)
+  const comparativo = valido
+    ? compararDashboardPeriodoAnterior(fechamentos, despesas, periodo, resumo)
+    : null
+  const evolucao = construirEvolucaoDashboard(fechamentosFiltrados, despesasFiltradas, periodo)
   const alertaContas = resumirAlertaContas(contas, hojeBrasil())
   const limiteExcedido = valido && (
     (fechamentos !== null && resumo.faturamentoCentavos === null)
@@ -134,10 +140,18 @@ export default function Dashboard({
       <IndicadoresDashboard
         resumo={resumo}
         meiosPagamento={meiosPagamento}
+        comparativo={comparativo}
         carregando={carregando}
         periodoValido={valido}
         quantidadeFechamentos={fechamentosFiltrados?.length ?? 0}
         quantidadeDespesas={despesasFiltradas?.length ?? 0}
+      />
+
+      <EvolucaoDashboard
+        evolucao={evolucao}
+        carregando={carregando}
+        periodoValido={valido}
+        onSelecionarUltimos7Dias={() => setPeriodo(periodoRapido('ultimos-7-dias', hojeBrasil()))}
       />
 
       {(erroFechamentos || erroDespesas) && (

@@ -15,6 +15,7 @@ function mesmoPeriodo(a: Periodo, b: Periodo): boolean {
 export default function FiltroPeriodoDashboard({ periodo, valido, onAlterar }: FiltroPeriodoDashboardProps) {
   const hoje = hojeBrasil()
   const atalhoHoje = periodoRapido('hoje', hoje)
+  const atalhoUltimos7 = periodoRapido('ultimos-7-dias', hoje)
   const atalhoMesAtual = periodoRapido('mes-atual', hoje)
   const atalhoMesAnterior = periodoRapido('mes-anterior', hoje)
   const semFiltro = periodo.inicio === '' && periodo.fim === ''
@@ -37,6 +38,14 @@ export default function FiltroPeriodoDashboard({ periodo, valido, onAlterar }: F
           onClick={() => onAlterar(atalhoHoje)}
         >
           Hoje
+        </button>
+        <button
+          type="button"
+          className={`secondary-button ${mesmoPeriodo(periodo, atalhoUltimos7) ? 'active-filter' : ''}`}
+          aria-pressed={mesmoPeriodo(periodo, atalhoUltimos7)}
+          onClick={() => onAlterar(atalhoUltimos7)}
+        >
+          Últimos 7 dias
         </button>
         <button
           type="button"

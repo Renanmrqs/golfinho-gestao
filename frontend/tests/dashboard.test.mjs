@@ -13,8 +13,14 @@ const resumoUrl = await modulo(new URL('../src/utils/resumoDashboard.ts', import
   ["'./contas'", JSON.stringify(contasUrl)],
   ["'./financeiro'", JSON.stringify(financeiroUrl)],
 ])
-const { filtrarPeriodo, periodoValido, periodoRapido } = await import(periodoUrl)
+const evolucaoUrl = await modulo(new URL('../src/utils/evolucaoDashboard.ts', import.meta.url), [
+  ["'./financeiro'", JSON.stringify(financeiroUrl)],
+  ["'./periodo'", JSON.stringify(periodoUrl)],
+  ["'./resumoDashboard'", JSON.stringify(resumoUrl)],
+])
+const { filtrarPeriodo, periodoAnteriorEquivalente, periodoValido, periodoRapido } = await import(periodoUrl)
 const { resumirAlertaContas, resumirDashboard, resumirMeiosPagamento } = await import(resumoUrl)
+const { compararDashboardPeriodoAnterior, construirEvolucaoDashboard } = await import(evolucaoUrl)
 const fechamentos = [
   { data: '2026-11-06', dinheiroCentavos: 1000, pixCentavos: 2000, cartaoCentavos: 3000 },
   { data: '2026-11-07', dinheiroCentavos: 100, pixCentavos: 200, cartaoCentavos: 300 },
@@ -117,4 +123,102 @@ test('somas inseguras bloqueiam o resultado derivado', () => {
   assert.deepEqual(resumirDashboard(fechamentos, [
     { ...despesas[0], valorCentavos: Number.MAX_SAFE_INTEGER }, despesas[1],
   ]), { faturamentoCentavos: 6600, despesasCentavos: null, diferencaCentavos: null })
+})
+
+test('atalho de últimos 7 dias e cálculo do período anterior equivalente respeitam calendário', () => {
+  assert.deepEqual(periodoRapido('ultimos-7-dias', '2026-11-28'), {
+    inicio: '2026-11-22',
+    fim: '2026-11-28',
+  })
+
+  // 1 dia -> ontem
+  assert.deepEqual(periodoAnteriorEquivalente({ inicio: '2026-11-28', fim: '2026-11-28' }), {
+    periodo: { inicio: '2026-11-27', fim: '2026-11-27' },
+    rotulo: 'vs. dia anterior (27/11)',
+  })
+
+  // 7 dias -> 7 dias imediatamente anteriores
+  assert.deepEqual(periodoAnteriorEquivalente({ inicio: '2026-11-22', fim: '2026-11-28' }), {
+    periodo: { inicio: '2026-11-15', fim: '2026-11-21' },
+    rotulo: 'vs. 15/11 a 21/11',
+  })
+
+  // Mês até hoje (com ajuste de fim de mês curto em fevereiro)
+  assert.deepEqual(periodoAnteriorEquivalente({ inicio: '2026-03-01', fim: '2026-03-30' }), {
+    periodo: { inicio: '2026-02-01', fim: '2026-02-28' },
+    rotulo: 'vs. 01/02 a 28/02',
+  })
+
+  // Mês fechado -> mês fechado anterior inclusive na virada de ano
+  assert.deepEqual(periodoAnteriorEquivalente({ inicio: '2026-01-01', fim: '2026-01-31' }), {
+    periodo: { inicio: '2025-12-01', fim: '2025-12-31' },
+    rotulo: 'vs. dez/2025',
+  })
+
+  // Sem limites fechados -> sem comparativo artificial
+  assert.equal(periodoAnteriorEquivalente({ inicio: '', fim: '' }), null)
+  assert.equal(periodoAnteriorEquivalente({ inicio: '2026-11-01', fim: '' }), null)
+})
+
+test('comparativo com período anterior calcula variação percentual e base zerada sem divisão inválida', () => {
+  const periodoAtual = { inicio: '2026-11-07', fim: '2026-11-07' }
+  const resumoAtual = resumirDashboard(
+    filtrarPeriodo(fechamentos, periodoAtual),
+    filtrarPeriodo(despesas, periodoAtual),
+  )
+  const comp = compararDashboardPeriodoAnterior(fechamentos, despesas, periodoAtual, resumoAtual)
+  assert.ok(comp)
+  assert.equal(comp.rotulo, 'vs. dia anterior (06/11)')
+  assert.equal(comp.faturamento.anteriorCentavos, 6000)
+  assert.equal(comp.faturamento.diferencaCentavos, -5400)
+  assert.equal(comp.faturamento.percentual, -90)
+  assert.equal(comp.despesas.anteriorCentavos, 500)
+  assert.equal(comp.despesas.diferencaCentavos, 500)
+  assert.equal(comp.despesas.percentual, 100)
+  assert.deepEqual(comp.diferenca, { anteriorCentavos: 5500, diferencaCentavos: -5900 })
+
+  const semBase = compararDashboardPeriodoAnterior(
+    fechamentos,
+    despesas,
+    { inicio: '2026-11-06', fim: '2026-11-06' },
+    { faturamentoCentavos: 6000, despesasCentavos: 500, diferencaCentavos: 5500 },
+  )
+  assert.equal(semBase.faturamento.anteriorCentavos, 0)
+  assert.equal(semBase.faturamento.percentual, null)
+})
+
+test('série de evolução alterna entre modo diário, mensal, único dia e vazio', () => {
+  const diario = construirEvolucaoDashboard(
+    fechamentos,
+    despesas,
+    { inicio: '2026-11-05', fim: '2026-11-07' },
+  )
+  assert.equal(diario.modo, 'diario')
+  assert.equal(diario.pontos.length, 3)
+  assert.equal(diario.pontos[0].faturamentoCentavos, 0)
+  assert.equal(diario.pontos[1].faturamentoCentavos, 6000)
+  assert.equal(diario.picoFaturamento.chave, '2026-11-06')
+
+  const mensal = construirEvolucaoDashboard(
+    [
+      { data: '2026-09-10', dinheiroCentavos: 2000, pixCentavos: 0, cartaoCentavos: 0 },
+      { data: '2026-11-06', dinheiroCentavos: 1000, pixCentavos: 2000, cartaoCentavos: 3000 },
+    ],
+    despesas,
+    { inicio: '', fim: '' },
+  )
+  assert.equal(mensal.modo, 'mensal')
+  assert.deepEqual(mensal.pontos.map((p) => p.chave), ['2026-09', '2026-10', '2026-11'])
+  assert.equal(mensal.pontos[1].faturamentoCentavos, 0)
+
+  const unicoDia = construirEvolucaoDashboard(
+    [fechamentos[1]],
+    [despesas[1]],
+    { inicio: '2026-11-07', fim: '2026-11-07' },
+  )
+  assert.equal(unicoDia.modo, 'unico-dia')
+  assert.equal(unicoDia.pontos.length, 1)
+
+  const vazio = construirEvolucaoDashboard([], [], { inicio: '', fim: '' })
+  assert.equal(vazio.modo, 'vazio')
 })

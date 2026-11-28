@@ -1,5 +1,16 @@
 # Andamento — Golfinho Gestão
 
+## Gráfico de evolução e comparativo de período no Dashboard (Bloco 3) — 28/11/2026
+
+Implementado o Bloco 3 de evolução pós-MVP para devolver leitura analítica imediata sobre Fechamentos e Despesas sem adicionar bibliotecas externas:
+
+- **Período anterior e atalho semanal (`utils/periodo.ts`, `FiltroPeriodoDashboard.tsx`):** adicionado atalho `Últimos 7 dias` e cálculo determinístico em UTC do período equivalente anterior (`dia anterior` para 1 dia, `mês fechado anterior` para meses completos, `mesma faixa de dias do mês anterior` para acumulado do mês e `N dias imediatamente anteriores` para demais intervalos).
+- **Comparativo nos cartões principais (`utils/evolucaoDashboard.ts`, `IndicadoresDashboard.tsx`):** exibição de variação percentual e valor de referência nas Entradas e Saídas (com semântica invertida nas Saídas: queda em verde, alta em âmbar, e proteção contra divisão por zero) e variação em reais no Balanço simples.
+- **Gráfico interativo de evolução (`components/dashboard/EvolucaoDashboard.tsx`, `pages/Dashboard.tsx`):** gráfico responsivo de colunas pareadas (`Entradas` vs. `Saídas`) que alterna automaticamente entre visão diária (até 35 dias, preenchendo dias sem movimento com zero) e visão mensal (até 12 meses), com seleção por toque/teclado para inspecionar valores exatos, destaque do pico de entradas e visão comparativa direta quando filtrado um único dia.
+- **Planejamento registrado (`docs/PROJETO.md`, `docs/MAPEAMENTO-MVP.md`):** documentada a prioridade operacional em Fechamentos + Despesas (junto ao Elian) e anotada no Bloco 6 a proposta de leitura inteligente por foto de despesas/fechamentos em papel via Gemini Flash com revisão humana em lote.
+
+Verificado nesta sessão neste PC: 29 testes automatizados do frontend aprovados (incluindo 3 novos blocos de testes em `tests/dashboard.test.mjs`), TypeScript (`tsc -b`), build de produção do Vite e `git diff --check` aprovados.
+
 ## Acabamento de produção, PWA instalável, URLs e sessão contínua — 28/11/2026
 
 Repositório sincronizado neste PC com `git pull --ff-only` (`60b374b..2f3398e`). Entregues os Blocos 1 e 2 de evolução pós-MVP para remover avisos fixos de protótipo em produção, habilitar instalação como aplicativo no celular (PWA), sincronizar a navegação com a URL e simplificar o acesso contínuo nos celulares:
