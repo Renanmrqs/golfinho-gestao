@@ -258,6 +258,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
             <Fechamentos
               key={fechamentoSelecionado?.id ?? 'novo'}
               fechamentoInicial={fechamentoSelecionado}
+              perfilId={perfil.id}
               mapaPerfis={mapaPerfis}
               onOpenDashboard={() => navigate('dashboard')}
             />

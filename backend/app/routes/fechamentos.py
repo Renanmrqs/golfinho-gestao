@@ -12,6 +12,7 @@ from app.schemas.fechamentos import (
 )
 from app.schemas.financeiro import DataOperacional, Versao
 from app.services import fechamentos as servico
+from app.services.notificacoes import notificar_fechamento_salvo
 
 router = APIRouter(prefix="/api/v1/fechamentos", tags=["Fechamentos"])
 PerfilAtivo = Annotated[Perfil, Depends(perfil_autorizado)]
@@ -37,12 +38,16 @@ def listar(
 
 @router.post("", dependencies=mutacao, status_code=201, response_model=FechamentoPublico)
 def criar(dados: CriarFechamento, db: Banco, perfil: PerfilAtivo, sessao: Acesso):
-    return servico.criar(db, dados, perfil, sessao)
+    criado = servico.criar(db, dados, perfil, sessao)
+    notificar_fechamento_salvo(db, criado, perfil, editado=False)
+    return criado
 
 
 @router.put("/{id}", dependencies=mutacao, response_model=FechamentoPublico)
 def editar(id: UUID, dados: EditarFechamento, db: Banco, perfil: PerfilAtivo, sessao: Acesso):
-    return servico.editar(db, id, dados, perfil, sessao)
+    atualizado = servico.editar(db, id, dados, perfil, sessao)
+    notificar_fechamento_salvo(db, atualizado, perfil, editado=True)
+    return atualizado
 
 
 @router.delete("/{id}", dependencies=mutacao, status_code=204)

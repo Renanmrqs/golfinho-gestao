@@ -16,6 +16,7 @@ from app.routes.fechamentos import router as fechamentos_router
 from app.routes.health import router as health_router
 from app.routes.historico import router as historico_router
 from app.routes.leitor_foto import router as leitor_foto_router
+from app.routes.notificacoes import router as notificacoes_router
 from app.services.contas_pagar import (
     ContaJaPaga,
     ContaNaoPaga,
@@ -75,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(contas_pagar_router)
     app.include_router(historico_router)
     app.include_router(leitor_foto_router)
+    app.include_router(notificacoes_router)
 
     @app.middleware("http")
     async def impedir_cache_da_api(request, call_next):

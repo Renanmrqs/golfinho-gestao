@@ -29,10 +29,10 @@ class Database:
             **opcoes_pool,
         )
         self.sessions = sessionmaker(bind=self.engine, expire_on_commit=False)
-        self._migracao_0005_verificada = False
+        self._migracoes_verificadas = False
 
-    def garantir_migracao_0005(self) -> None:
-        if self._migracao_0005_verificada:
+    def garantir_migracoes_recentes(self) -> None:
+        if self._migracoes_verificadas:
             return
         with self.engine.begin() as conn:
             tem_alembic = conn.execute(
@@ -75,7 +75,50 @@ class Database:
                             "SET version_num = '0005' WHERE version_num = '0004'"
                         )
                     )
-        self._migracao_0005_verificada = True
+                    versao = "0005"
+
+                if versao == "0005":
+                    conn.execute(
+                        text(
+                            """
+                            CREATE TABLE IF NOT EXISTS public.configuracao_push (
+                              id INTEGER NOT NULL,
+                              chave_publica VARCHAR(128) NOT NULL,
+                              chave_privada_pem TEXT NOT NULL,
+                              criado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+                              CONSTRAINT pk_configuracao_push PRIMARY KEY (id),
+                              CONSTRAINT ck_configuracao_push_registro_unico CHECK (id = 1)
+                            )
+                            """
+                        )
+                    )
+                    conn.execute(
+                        text(
+                            """
+                            CREATE TABLE IF NOT EXISTS public.inscricoes_push (
+                              id UUID NOT NULL,
+                              endpoint TEXT NOT NULL,
+                              p256dh VARCHAR(128) NOT NULL,
+                              auth VARCHAR(64) NOT NULL,
+                              perfil_id UUID NOT NULL,
+                              criado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+                              atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+                              CONSTRAINT pk_inscricoes_push PRIMARY KEY (id),
+                              CONSTRAINT uq_inscricoes_push_endpoint UNIQUE (endpoint),
+                              CONSTRAINT fk_inscricoes_push_perfil_id_perfis
+                                FOREIGN KEY (perfil_id) REFERENCES public.perfis (id)
+                                ON DELETE RESTRICT
+                            )
+                            """
+                        )
+                    )
+                    conn.execute(
+                        text(
+                            "UPDATE public.alembic_version "
+                            "SET version_num = '0006' WHERE version_num = '0005'"
+                        )
+                    )
+        self._migracoes_verificadas = True
 
     def close(self) -> None:
         self.engine.dispose()
@@ -92,7 +135,7 @@ def get_session(request: Request) -> Generator[Session]:
     database = obter_database_request(request)
     if database is None:
         raise HTTPException(status_code=503, detail="Banco indisponível.")
-    database.garantir_migracao_0005()
+    database.garantir_migracoes_recentes()
     # O serviço fará begin/commit/rollback; fechar também libera uma transação interrompida.
     with database.sessions() as session:
         yield session

@@ -1,5 +1,14 @@
 # Andamento — Golfinho Gestão
 
+## Piloto de notificações Web Push para Fechamentos — 28/11/2026
+
+Implementado piloto funcional de notificações nativas no celular (Web Push RFC 8291 `aes128gcm` + VAPID ES256 sobre `cryptography`, sem serviços pagos ou variáveis manuais extras):
+
+- **Backend (`models/notificacao_push.py`, migração `0006`, `services/webpush.py`, `services/notificacoes.py`, `routes/notificacoes.py`):** geração e persistência automática do par de chaves VAPID na tabela `configuracao_push` (atualizando bases `0005` para `0006` automaticamente na primeira conexão), cadastro/remoção de aparelhos em `inscricoes_push`, bloqueio anti-SSRF de endpoints privados, limpeza automática de inscrições expiradas (`404`/`410`), rota de teste individual e disparo automático em `POST/PUT /api/v1/fechamentos` informando quem gerou/atualizou o fechamento e o valor total.
+- **Frontend e Service Worker (`public/sw.js`, `services/notificacoesApi.ts`, `hooks/useNotificacoesPush.ts`, `ControleNotificacoesPush.tsx`):** exibição de notificação nativa em segundo plano no celular com abertura direta em `/fechamentos` ao tocar, cartão de controle em Fechamentos com botões `Ativar neste celular`, `Testar alerta agora` e `Desativar`, além de orientação específica para iOS.
+
+Verificados neste PC: Ruff (formatação e lint), `pytest` (incluindo descriptografia ponta a ponta RFC 8291 em `test_notificacoes.py`), 37 testes do frontend e build de produção do Vite.
+
 ## Liberação da edição de data em Fechamentos e registro de ideias futuras — 28/11/2026
 
 Após teste real da leitura por foto em produção pelo responsável, foi liberada a edição da data de um fechamento já salvo (`PUT /api/v1/fechamentos/{id}` aceitando `data` com proteção de conflito `409` no índice único `uq_fechamentos_data_ativa`, campo de data habilitado em `FormularioFechamento.tsx` e resumo de troca de data em `utils/historico.ts`). Verificados Ruff, `pytest`, 36 testes do frontend e build Vite de produção.
