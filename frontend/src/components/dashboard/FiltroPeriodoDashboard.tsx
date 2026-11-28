@@ -30,7 +30,7 @@ export default function FiltroPeriodoDashboard({ periodo, valido, onAlterar }: F
             : `Filtro ativo: ${periodo.inicio ? periodo.inicio.split('-').reverse().join('/') : 'início'} até ${periodo.fim ? periodo.fim.split('-').reverse().join('/') : 'hoje'}`}
         </span>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2.5" role="group" aria-label="Atalhos de período">
+      <div className="no-print mt-4 flex flex-wrap gap-2.5" role="group" aria-label="Atalhos de período">
         <button
           type="button"
           className={`secondary-button ${mesmoPeriodo(periodo, atalhoHoje) ? 'active-filter' : ''}`}
@@ -72,7 +72,7 @@ export default function FiltroPeriodoDashboard({ periodo, valido, onAlterar }: F
           Todo o histórico
         </button>
       </div>
-      <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <div className="no-print mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <div>
           <label htmlFor="dashboard-inicio">De</label>
           <input id="dashboard-inicio" type="date" className="form-input" value={periodo.inicio}

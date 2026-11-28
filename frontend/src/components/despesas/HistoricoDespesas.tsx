@@ -1,5 +1,6 @@
 import { useFiltroSessao } from '../../hooks/SessaoNavegacao'
 import type { Despesa } from '../../types/despesas'
+import { filtrarDespesasPorBusca } from '../../utils/exportacaoDashboard'
 import { dataValida, moeda, somarCentavos } from '../../utils/financeiro'
 
 type HistoricoDespesasProps = {
@@ -12,18 +13,32 @@ type HistoricoDespesasProps = {
 export default function HistoricoDespesas({ despesas, onEditar, onOpenContas, onExcluir }: HistoricoDespesasProps) {
   const [inicio, setInicio] = useFiltroSessao('despesas.inicio', '')
   const [fim, setFim] = useFiltroSessao('despesas.fim', '')
+  const [busca, setBusca] = useFiltroSessao('despesas.busca', '')
   const periodoInvalido = Boolean(
     (inicio && !dataValida(inicio)) || (fim && !dataValida(fim)) || (inicio && fim && inicio > fim)
   )
-  const filtradas = periodoInvalido ? [] : despesas.filter(
+  const porPeriodo = periodoInvalido ? [] : despesas.filter(
     (despesa) => (!inicio || despesa.data >= inicio) && (!fim || despesa.data <= fim)
   )
+  const filtradas = filtrarDespesasPorBusca(porPeriodo, busca)
+  const temFiltroAtivo = Boolean(inicio || fim || busca.trim())
   const total = somarCentavos(filtradas.map((despesa) => despesa.valorCentavos))
 
   return (
     <section className="card mt-5">
       <h2>Histórico de despesas</h2>
-      <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <div className="mt-4 grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_auto]">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <label htmlFor="despesas-busca">Buscar na descrição</label>
+          <input
+            id="despesas-busca"
+            type="search"
+            value={busca}
+            placeholder="Ex.: gelo, embalagem, luz..."
+            className="form-input"
+            onChange={(event) => setBusca(event.target.value)}
+          />
+        </div>
         <div>
           <label htmlFor="despesas-inicio">De</label>
           <input id="despesas-inicio" type="date" value={inicio} className="form-input"
@@ -34,7 +49,11 @@ export default function HistoricoDespesas({ despesas, onEditar, onOpenContas, on
           <input id="despesas-fim" type="date" value={fim} className="form-input"
             onChange={(event) => setFim(event.target.value)} />
         </div>
-        <button type="button" className="secondary-button" onClick={() => { setInicio(''); setFim('') }}>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() => { setInicio(''); setFim(''); setBusca('') }}
+        >
           Limpar filtros
         </button>
       </div>
@@ -44,13 +63,13 @@ export default function HistoricoDespesas({ despesas, onEditar, onOpenContas, on
         <>
           <div role="status" className="mt-5 flex flex-wrap justify-between gap-3 rounded-lg bg-slate-50 p-4 text-sm">
             <span>Despesas encontradas: {filtradas.length}</span>
-            <strong>Total {inicio || fim ? 'do período' : 'registrado'}: {total === null ? 'Limite excedido' : moeda(total)}</strong>
+            <strong>Total {temFiltroAtivo ? 'filtrado' : 'registrado'}: {total === null ? 'Limite excedido' : moeda(total)}</strong>
           </div>
           {total === null && <p role="alert" className="mt-3 text-red-700">O total excede o limite permitido. Consulte um período menor.</p>}
           {filtradas.length === 0 ? (
             <p className="mt-4 text-muted">{despesas.length === 0
               ? 'Nenhuma despesa registrada. Comece pelo formulário acima.'
-              : 'Nenhuma despesa neste período.'}</p>
+              : 'Nenhuma despesa encontrada para os filtros informados.'}</p>
           ) : (
             <ul className="mt-4 divide-y divide-slate-200">
               {filtradas.map((despesa) => (

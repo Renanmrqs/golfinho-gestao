@@ -69,15 +69,14 @@ Regras:
 Essas ideias podem entrar em um backlog futuro após validação do uso real.
 
 ### 5.1 Evoluções pós-MVP mapeadas em 28/11/2026
-Contexto operacional reforçado pelo responsável: na rotina com o Elian, o núcleo prático de valor diário está em **Fechamentos diários** e **Despesas**; **Contas a pagar** permanece como módulo complementar caso se mostre prático no uso.
+Contexto familiar e operacional confirmado pelo responsável: os **sócios** da peixaria são o pai e o tio do responsável, e quem cuida da operação administrativa no dia a dia é o primo (**Elian**). Na rotina com o Elian, o núcleo prático de valor diário está em **Fechamentos diários** e **Despesas** (mantendo o cadastro de despesas enxuto, sem obrigar preenchimento de categorias); **Contas a pagar** permanece como módulo complementar caso se mostre prático no uso.
 
 Itens priorizados para evolução incremental:
 1. **Polimento de produto, PWA instalável no celular e acesso contínuo** *(concluído em 28/11/2026)*.
 2. **Gráfico de evolução (diária/mensal) e comparativo com o período anterior no Dashboard** *(concluído em 28/11/2026)*.
-3. **Categorias e busca rápida por texto em Despesas** (ex.: Mercadoria/Peixe, Gelo, Embalagens, Energia/Água, Manutenção, Outros).
-4. **Exportação de relatórios** (CSV, visualização limpa para impressão/PDF e resumo copiável para WhatsApp/contador) e **Contas fixas/recorrentes**.
-5. **Histórico de alterações visível na interface** (expondo com segurança os eventos de criação, edição e exclusão já gravados no banco).
-6. **Leitura inteligente por foto via IA leve (bloco futuro — Gemini Flash):**
+3. **Busca rápida por descrição em Despesas e exportação do período no Dashboard** (resumo pronto para WhatsApp dos sócios, planilha CSV compatível com Excel PT-BR e impressão/PDF limpa) *(concluído em 28/11/2026)*.
+4. **Contas fixas/recorrentes** (se Contas a pagar entrar na rotina) e **Histórico de alterações visível na interface** (expondo os eventos de criação, edição e exclusão já gravados no banco).
+5. **Leitura inteligente por foto via IA leve (bloco futuro — Gemini Flash):**
    - Permitir fotografar a folha do caderno de despesas ou cupons/comprovantes pelo celular (com compressão no navegador e sem armazenar a foto no banco), gerando uma lista pré-preenchida para **conferência humana rápida em lote** antes de salvar.
    - Avaliar extensão também para **Fechamentos**, considerando a limitação histórica real do papel da peixaria: os registros antigos em papel pequeno guardam apenas o **faturamento total** diário (sem divisão entre Dinheiro, Pix e Cartão), enquanto novos comprovantes do PDV trazem os três canais.
 

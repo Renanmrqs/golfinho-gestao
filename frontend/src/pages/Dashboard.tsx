@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { useFiltroSessao } from '../hooks/SessaoNavegacao'
 import AlertaContasDashboard from '../components/dashboard/AlertaContasDashboard'
+import AcoesExportacaoDashboard from '../components/dashboard/AcoesExportacaoDashboard'
 import EvolucaoDashboard from '../components/dashboard/EvolucaoDashboard'
 import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboard'
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
@@ -136,6 +137,16 @@ export default function Dashboard({
       {!carregando && <AlertaContasDashboard alerta={alertaContas} onOpenContas={onOpenContas} />}
 
       <FiltroPeriodoDashboard periodo={periodo} valido={valido} onAlterar={setPeriodo} />
+
+      <AcoesExportacaoDashboard
+        periodo={periodo}
+        periodoValido={valido}
+        carregando={carregando}
+        resumo={resumo}
+        meiosPagamento={meiosPagamento}
+        fechamentos={fechamentosFiltrados}
+        despesas={despesasFiltradas}
+      />
 
       <IndicadoresDashboard
         resumo={resumo}

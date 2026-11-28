@@ -2,14 +2,14 @@
 
 ## Evolução pós-MVP em blocos — 28/11/2026
 
-Com o MVP base 100% entregue, iniciou-se uma trilha de evolução focada em percepção de produto real, redução de atrito no celular e inteligência visual (priorizando Fechamentos e Despesas para possível uso prático com o Elian, mantendo Contas a pagar como apoio complementar):
+Com o MVP base 100% entregue, iniciou-se uma trilha de evolução focada em percepção de produto real, redução de atrito no celular e inteligência visual (os sócios são o pai e o tio do responsável; o primo **Elian** cuida da gestão operacional — priorizando Fechamentos e Despesas sem burocracia de categorias, e mantendo Contas a pagar como apoio complementar):
 
 - **Bloco 1 (concluído):** remoção de avisos de protótipo em produção, PWA instalável (`manifest.webmanifest`, ícones e Service Worker enxuto), botão *Mostrar senha* e rotas por URL (`/fechamentos`, `/despesas`, `/contas`) com suporte ao botão Voltar.
 - **Bloco 2 (concluído):** senha a partir de 6 caracteres, sessão renovável automática de 365 dias e suavização do limite de tentativas (10 falhas seguidas em 1 minuto).
 - **Bloco 3 (concluído):** atalho *Últimos 7 dias*, comparativo automático dos indicadores com o período equivalente anterior e gráfico interativo de evolução diária/mensal no Dashboard.
-- **Bloco 4 (próximo):** categorias práticas da peixaria e busca por texto em Despesas.
-- **Bloco 5 (planejado):** contas fixas/recorrentes e exportação (CSV, impressão/PDF e resumo WhatsApp).
-- **Bloco 6 (planejado — backlog IA e auditoria):** consulta de histórico de autoria na tela e **leitura por foto (câmera + Gemini Flash via `GEMINI_API_KEY` no backend)** para lançar despesas do caderno/cupons em lote após revisão humana (e estudo para importar histórico em papel de fechamentos, observando que os papéis antigos contêm apenas o total do dia).
+- **Bloco 4 (concluído):** busca rápida por texto (sem acento/maiúsculas) no histórico de Despesas, exportação do período no Dashboard (resumo copiável para WhatsApp, planilha CSV para Excel e impressão/PDF limpa) e bloqueio de tradução automática indevida no navegador (`notranslate`).
+- **Bloco 5 (próximo):** consulta de histórico/auditoria na tela (quem criou, editou ou excluiu) e, se desejado, contas fixas/recorrentes.
+- **Bloco 6 (planejado — backlog IA):** **leitura por foto (câmera + Gemini Flash via `GEMINI_API_KEY` no backend)** para lançar despesas do caderno/cupons em lote após revisão humana e suporte a fechamentos históricos do caderno contendo apenas o total do dia.
 
 ## Encerramento do MVP publicado e validado — 27/11/2026
 

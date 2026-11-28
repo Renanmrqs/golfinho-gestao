@@ -1,5 +1,15 @@
 # Andamento — Golfinho Gestão
 
+## Busca rápida em Despesas e exportação do período no Dashboard (Bloco 4) — 28/11/2026
+
+Descartada a inclusão de categorias obrigatórias em Despesas para manter o cadastro rápido na rotina operacional do Elian (primo responsável pela administração, sendo o pai e o tio os sócios). Entregues no lugar as melhorias diretas de consulta e compartilhamento:
+
+- **Busca instantânea em Despesas (`utils/exportacaoDashboard.ts`, `HistoricoDespesas.tsx`):** filtro por descrição insensível a acentos e maiúsculas, preservado durante a sessão de navegação e integrado ao contador e à soma filtrada, sem adicionar campos ao formulário de cadastro.
+- **Exportação e compartilhamento no Dashboard (`components/dashboard/AcoesExportacaoDashboard.tsx`, `pages/Dashboard.tsx`, `styles.css`):** botão `Copiar resumo (WhatsApp)` com texto pronto para enviar aos sócios, `Baixar planilha (CSV)` com BOM UTF-8, separador `;` (Excel PT-BR) e proteção contra injeção de fórmulas, além de `Imprimir / Salvar PDF` com folha `@media print` limpa.
+- **Proteção de idioma (`frontend/index.html`):** adicionados `translate="no"` e `<meta name="google" content="notranslate" />` para evitar traduções automáticas incorretas pelo navegador.
+
+Verificado nesta sessão neste PC: 32 testes automatizados do frontend aprovados (incluindo `tests/exportacao.test.mjs`), TypeScript (`tsc -b`), build de produção do Vite e `git diff --check` aprovados.
+
 ## Gráfico de evolução e comparativo de período no Dashboard (Bloco 3) — 28/11/2026
 
 Implementado o Bloco 3 de evolução pós-MVP para devolver leitura analítica imediata sobre Fechamentos e Despesas sem adicionar bibliotecas externas:

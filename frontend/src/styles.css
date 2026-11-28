@@ -354,3 +354,29 @@
   .dashboard-hero { padding: 22px 20px; }
   .card { padding: 20px; }
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sidebar,
+  .topbar,
+  .dashboard-hero,
+  .no-print,
+  .skip-link,
+  .page-footer {
+    display: none !important;
+  }
+  main#conteudo {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
