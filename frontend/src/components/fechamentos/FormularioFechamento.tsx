@@ -14,7 +14,7 @@ import {
 type FormularioFechamentoProps = {
   onSalvo: () => void
   fechamentoInicial: Fechamento | null
-  onEdicaoAlterada: (data: string | null) => void
+  onEdicaoAlterada: (id: string | null) => void
 }
 
 export default function FormularioFechamento({
@@ -98,10 +98,6 @@ export default function FormularioFechamento({
     }
 
     const editando = registroEmEdicao !== null
-    if (editando && data !== registroEmEdicao.data) {
-      setErro('Mantenha a data original do fechamento durante a edição.')
-      return
-    }
 
     setErro('')
     setSalvando(true)
@@ -109,6 +105,7 @@ export default function FormularioFechamento({
     try {
       if (editando) {
         await editarFechamento(registroEmEdicao.id, registroEmEdicao.versao, {
+          data,
           dinheiroCentavos,
           pixCentavos,
           cartaoCentavos,
@@ -181,7 +178,7 @@ export default function FormularioFechamento({
       ehTotalUnico ? '' : (fechamento.cartaoCentavos / 100).toFixed(2),
     ]
     marcarBase(valoresTexto)
-    onEdicaoAlterada(fechamento.data)
+    onEdicaoAlterada(fechamento.id)
     setDuplicado(null)
     setRegistroEmEdicao(fechamento)
     setApenasTotal(ehTotalUnico)
@@ -225,7 +222,7 @@ export default function FormularioFechamento({
             value={data}
             onChange={(event) => setData(event.target.value)}
             className="form-input"
-            disabled={registroEmEdicao !== null || salvando}
+            disabled={salvando}
             required
           />
         </div>

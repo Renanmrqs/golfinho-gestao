@@ -126,6 +126,7 @@ test('listagem, busca por data, criação, edição e exclusão enviam credencia
     assert.equal(porData?.id, respostaValida.id)
 
     const editado = await editarFechamento(criado.id, criado.versao, {
+      data: '2026-11-08',
       dinheiroCentavos: 1000,
       pixCentavos: 5000,
       cartaoCentavos: 3000,
@@ -149,6 +150,7 @@ test('listagem, busca por data, criação, edição e exclusão enviam credencia
     assert.equal(chamadas[1].opcoes.headers['X-Golfinho-Request'], undefined)
     assert.equal(chamadas[2].url, `/api/v1/fechamentos/${respostaValida.id}`)
     assert.deepEqual(JSON.parse(chamadas[2].opcoes.body), {
+      data: '2026-11-08',
       dinheiro_centavos: 1000,
       pix_centavos: 5000,
       cartao_centavos: 3000,

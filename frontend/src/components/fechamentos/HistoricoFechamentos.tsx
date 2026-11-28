@@ -55,7 +55,7 @@ export default function HistoricoFechamentos({
             const autoria = textoAutoria(fechamento.criadoPorId, fechamento.atualizadoPorId, mapaPerfis)
 
             return (
-              <li key={fechamento.data} className="rounded-lg border border-slate-200 p-4">
+              <li key={fechamento.id} className="rounded-lg border border-slate-200 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3>{fechamento.data.split('-').reverse().join('/')}</h3>

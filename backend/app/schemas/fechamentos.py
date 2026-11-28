@@ -29,6 +29,7 @@ class CriarFechamento(ValoresFechamento):
 
 
 class EditarFechamento(ValoresFechamento):
+    data: DataOperacional | None = None
     versao: Annotated[Versao, Field(strict=True)]
 
 

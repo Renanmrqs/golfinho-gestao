@@ -9,7 +9,7 @@ from app.acesso import perfil_autorizado
 from app.config import Settings
 from app.main import create_app
 from app.models import Perfil
-from app.schemas.fechamentos import CriarFechamento
+from app.schemas.fechamentos import CriarFechamento, EditarFechamento
 from app.services import leitor_foto
 
 ORIGEM = {"Origin": "http://localhost:5173", "X-Golfinho-Request": "1"}
@@ -39,6 +39,16 @@ def test_fechamento_apenas_total_rejeita_parcelas_separadas():
         apenas_total=True,
     )
     assert valido.apenas_total is True
+
+    edicao_com_data = EditarFechamento(
+        data="2026-11-26",
+        dinheiro_centavos=250000,
+        pix_centavos=0,
+        cartao_centavos=0,
+        apenas_total=True,
+        versao=1,
+    )
+    assert str(edicao_com_data.data) == "2026-11-26"
 
     with pytest.raises(ValidationError):
         CriarFechamento(

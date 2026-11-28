@@ -89,6 +89,8 @@ def editar(
 ) -> Fechamento:
     fechamento = buscar_para_alterar(db, id, dados.versao)
     antes = estado(fechamento)
+    if dados.data is not None:
+        fechamento.data = dados.data
     fechamento.dinheiro_centavos = dados.dinheiro_centavos
     fechamento.pix_centavos = dados.pix_centavos
     fechamento.cartao_centavos = dados.cartao_centavos
@@ -96,7 +98,15 @@ def editar(
     fechamento.versao += 1
     fechamento.atualizado_por_id = perfil.id
     fechamento.atualizado_em = datetime.now(UTC)
-    gravar(db, fechamento, perfil, sessao, "editar", antes)
+    try:
+        gravar(db, fechamento, perfil, sessao, "editar", antes)
+    except IntegrityError as erro:
+        db.rollback()
+        if getattr(getattr(erro.orig, "diag", None), "constraint_name", None) == (
+            "uq_fechamentos_data_ativa"
+        ):
+            raise DataOcupada from erro
+        raise
     return fechamento
 
 

@@ -94,14 +94,18 @@ export async function criarFechamento(dados: DadosFechamento): Promise<Fechament
 export async function editarFechamento(
   id: string,
   versao: number,
-  valores: ValoresFechamento,
+  valores: ValoresFechamento & { data?: string },
 ): Promise<Fechamento> {
   if (!idValido(id) || !inteiroPositivo(versao)) throw new Error('Referência de edição inválida.')
+  if (valores.data !== undefined && !dataValida(valores.data)) {
+    throw new Error('Data inválida.')
+  }
   validarValores(valores)
   const resposta = await solicitarFinanceiro<unknown>(
     `fechamentos/${encodeURIComponent(id)}`,
     'PUT',
     {
+      ...(valores.data !== undefined ? { data: valores.data } : {}),
       dinheiro_centavos: valores.dinheiroCentavos,
       pix_centavos: valores.pixCentavos,
       cartao_centavos: valores.cartaoCentavos,

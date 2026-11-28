@@ -56,10 +56,16 @@ export function resumirEventoHistorico(evento: ItemHistorico): {
     const data = dataIsoBr(depois.data)
     const totalDepois = valorMoedaSeguro(depois.total_centavos)
     if (evento.acao === 'editar' && antes) {
+      const dataAntes = dataIsoBr(antes.data)
       const totalAntes = valorMoedaSeguro(antes.total_centavos)
+      const mudouData = dataAntes !== data ? `Data ${dataAntes} → ${data} · ` : ''
+      const trechoTotal =
+        totalAntes !== totalDepois
+          ? `Total ${totalAntes} → ${totalDepois}`
+          : `Total mantido em ${totalDepois}`
       return {
         titulo: `Fechamento de ${data}`,
-        detalhe: `Total alterado de ${totalAntes} para ${totalDepois}`,
+        detalhe: `${mudouData}${trechoTotal}`,
         etiquetaAcao,
       }
     }

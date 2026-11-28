@@ -1,5 +1,9 @@
 # Andamento — Golfinho Gestão
 
+## Liberação da edição de data em Fechamentos — 28/11/2026
+
+Após teste real da leitura por foto em produção pelo responsável, foi liberada a edição da data de um fechamento já salvo (`PUT /api/v1/fechamentos/{id}` aceitando `data` com proteção de conflito `409` no índice único `uq_fechamentos_data_ativa`, campo de data habilitado em `FormularioFechamento.tsx` e resumo de troca de data em `utils/historico.ts`). Verificados Ruff, `pytest`, 36 testes do frontend e build Vite de produção.
+
 ## Histórico de auditoria, modo Só o total e leitura por foto com IA (Blocos 5 e 6) — 28/11/2026
 
 Concluídos os Blocos 5 e 6 de evolução do produto:

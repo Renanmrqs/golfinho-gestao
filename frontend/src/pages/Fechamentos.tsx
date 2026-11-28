@@ -23,7 +23,7 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial, mapaPe
   const [exclusao, setExclusao] = useState<Fechamento | null>(null)
   const [excluindo, setExcluindo] = useState(false)
   const [erroExclusao, setErroExclusao] = useState('')
-  const [dataEmEdicao, setDataEmEdicao] = useState(fechamentoInicial?.data ?? null)
+  const [idEmEdicao, setIdEmEdicao] = useState(fechamentoInicial?.id ?? null)
   const historico = useRef<HTMLElement>(null)
   const requisicao = useRef(0)
   // A chave reinicia os campos mesmo ao selecionar novamente a mesma data.
@@ -60,7 +60,7 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial, mapaPe
   function editar(fechamento: Fechamento) {
     if (!confirmarDescarte()) return
     setMensagem('')
-    setDataEmEdicao(fechamento.data)
+    setIdEmEdicao(fechamento.id)
     setSelecionado(fechamento)
     setVersaoFormulario((versao) => versao + 1)
   }
@@ -78,9 +78,9 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial, mapaPe
     try {
       await excluirFechamento(exclusao.id, exclusao.versao)
       setFechamentos((registros) => registros.filter((registro) => registro.id !== exclusao.id))
-      if (dataEmEdicao === exclusao.data) {
+      if (idEmEdicao === exclusao.id) {
         setSelecionado(null)
-        setDataEmEdicao(null)
+        setIdEmEdicao(null)
         setVersaoFormulario((versao) => versao + 1)
       }
       setMensagem('Fechamento excluído.')
@@ -89,9 +89,9 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial, mapaPe
     } catch (causa) {
       if (causa instanceof ErroApiFinanceira && causa.status === 404) {
         void atualizarHistorico()
-        if (dataEmEdicao === exclusao.data) {
+        if (idEmEdicao === exclusao.id) {
           setSelecionado(null)
-          setDataEmEdicao(null)
+          setIdEmEdicao(null)
           setVersaoFormulario((versao) => versao + 1)
         }
         setMensagem('Este fechamento já não estava ativo. O histórico foi atualizado.')
@@ -125,7 +125,7 @@ export default function Fechamentos({ onOpenDashboard, fechamentoInicial, mapaPe
         key={versaoFormulario}
         fechamentoInicial={selecionado}
         onSalvo={() => void atualizarHistorico()}
-        onEdicaoAlterada={setDataEmEdicao}
+        onEdicaoAlterada={setIdEmEdicao}
       />
       <section ref={historico} tabIndex={-1} className="card mt-5" aria-label="Histórico de fechamentos">
         {mensagem && <p role="status" className="mb-4 text-ocean">{mensagem}</p>}
