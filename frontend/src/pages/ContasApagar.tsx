@@ -17,9 +17,17 @@ import {
   pagarConta,
 } from '../services/contasApi'
 
-type ContasApagarProps = { onOpenDashboard: () => void; contaSelecionadaId: string | null }
+type ContasApagarProps = {
+  onOpenDashboard: () => void
+  contaSelecionadaId: string | null
+  mapaPerfis?: Record<string, string>
+}
 
-export default function ContasApagar({ onOpenDashboard, contaSelecionadaId }: ContasApagarProps) {
+export default function ContasApagar({
+  onOpenDashboard,
+  contaSelecionadaId,
+  mapaPerfis = {},
+}: ContasApagarProps) {
   const [contas, setContas] = useState<ContaPagar[]>([])
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
@@ -160,6 +168,7 @@ export default function ContasApagar({ onOpenDashboard, contaSelecionadaId }: Co
               <ItemConta
                 conta={contaVinculada}
                 hoje={hojeBrasil()}
+                mapaPerfis={mapaPerfis}
                 onEditar={(conta) => { if (confirmarDescarte()) abrirFormulario(conta) }}
                 onAcao={solicitarAcao}
               />
@@ -195,6 +204,7 @@ export default function ContasApagar({ onOpenDashboard, contaSelecionadaId }: Co
         ) : (
           <HistoricoContas
             contas={contas}
+            mapaPerfis={mapaPerfis}
             onEditar={(conta) => { if (confirmarDescarte()) abrirFormulario(conta) }}
             onAcao={solicitarAcao}
           />

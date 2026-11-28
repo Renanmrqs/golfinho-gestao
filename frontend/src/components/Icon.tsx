@@ -3,6 +3,7 @@ type IconName =
   | 'fechamentos'
   | 'despesas'
   | 'contas'
+  | 'historico'
   | 'wave'
   | 'arrow'
   | 'plus'
@@ -12,6 +13,7 @@ type IconName =
   | 'copy'
   | 'print'
   | 'search'
+  | 'camera'
 
 export default function Icon({ name, className = '' }: { name: IconName; className?: string }) {
   const paths: Record<IconName, string> = {
@@ -19,6 +21,7 @@ export default function Icon({ name, className = '' }: { name: IconName; classNa
     fechamentos: 'M7 3v4 M17 3v4 M3 10h18 M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2 M8 15l3 3 5-5',
     despesas: 'M4 5h16v14H4z M4 9h16 M15 14h2',
     contas: 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',
+    historico: 'M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 3',
     wave: 'M2 9c4-7 7 7 11 0s7 7 9 0 M2 16c4-7 7 7 11 0s7 7 9 0',
     arrow: 'M5 12h14 M14 7l5 5-5 5',
     plus: 'M12 5v14 M5 12h14',
@@ -28,6 +31,7 @@ export default function Icon({ name, className = '' }: { name: IconName; classNa
     copy: 'M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1',
     print: 'M6 9V3h12v6 M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 14h12v7H6z',
     search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35',
+    camera: 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   }
   return (
     <svg

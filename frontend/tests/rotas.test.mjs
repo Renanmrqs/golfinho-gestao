@@ -10,6 +10,7 @@ test('mapeia caminhos conhecidos para páginas e usa dashboard como padrão segu
   assert.equal(rotas.paginaDaUrl('/fechamentos/'), 'fechamentos')
   assert.equal(rotas.paginaDaUrl('/DESPESAS'), 'despesas')
   assert.equal(rotas.paginaDaUrl('/contas/'), 'contas')
+  assert.equal(rotas.paginaDaUrl('/historico'), 'historico')
   assert.equal(rotas.paginaDaUrl('/rota-inexistente'), 'dashboard')
 })
 

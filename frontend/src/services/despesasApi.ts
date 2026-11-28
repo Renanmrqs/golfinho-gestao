@@ -52,6 +52,8 @@ export function converterDespesaApi(valor: unknown): Despesa {
     valorCentavos: item.valor_centavos,
     versao: item.versao,
     ...(origem ? { origemContaId: origem } : {}),
+    ...(idValido(item.criado_por_id) ? { criadoPorId: item.criado_por_id } : {}),
+    ...(idValido(item.atualizado_por_id) ? { atualizadoPorId: item.atualizado_por_id } : {}),
   }
 }
 

@@ -1,18 +1,21 @@
 import type { ContaPagar } from '../../types/contas'
 import { situacaoConta } from '../../utils/contas'
 import { moeda } from '../../utils/financeiro'
+import { textoAutoria } from '../../utils/historico'
 import type { AcaoConta } from './DialogoAcaoConta'
 
 type ItemContaProps = {
   conta: ContaPagar
   hoje: string
+  mapaPerfis?: Record<string, string>
   onEditar: (conta: ContaPagar) => void
   onAcao: (acao: AcaoConta) => void
 }
 
-export default function ItemConta({ conta, hoje, onEditar, onAcao }: ItemContaProps) {
+export default function ItemConta({ conta, hoje, mapaPerfis = {}, onEditar, onAcao }: ItemContaProps) {
   const status = situacaoConta(conta, hoje)
   const rotulo = { paga: 'Paga', vencida: 'Vencida', pendente: 'Pendente' }[status]
+  const autoria = textoAutoria(conta.criadoPorId, conta.atualizadoPorId, mapaPerfis)
   return (
     <li className="py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -22,6 +25,7 @@ export default function ItemConta({ conta, hoje, onEditar, onAcao }: ItemContaPr
       <p className="mt-2 text-sm text-muted">
         Vencimento: {conta.vencimento.split('-').reverse().join('/')} ·{' '}
         <span className={status === 'vencida' ? 'font-semibold text-red-700' : ''}>{rotulo}</span>
+        {autoria ? ` · ${autoria}` : ''}
       </p>
       {conta.pagamento && (
         <p className="mt-1 text-sm text-muted">Pagamento: {conta.pagamento.data.split('-').reverse().join('/')}</p>

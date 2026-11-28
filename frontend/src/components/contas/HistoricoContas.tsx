@@ -8,11 +8,12 @@ import ItemConta from './ItemConta'
 
 type HistoricoContasProps = {
   contas: ContaPagar[]
+  mapaPerfis?: Record<string, string>
   onEditar: (conta: ContaPagar) => void
   onAcao: (acao: AcaoConta) => void
 }
 
-export default function HistoricoContas({ contas, onEditar, onAcao }: HistoricoContasProps) {
+export default function HistoricoContas({ contas, mapaPerfis = {}, onEditar, onAcao }: HistoricoContasProps) {
   const [inicio, setInicio] = useFiltroSessao('contas.inicio', '')
   const [fim, setFim] = useFiltroSessao('contas.fim', '')
   const [situacao, setSituacao] = useFiltroSessao('contas.situacao', 'todas')
@@ -47,7 +48,7 @@ export default function HistoricoContas({ contas, onEditar, onAcao }: HistoricoC
           {filtradas.length === 0 ? <p className="mt-4 text-muted">{contas.length === 0 ? 'Nenhuma conta registrada. Comece pelo formulário acima.' : 'Nenhuma conta para estes filtros.'}</p> : (
             <ul className="mt-4 divide-y divide-slate-200">
               {filtradas.map((conta) => (
-                <ItemConta key={conta.id} conta={conta} hoje={hoje} onEditar={onEditar} onAcao={onAcao} />
+                <ItemConta key={conta.id} conta={conta} hoje={hoje} mapaPerfis={mapaPerfis} onEditar={onEditar} onAcao={onAcao} />
               ))}
             </ul>
           )}

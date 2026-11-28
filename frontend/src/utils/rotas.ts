@@ -1,10 +1,11 @@
-export type PaginaApp = 'dashboard' | 'fechamentos' | 'despesas' | 'contas'
+export type PaginaApp = 'dashboard' | 'fechamentos' | 'despesas' | 'contas' | 'historico'
 
 const CAMINHOS: Record<PaginaApp, string> = {
   dashboard: '/',
   fechamentos: '/fechamentos',
   despesas: '/despesas',
   contas: '/contas',
+  historico: '/historico',
 }
 
 const TITULOS: Record<PaginaApp, string> = {
@@ -12,6 +13,7 @@ const TITULOS: Record<PaginaApp, string> = {
   fechamentos: 'Fechamentos diários · Golfinho Gestão',
   despesas: 'Despesas · Golfinho Gestão',
   contas: 'Contas a pagar · Golfinho Gestão',
+  historico: 'Histórico de alterações · Golfinho Gestão',
 }
 
 export function paginaDaUrl(pathname: string): PaginaApp {
@@ -19,6 +21,7 @@ export function paginaDaUrl(pathname: string): PaginaApp {
   if (limpo === '/fechamentos') return 'fechamentos'
   if (limpo === '/despesas') return 'despesas'
   if (limpo === '/contas') return 'contas'
+  if (limpo === '/historico') return 'historico'
   return 'dashboard'
 }
 

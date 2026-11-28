@@ -40,6 +40,8 @@ export function converterContaApi(valor: unknown): ContaPagar {
     valorCentavos: item.valor_centavos,
     versao: item.versao,
     pagamento: dataPago ? { data: dataPago } : null,
+    ...(idValido(item.criado_por_id) ? { criadoPorId: item.criado_por_id } : {}),
+    ...(idValido(item.atualizado_por_id) ? { atualizadoPorId: item.atualizado_por_id } : {}),
   }
 }
 
