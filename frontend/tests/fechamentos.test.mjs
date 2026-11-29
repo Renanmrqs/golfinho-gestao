@@ -164,6 +164,22 @@ test('listagem, busca por data, criação, edição e exclusão enviam credencia
       { notificar: false },
     )
     assert.equal(chamadas[chamadas.length - 1].url, '/api/v1/fechamentos?notificar=false')
+
+    await editarFechamento(respostaValida.id, 1, {
+      data: '2026-11-09',
+      dinheiroCentavos: 0,
+      pixCentavos: 5000,
+      cartaoCentavos: 4000,
+      apenasTotal: false,
+    })
+    assert.deepEqual(JSON.parse(chamadas[chamadas.length - 1].opcoes.body), {
+      data: '2026-11-09',
+      dinheiro_centavos: 0,
+      pix_centavos: 5000,
+      cartao_centavos: 4000,
+      apenas_total: false,
+      versao: 1,
+    })
   } finally {
     globalThis.fetch = original
   }

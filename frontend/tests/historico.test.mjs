@@ -49,6 +49,19 @@ test('resumo de eventos descreve antes e depois de fechamentos, despesas e conta
   })
   assert.equal(exclusaoFechamento.etiquetaAcao, 'Excluído')
   assert.ok(exclusaoFechamento.titulo.includes('27/11/2026'))
+
+  const conversaoSoTotalParaDetalhado = resumirEventoHistorico({
+    id: '3',
+    modulo: 'fechamentos',
+    registroId: 'r3',
+    acao: 'editar',
+    perfilId: 'p1',
+    perfilNome: 'Elian',
+    ocorridoEm: '2026-11-29T19:00:00Z',
+    antes: { data: '2026-11-29', total_centavos: 120000, apenas_total: true },
+    depois: { data: '2026-11-29', total_centavos: 120000, apenas_total: false },
+  })
+  assert.ok(conversaoSoTotalParaDetalhado.detalhe.includes('detalhado em Dinheiro/Pix/Cartão'))
 })
 
 test('cliente HTTP de histórico valida resposta e filtra por módulo', async () => {

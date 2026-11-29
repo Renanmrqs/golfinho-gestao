@@ -63,9 +63,17 @@ export function resumirEventoHistorico(evento: ItemHistorico): {
         totalAntes !== totalDepois
           ? `Total ${totalAntes} → ${totalDepois}`
           : `Total mantido em ${totalDepois}`
+      const antesSoTotal = antes.apenas_total === true
+      const depoisSoTotal = depois.apenas_total === true
+      const mudouModo =
+        antesSoTotal !== depoisSoTotal
+          ? depoisSoTotal
+            ? ' · alterado para só total (caderno)'
+            : ' · detalhado em Dinheiro/Pix/Cartão'
+          : ''
       return {
         titulo: `Fechamento de ${data}`,
-        detalhe: `${mudouData}${trechoTotal}`,
+        detalhe: `${mudouData}${trechoTotal}${mudouModo}`,
         etiquetaAcao,
       }
     }

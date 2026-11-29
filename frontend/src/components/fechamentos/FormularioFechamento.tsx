@@ -53,14 +53,24 @@ export default function FormularioFechamento({
   const [erro, setErro] = useState('')
   const [mensagem, setMensagem] = useState('')
   const [duplicado, setDuplicado] = useState<Fechamento | null>(null)
+  const secaoRef = useRef<HTMLElement>(null)
   const dinheiroInput = useRef<HTMLInputElement>(null)
-  const parcelas = [dinheiro, pix, cartao].map((texto) => texto === '' ? 0 : paraCentavos(texto))
+  const totalUnicoInput = useRef<HTMLInputElement>(null)
+  const parcelaOpcional = (texto: string) => {
+    const limpo = texto.trim()
+    return limpo === '' ? 0 : paraCentavos(limpo)
+  }
+  const parcelas = [dinheiro, pix, cartao].map(parcelaOpcional)
+  const totalReferenciaUnico = paraCentavos(totalUnico.trim())
   const total = apenasTotal
-    ? (totalUnico === '' ? 0 : paraCentavos(totalUnico))
+    ? (totalUnico.trim() === '' ? 0 : totalReferenciaUnico)
     : (parcelas.some((valor) => valor === null) ? null : somarCentavos(parcelas as number[]))
 
   useEffect(() => {
-    if (fechamentoInicial) dinheiroInput.current?.focus()
+    if (!fechamentoInicial) return
+    secaoRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    const alvo = fechamentoInicial.apenasTotal ? totalUnicoInput.current : dinheiroInput.current
+    alvo?.focus({ preventScroll: true })
   }, [fechamentoInicial])
 
   async function salvarFechamento(event: FormEvent<HTMLFormElement>) {
@@ -79,18 +89,22 @@ export default function FormularioFechamento({
     let cartaoCentavos = 0
 
     if (apenasTotal) {
-      const valorUnico = paraCentavos(totalUnico)
+      const valorUnico = paraCentavos(totalUnico.trim())
       if (valorUnico === null) {
         setErro('Informe o faturamento total com um valor válido não negativo.')
         return
       }
       dinheiroCentavos = valorUnico
     } else {
-      const d = paraCentavos(dinheiro)
-      const p = paraCentavos(pix)
-      const c = paraCentavos(cartao)
+      if ([dinheiro, pix, cartao].every((texto) => texto.trim() === '')) {
+        setErro('Informe pelo menos um valor em Dinheiro, Pix ou Cartão.')
+        return
+      }
+      const d = parcelaOpcional(dinheiro)
+      const p = parcelaOpcional(pix)
+      const c = parcelaOpcional(cartao)
       if (d === null || p === null || c === null || total === null) {
-        setErro('Preencha os três valores com números não negativos de até duas casas decimais, dentro do limite permitido.')
+        setErro('Preencha os valores com números não negativos de até duas casas decimais, dentro do limite permitido.')
         return
       }
       dinheiroCentavos = d
@@ -130,7 +144,9 @@ export default function FormularioFechamento({
         )
       }
 
-      marcarBase(['', apenasTotal ? '1' : '0', '', '', '', ''])
+      const manterApenasTotal = editando ? false : apenasTotal
+      marcarBase(['', manterApenasTotal ? '1' : '0', '', '', '', ''])
+      if (editando) setApenasTotal(false)
       setRegistroEmEdicao(null)
       onEdicaoAlterada(null)
       setData('')
@@ -198,10 +214,16 @@ export default function FormularioFechamento({
     setCartao(valoresTexto[5])
     setErro('')
     setMensagem('')
+    secaoRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    requestAnimationFrame(() => {
+      const alvo = ehTotalUnico ? totalUnicoInput.current : dinheiroInput.current
+      alvo?.focus({ preventScroll: true })
+    })
   }
 
   function cancelarEdicao() {
-    marcarBase(['', apenasTotal ? '1' : '0', '', '', '', ''])
+    marcarBase(['', '0', '', '', '', ''])
+    setApenasTotal(false)
     onEdicaoAlterada(null)
     setDuplicado(null)
     setRegistroEmEdicao(null)
@@ -215,11 +237,16 @@ export default function FormularioFechamento({
   }
 
   return (
-    <section className="card mt-7">
+    <section ref={secaoRef} className="card mt-7">
       <span className="empty-icon">
         <Icon name="fechamentos" />
       </span>
       <h2>{registroEmEdicao !== null ? 'Editar fechamento' : 'Registrar fechamento'}</h2>
+      {registroEmEdicao !== null && (
+        <p className="mt-1.5 text-sm font-medium text-teal-800">
+          Editando o lançamento de <strong>{registroEmEdicao.data.split('-').reverse().join('/')}</strong> — você pode alterar a data, o modo ou os valores abaixo.
+        </p>
+      )}
 
       <form className="mt-6 grid gap-x-5 sm:grid-cols-3" onSubmit={(event) => void salvarFechamento(event)}>
         <div className="sm:col-span-3">
@@ -253,7 +280,12 @@ export default function FormularioFechamento({
               className={`secondary-button ${apenasTotal ? 'active-filter' : ''}`}
               aria-pressed={apenasTotal}
               disabled={salvando}
-              onClick={() => setApenasTotal(true)}
+              onClick={() => {
+                if (!apenasTotal && totalUnico.trim() === '' && total !== null && total > 0) {
+                  setTotalUnico((total / 100).toFixed(2))
+                }
+                setApenasTotal(true)
+              }}
             >
               Só o total (caderno)
             </button>
@@ -266,6 +298,7 @@ export default function FormularioFechamento({
               Faturamento total do dia (R$)
             </label>
             <input
+              ref={totalUnicoInput}
               id="total-unico"
               name="total-unico"
               type="number"
@@ -279,32 +312,39 @@ export default function FormularioFechamento({
               required
             />
             <p className="mt-2 text-xs text-muted">
-              Ideal para lançar anotações do caderno que não separam Pix, Cartão e Dinheiro.
+              Ideal para lançar anotações do caderno que não separam Pix, Cartão e Dinheiro. Você também pode alternar acima para detalhar os canais.
             </p>
           </div>
         ) : (
-          [
-            { id: 'dinheiro', label: 'Dinheiro', valor: dinheiro, alterar: setDinheiro },
-            { id: 'pix', label: 'Pix', valor: pix, alterar: setPix },
-            { id: 'cartao', label: 'Cart\u00e3o', valor: cartao, alterar: setCartao },
-          ].map((campo) => (
-            <div key={campo.id}>
-              <label htmlFor={campo.id} className="mt-4 block">{campo.label} (R$)</label>
-              <input
-                ref={campo.id === 'dinheiro' ? dinheiroInput : undefined}
-                id={campo.id}
-                name={campo.id}
-                type="number"
-                min="0"
-                step="0.01"
-                value={campo.valor}
-                onChange={(event) => campo.alterar(event.target.value)}
-                className="form-input"
-                disabled={salvando}
-                required
-              />
-            </div>
-          ))
+          <>
+            {registroEmEdicao?.apenasTotal && totalReferenciaUnico !== null && totalReferenciaUnico > 0 && (
+              <p className="mt-4 rounded-lg border border-teal-200 bg-teal-50/60 px-3.5 py-2.5 text-xs text-slate-700 sm:col-span-3">
+                Total registrado antes no caderno: <strong className="tabular">{moeda(totalReferenciaUnico)}</strong>. Preencha abaixo os canais usados no dia (campos em branco entram como R$ 0,00).
+              </p>
+            )}
+            {[
+              { id: 'dinheiro', label: 'Dinheiro', valor: dinheiro, alterar: setDinheiro },
+              { id: 'pix', label: 'Pix', valor: pix, alterar: setPix },
+              { id: 'cartao', label: 'Cart\u00e3o', valor: cartao, alterar: setCartao },
+            ].map((campo) => (
+              <div key={campo.id}>
+                <label htmlFor={campo.id} className="mt-4 block">{campo.label} (R$)</label>
+                <input
+                  ref={campo.id === 'dinheiro' ? dinheiroInput : undefined}
+                  id={campo.id}
+                  name={campo.id}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="0,00"
+                  value={campo.valor}
+                  onChange={(event) => campo.alterar(event.target.value)}
+                  className="form-input"
+                  disabled={salvando}
+                />
+              </div>
+            ))}
+          </>
         )}
         <div className="sm:col-span-3">
           <p className="mt-6 rounded-xl bg-slate-50 p-4 text-lg font-semibold">

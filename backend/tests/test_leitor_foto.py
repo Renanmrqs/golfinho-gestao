@@ -50,6 +50,17 @@ def test_fechamento_apenas_total_rejeita_parcelas_separadas():
     )
     assert str(edicao_com_data.data) == "2026-11-26"
 
+    conversao_para_detalhado = EditarFechamento(
+        data="2026-11-26",
+        dinheiro_centavos=0,
+        pix_centavos=150000,
+        cartao_centavos=100000,
+        apenas_total=False,
+        versao=2,
+    )
+    assert conversao_para_detalhado.apenas_total is False
+    assert conversao_para_detalhado.pix_centavos == 150000
+
     with pytest.raises(ValidationError):
         CriarFechamento(
             data="2026-11-27",
@@ -122,6 +133,14 @@ def test_leitor_foto_interpreta_despesas_e_fechamentos_do_caderno(monkeypatch):
                     "pix_centavos": 70000,
                     "cartao_centavos": 50000,
                 },
+                {
+                    "data": "2026-11-28",
+                    "apenas_total": True,
+                    "total_centavos": 120000,
+                    "dinheiro_centavos": 0,
+                    "pix_centavos": 70000,
+                    "cartao_centavos": 50000,
+                },
             ]
         },
     )
@@ -133,10 +152,15 @@ def test_leitor_foto_interpreta_despesas_e_fechamentos_do_caderno(monkeypatch):
         )
         assert resp_fech.status_code == 200
         lista = resp_fech.json()["fechamentos"]
-        assert len(lista) == 2
+        assert len(lista) == 3
         assert lista[0]["apenas_total"] is True
         assert lista[0]["dinheiro_centavos"] == 284000
         assert lista[0]["pix_centavos"] == 0
         assert lista[0]["total_centavos"] == 284000
         assert lista[1]["apenas_total"] is False
         assert lista[1]["total_centavos"] == 150000
+        assert lista[2]["apenas_total"] is False
+        assert lista[2]["dinheiro_centavos"] == 0
+        assert lista[2]["pix_centavos"] == 70000
+        assert lista[2]["cartao_centavos"] == 50000
+        assert lista[2]["total_centavos"] == 120000

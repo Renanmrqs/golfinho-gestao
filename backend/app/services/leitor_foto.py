@@ -81,8 +81,11 @@ def _instrucao_e_schema(tipo: str, hoje: date) -> tuple[str, dict]:
         "defina apenas_total=true, preencha total_centavos em centavos inteiros "
         "(ex.: R$ 2.840,00 -> 284000) "
         "e deixe dinheiro_centavos=0, pix_centavos=0, cartao_centavos=0; "
-        "3) Somente se a imagem detalhar explicitamente Dinheiro, Pix e Cartão separados, "
-        "defina apenas_total=false e preencha cada canal em centavos."
+        "3) Se a imagem mostrar valores separados por meio de pagamento (como Pix, Cartão, "
+        "Crédito, Débito ou Dinheiro/Espécie — mesmo que nem todos os três canais estejam "
+        "presentes no dia), defina apenas_total=false, preencha cada canal identificado em "
+        "centavos (somando crédito + débito em cartao_centavos e usando 0 nos canais ausentes) "
+        "e informe a soma em total_centavos."
     )
     schema = {
         "type": "OBJECT",
@@ -256,19 +259,24 @@ def ler_lancamentos_da_foto(pedido: PedidoLeituraFoto, config: Settings) -> Resp
             continue
         data_item = _interpretar_data(item.get("data"), hoje)
         apenas_total = bool(item.get("apenas_total", True))
+        dinheiro_lido = _centavos_seguros(item.get("dinheiro_centavos")) or 0
+        pix_lido = _centavos_seguros(item.get("pix_centavos")) or 0
+        cartao_lido = _centavos_seguros(item.get("cartao_centavos")) or 0
+        soma_canais = dinheiro_lido + pix_lido + cartao_lido
+        total_lido = _centavos_seguros(item.get("total_centavos"))
+
+        if (
+            apenas_total
+            and (pix_lido > 0 or cartao_lido > 0)
+            and 0 < soma_canais <= MAX_CENTAVOS
+            and (total_lido is None or total_lido <= 0 or total_lido == soma_canais)
+        ):
+            apenas_total = False
+
         if apenas_total:
-            total = _centavos_seguros(item.get("total_centavos"))
+            total = total_lido
             if total is None or total <= 0:
-                soma_alt = sum(
-                    v
-                    for v in (
-                        _centavos_seguros(item.get("dinheiro_centavos")),
-                        _centavos_seguros(item.get("pix_centavos")),
-                        _centavos_seguros(item.get("cartao_centavos")),
-                    )
-                    if v is not None
-                )
-                total = soma_alt if 0 < soma_alt <= MAX_CENTAVOS else None
+                total = soma_canais if 0 < soma_canais <= MAX_CENTAVOS else None
             if total is None or total <= 0:
                 continue
             fechamentos.append(
@@ -282,20 +290,16 @@ def ler_lancamentos_da_foto(pedido: PedidoLeituraFoto, config: Settings) -> Resp
                 )
             )
         else:
-            dinheiro = _centavos_seguros(item.get("dinheiro_centavos")) or 0
-            pix = _centavos_seguros(item.get("pix_centavos")) or 0
-            cartao = _centavos_seguros(item.get("cartao_centavos")) or 0
-            soma = dinheiro + pix + cartao
-            if soma <= 0 or soma > MAX_CENTAVOS:
+            if soma_canais <= 0 or soma_canais > MAX_CENTAVOS:
                 continue
             fechamentos.append(
                 SugestaoFechamentoFoto(
                     data=data_item,
                     apenas_total=False,
-                    dinheiro_centavos=dinheiro,
-                    pix_centavos=pix,
-                    cartao_centavos=cartao,
-                    total_centavos=soma,
+                    dinheiro_centavos=dinheiro_lido,
+                    pix_centavos=pix_lido,
+                    cartao_centavos=cartao_lido,
+                    total_centavos=soma_canais,
                 )
             )
 

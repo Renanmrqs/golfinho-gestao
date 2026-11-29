@@ -63,9 +63,9 @@ export default function ImportarFotoFechamentos({
             apenasTotal: item.apenasTotal,
             data: item.data,
             totalTexto: (item.totalCentavos / 100).toFixed(2),
-            dinheiroTexto: (item.dinheiroCentavos / 100).toFixed(2),
-            pixTexto: (item.pixCentavos / 100).toFixed(2),
-            cartaoTexto: (item.cartaoCentavos / 100).toFixed(2),
+            dinheiroTexto: item.apenasTotal ? '' : (item.dinheiroCentavos / 100).toFixed(2),
+            pixTexto: item.apenasTotal ? '' : (item.pixCentavos / 100).toFixed(2),
+            cartaoTexto: item.apenasTotal ? '' : (item.cartaoCentavos / 100).toFixed(2),
           }
         }),
       )
@@ -82,13 +82,47 @@ export default function ImportarFotoFechamentos({
     )
   }
 
+  function alterarDataItem(chave: string, novaData: string) {
+    setRascunhos((atuais) => {
+      const ocupadaNoLote = atuais.some(
+        (outro) => outro.chave !== chave && outro.selecionado && outro.data === novaData,
+      )
+      const livre = dataValida(novaData) && !datasOcupadas.has(novaData) && !ocupadaNoLote
+      return atuais.map((item) =>
+        item.chave === chave ? { ...item, data: novaData, selecionado: livre } : item,
+      )
+    })
+  }
+
+  function parcelaOpcionalCentavos(texto: string): number | null {
+    const limpo = texto.trim()
+    return limpo === '' ? 0 : paraCentavos(limpo)
+  }
+
   function totalItemCentavos(item: RascunhoFechamento): number | null {
-    if (item.apenasTotal) return paraCentavos(item.totalTexto)
-    const d = paraCentavos(item.dinheiroTexto)
-    const p = paraCentavos(item.pixTexto)
-    const c = paraCentavos(item.cartaoTexto)
+    if (item.apenasTotal) return paraCentavos(item.totalTexto.trim())
+    if ([item.dinheiroTexto, item.pixTexto, item.cartaoTexto].every((t) => t.trim() === '')) {
+      return null
+    }
+    const d = parcelaOpcionalCentavos(item.dinheiroTexto)
+    const p = parcelaOpcionalCentavos(item.pixTexto)
+    const c = parcelaOpcionalCentavos(item.cartaoTexto)
     if (d === null || p === null || c === null) return null
     return somarCentavos([d, p, c])
+  }
+
+  function alternarModoItem(item: RascunhoFechamento) {
+    if (item.apenasTotal) {
+      atualizarItem(item.chave, { apenasTotal: false })
+      return
+    }
+    const somaAtual = totalItemCentavos(item)
+    atualizarItem(item.chave, {
+      apenasTotal: true,
+      ...(somaAtual !== null && somaAtual > 0
+        ? { totalTexto: (somaAtual / 100).toFixed(2) }
+        : {}),
+    })
   }
 
   const marcados = rascunhos.filter((item) => item.selecionado)
@@ -122,7 +156,7 @@ export default function ImportarFotoFechamentos({
       }
       try {
         if (item.apenasTotal) {
-          const total = paraCentavos(item.totalTexto)!
+          const total = paraCentavos(item.totalTexto.trim())!
           await criarFechamento(
             {
               data: item.data,
@@ -137,9 +171,9 @@ export default function ImportarFotoFechamentos({
           await criarFechamento(
             {
               data: item.data,
-              dinheiroCentavos: paraCentavos(item.dinheiroTexto)!,
-              pixCentavos: paraCentavos(item.pixTexto)!,
-              cartaoCentavos: paraCentavos(item.cartaoTexto)!,
+              dinheiroCentavos: parcelaOpcionalCentavos(item.dinheiroTexto)!,
+              pixCentavos: parcelaOpcionalCentavos(item.pixTexto)!,
+              cartaoCentavos: parcelaOpcionalCentavos(item.cartaoTexto)!,
             },
             { notificar: notificarAoSalvar },
           )
@@ -233,6 +267,8 @@ export default function ImportarFotoFechamentos({
           <ul className="mt-4 space-y-3">
             {rascunhos.map((item) => {
               const jaExiste = datasOcupadas.has(item.data)
+              const totalCalculado = totalItemCentavos(item)
+              const totalReferencia = paraCentavos(item.totalTexto.trim())
               return (
                 <li
                   key={item.chave}
@@ -248,17 +284,28 @@ export default function ImportarFotoFechamentos({
                         aria-label={`Selecionar fechamento de ${item.data}`}
                         className="h-5 w-5 accent-teal-700"
                       />
-                      <input
-                        type="date"
-                        value={item.data}
-                        disabled={salvandoLote}
-                        onChange={(e) => atualizarItem(item.chave, { data: e.target.value })}
-                        className="form-input mt-0 w-40 py-2 text-sm"
-                        aria-label="Data do fechamento lido"
-                      />
+                      <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                        Data
+                        <input
+                          type="date"
+                          value={item.data}
+                          disabled={salvandoLote}
+                          onChange={(e) => alterarDataItem(item.chave, e.target.value)}
+                          className="form-input mt-0 w-44 py-2 text-sm font-normal"
+                          aria-label="Data do fechamento lido"
+                        />
+                      </label>
                       <span className="soft-badge">
                         {item.apenasTotal ? 'Caderno · só total' : 'Detalhado'}
                       </span>
+                      <button
+                        type="button"
+                        disabled={salvandoLote}
+                        onClick={() => alternarModoItem(item)}
+                        className="text-xs font-bold text-ocean underline underline-offset-2 hover:text-teal-900"
+                      >
+                        {item.apenasTotal ? 'Detalhar Pix/Cartão/Dinheiro' : 'Usar só o total'}
+                      </button>
                       {jaExiste && (
                         <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-900">
                           Data já cadastrada
@@ -281,40 +328,61 @@ export default function ImportarFotoFechamentos({
                         />
                       </div>
                     ) : (
-                      <div className="grid w-full gap-2 sm:w-auto sm:grid-cols-3">
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={item.dinheiroTexto}
-                          disabled={salvandoLote}
-                          onChange={(e) => atualizarItem(item.chave, { dinheiroTexto: e.target.value })}
-                          placeholder="Dinheiro"
-                          className="form-input tabular mt-0 py-1.5 text-sm"
-                          aria-label="Dinheiro lido"
-                        />
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={item.pixTexto}
-                          disabled={salvandoLote}
-                          onChange={(e) => atualizarItem(item.chave, { pixTexto: e.target.value })}
-                          placeholder="Pix"
-                          className="form-input tabular mt-0 py-1.5 text-sm"
-                          aria-label="Pix lido"
-                        />
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={item.cartaoTexto}
-                          disabled={salvandoLote}
-                          onChange={(e) => atualizarItem(item.chave, { cartaoTexto: e.target.value })}
-                          placeholder="Cartão"
-                          className="form-input tabular mt-0 py-1.5 text-sm"
-                          aria-label="Cartão lido"
-                        />
+                      <div className="w-full pt-1">
+                        <div className="grid gap-2.5 sm:grid-cols-3">
+                          <label className="text-xs font-bold text-slate-700">
+                            Dinheiro (R$)
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={item.dinheiroTexto}
+                              disabled={salvandoLote}
+                              onChange={(e) => atualizarItem(item.chave, { dinheiroTexto: e.target.value })}
+                              placeholder="0,00"
+                              className="form-input tabular mt-1 py-1.5 text-sm"
+                              aria-label="Dinheiro lido"
+                            />
+                          </label>
+                          <label className="text-xs font-bold text-slate-700">
+                            Pix (R$)
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={item.pixTexto}
+                              disabled={salvandoLote}
+                              onChange={(e) => atualizarItem(item.chave, { pixTexto: e.target.value })}
+                              placeholder="0,00"
+                              className="form-input tabular mt-1 py-1.5 text-sm"
+                              aria-label="Pix lido"
+                            />
+                          </label>
+                          <label className="text-xs font-bold text-slate-700">
+                            Cartão (R$)
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={item.cartaoTexto}
+                              disabled={salvandoLote}
+                              onChange={(e) => atualizarItem(item.chave, { cartaoTexto: e.target.value })}
+                              placeholder="0,00"
+                              className="form-input tabular mt-1 py-1.5 text-sm"
+                              aria-label="Cartão lido"
+                            />
+                          </label>
+                        </div>
+                        <p className="mt-2 text-xs text-muted">
+                          {totalReferencia !== null && totalReferencia > 0
+                            ? `Total lido na foto: ${moeda(totalReferencia)} · `
+                            : ''}
+                          Soma preenchida:{' '}
+                          <strong className="tabular text-slate-800">
+                            {totalCalculado === null ? 'R$ 0,00' : moeda(totalCalculado)}
+                          </strong>{' '}
+                          (campos em branco contam como R$ 0,00).
+                        </p>
                       </div>
                     )}
                   </div>

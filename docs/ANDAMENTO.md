@@ -1,5 +1,15 @@
 # Andamento — Golfinho Gestão
 
+## Edição e detalhamento de fechamentos no modo Só o total e na leitura por foto — 29/11/2026
+
+Repositório conferido com `git status --short --branch` limpo e `git pull --ff-only` atualizado. Corrigidos os pontos relatados pelo responsável ao testar a leitura por foto e a edição de fechamentos registrados como `"Só o total (caderno)"`:
+
+- **Leitura por foto (`backend/app/services/leitor_foto.py`, `backend/tests/test_leitor_foto.py`):** instrução ao Gemini ajustada para reconhecer meios de pagamento separados mesmo quando nem todos os três canais aparecem no papel (ex.: apenas Pix e Cartão, sem Dinheiro, ou Crédito + Débito somados em Cartão), além de conversão automática para detalhado quando a resposta traz parcelas de Pix/Cartão compatíveis com o total.
+- **Conferência editável da foto (`frontend/src/components/fechamentos/ImportarFotoFechamentos.tsx`):** adicionados rótulos explícitos (`Data`, `Dinheiro (R$)`, `Pix (R$)` e `Cartão (R$)`) para identificar claramente os três valores na conferência, remarcação automática do item ao trocar a data para um dia livre (habilitando `Confirmar e salvar` quando a foto caía numa data já cadastrada) e botão `Detalhar Pix/Cartão/Dinheiro` / `Usar só o total` antes de salvar (tratando canais em branco como `R$ 0,00`).
+- **Edição de fechamentos salvos e auditoria (`frontend/src/components/fechamentos/FormularioFechamento.tsx`, `frontend/src/utils/historico.ts`):** corrigida a ausência de foco e rolagem automática ao clicar em `Editar` num fechamento `Só o total` (antes apenas `#dinheiro` recebia foco, deixando a tela parada no histórico quando `#total-unico` estava ativo); liberado o salvamento no modo `Detalhado` sem obrigar digitar `0` nos canais não usados (basta preencher ao menos um canal); exibido aviso com o total anterior do caderno ao converter para detalhado e registrado o detalhamento na linha do tempo de `Histórico`. A constraint `ck_fechamentos_apenas_total_sem_parcelas` no PostgreSQL já permite a conversão normalmente ao enviar `apenas_total: false`.
+
+Verificado nesta sessão neste PC: Ruff (`check` e `format --check`) aprovados, 31 testes sem banco do backend aprovados (`15` de PostgreSQL ignorados por ausência de `backend/.env` local), 37 testes automatizados do frontend aprovados, TypeScript (`tsc -b`), build de produção do Vite e `git diff --check` limpos.
+
 ## Piloto de notificações Web Push para Fechamentos — 28/11/2026
 
 Implementado piloto funcional de notificações nativas no celular (Web Push RFC 8291 `aes128gcm` + VAPID ES256 sobre `cryptography`, sem serviços pagos ou variáveis manuais extras):
