@@ -1,5 +1,14 @@
 # Andamento — Golfinho Gestão
 
+## Gráfico de faturamento enxuto e backup mensal automático no Google Drive — 01/12/2026
+
+Repositório conferido com `git status --short --branch` (preservando alterações locais em `docs/PROJETO.md` e `docs/MAPEAMENTO-MVP.md`) e `git fetch origin` confirmando `HEAD` sincronizado com `origin/main` (`0 0`). Entregues duas melhorias pedidas pelo responsável após uso real em produção:
+
+- **Gráfico de faturamento focado em Entradas (`frontend/src/utils/evolucaoDashboard.ts`, `frontend/src/components/dashboard/EvolucaoDashboard.tsx`, `frontend/tests/dashboard.test.mjs`):** removidas colunas vazias de dias/meses sem fechamento e a série de Saídas do gráfico (eliminando buracos em branco no período), corrigida a sobreposição do rótulo do eixo Y sobre as barras com coluna dedicada à esquerda, e adicionada referência visual da média por dia/mês (`mediaCentavos`) com linha tracejada e comparativo percentual ao tocar em cada coluna.
+- **Backup mensal agendado via GitHub Actions para o Google Drive (`.github/workflows/backup-mensal.yml`, `docs/BACKUP-AUTOMATICO.md`):** workflow agendado para todo dia 1º às 03:00 (horário de Brasília) e executável sob demanda (`workflow_dispatch`), gerando dump completo do Neon (`golfinho-completo-AAAA-MM-DD.sql.gz` via `postgres:18-alpine`) e planilhas CSV prontas para Excel/Google Sheets (`fechamentos`, `despesas` e `contas-pagar` com BOM UTF-8 e separador `;`), enviando direto para o Google Drive via `rclone` sem expor dados em artefatos do GitHub. Requer apenas configurar os Secrets `DATABASE_URL` e `RCLONE_CONFIG_GDRIVE` no GitHub conforme o guia.
+
+Verificado nesta sessão neste PC: 37 testes automatizados do frontend (`npm.cmd test`), TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd run build`) e `git diff --check` aprovados. Workflow do GitHub Actions ainda não executado em nuvem (aguarda configuração dos 2 Secrets no GitHub pelo responsável).
+
 ## Edição e detalhamento de fechamentos no modo Só o total e na leitura por foto — 29/11/2026
 
 Repositório conferido com `git status --short --branch` limpo e `git pull --ff-only` atualizado. Corrigidos os pontos relatados pelo responsável ao testar a leitura por foto e a edição de fechamentos registrados como `"Só o total (caderno)"`:

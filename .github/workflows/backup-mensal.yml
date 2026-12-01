@@ -1,0 +1,143 @@
+name: Backup mensal para Google Drive
+
+on:
+  schedule:
+    # Todo dia 1º do mês às 06:00 UTC (03:00 horário de Brasília)
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Exportar Neon (SQL + CSV) e enviar ao Google Drive
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Validar configuração de segredos
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RCLONE_CONFIG_GDRIVE: ${{ secrets.RCLONE_CONFIG_GDRIVE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Secret DATABASE_URL não configurado. Veja docs/BACKUP-AUTOMATICO.md."
+            exit 1
+          fi
+          if [ -z "$RCLONE_CONFIG_GDRIVE" ]; then
+            echo "::error::Secret RCLONE_CONFIG_GDRIVE não configurado. Veja docs/BACKUP-AUTOMATICO.md."
+            exit 1
+          fi
+
+      - name: Gerar dump completo (.sql.gz) e planilhas (.csv)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          DATA_REF="$(TZ=America/Sao_Paulo date +%Y-%m-%d)"
+          MES_REF="$(TZ=America/Sao_Paulo date +%Y-%m)"
+          echo "DATA_REF=$DATA_REF" >> "$GITHUB_ENV"
+          echo "MES_REF=$MES_REF" >> "$GITHUB_ENV"
+
+          mkdir -p "$RUNNER_TEMP/backup"
+
+          # 1) Dump completo do PostgreSQL (permite restauração integral em qualquer Postgres)
+          docker run --rm \
+            -e DATABASE_URL \
+            postgres:18-alpine \
+            sh -c 'pg_dump "$DATABASE_URL" --no-owner --no-privileges' \
+            | gzip -9 > "$RUNNER_TEMP/backup/golfinho-completo-${DATA_REF}.sql.gz"
+
+          # Verifica se o dump não ficou vazio
+          if [ ! -s "$RUNNER_TEMP/backup/golfinho-completo-${DATA_REF}.sql.gz" ]; then
+            echo "::error::O arquivo de dump SQL foi gerado vazio."
+            exit 1
+          fi
+
+          # Função auxiliar para exportar CSV com BOM UTF-8 (abre acentos corretamente no Excel PT-BR)
+          exportar_csv() {
+            local nome_arquivo="$1"
+            local consulta="$2"
+            printf '\xEF\xBB\xBF' > "$RUNNER_TEMP/backup/${nome_arquivo}"
+            docker run --rm \
+              -e DATABASE_URL \
+              postgres:18-alpine \
+              psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+              -c "\copy (${consulta}) TO STDOUT WITH (FORMAT CSV, HEADER true, DELIMITER ';', ENCODING 'UTF8')" \
+              >> "$RUNNER_TEMP/backup/${nome_arquivo}"
+          }
+
+          # 2) Planilha de Fechamentos ativos
+          exportar_csv "fechamentos-${DATA_REF}.csv" "
+            SELECT
+              to_char(f.data, 'DD/MM/YYYY') AS \"Data\",
+              replace(to_char(f.dinheiro_centavos / 100.0, 'FM9999999990.00'), '.', ',') AS \"Dinheiro (R$)\",
+              replace(to_char(f.pix_centavos / 100.0, 'FM9999999990.00'), '.', ',') AS \"Pix (R$)\",
+              replace(to_char(f.cartao_centavos / 100.0, 'FM9999999990.00'), '.', ',') AS \"Cartão (R$)\",
+              replace(to_char((f.dinheiro_centavos + f.pix_centavos + f.cartao_centavos) / 100.0, 'FM9999999990.00'), '.', ',') AS \"Total (R$)\",
+              CASE WHEN f.apenas_total THEN 'Só o total (caderno)' ELSE 'Detalhado' END AS \"Modo\",
+              p.nome AS \"Registrado por\"
+            FROM fechamentos f
+            JOIN perfis p ON p.id = f.criado_por_id
+            WHERE f.excluido_em IS NULL
+            ORDER BY f.data DESC
+          "
+
+          # 3) Planilha de Despesas ativas (manuais)
+          exportar_csv "despesas-${DATA_REF}.csv" "
+            SELECT
+              to_char(d.data, 'DD/MM/YYYY') AS \"Data\",
+              d.descricao AS \"Descrição\",
+              replace(to_char(d.valor_centavos / 100.0, 'FM9999999990.00'), '.', ',') AS \"Valor (R$)\",
+              p.nome AS \"Registrado por\"
+            FROM despesas d
+            JOIN perfis p ON p.id = d.criado_por_id
+            WHERE d.excluido_em IS NULL
+            ORDER BY d.data DESC, d.criado_em DESC
+          "
+
+          # 4) Planilha de Contas a Pagar ativas
+          exportar_csv "contas-pagar-${DATA_REF}.csv" "
+            SELECT
+              to_char(c.vencimento, 'DD/MM/YYYY') AS \"Vencimento\",
+              c.descricao AS \"Descrição\",
+              replace(to_char(c.valor_centavos / 100.0, 'FM9999999990.00'), '.', ',') AS \"Valor (R$)\",
+              CASE WHEN c.pago_em_data IS NOT NULL THEN 'Paga' ELSE 'Em aberto' END AS \"Situação\",
+              COALESCE(to_char(c.pago_em_data, 'DD/MM/YYYY'), '') AS \"Data pagamento\",
+              p.nome AS \"Registrado por\"
+            FROM contas_pagar c
+            JOIN perfis p ON p.id = c.criado_por_id
+            WHERE c.excluido_em IS NULL
+            ORDER BY c.vencimento DESC, c.criado_em DESC
+          "
+
+          ls -lh "$RUNNER_TEMP/backup"
+
+      - name: Instalar rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone
+
+      - name: Enviar backup para o Google Drive
+        env:
+          RCLONE_CONFIG_GDRIVE: ${{ secrets.RCLONE_CONFIG_GDRIVE }}
+          GDRIVE_BACKUP_DIR: ${{ vars.GDRIVE_BACKUP_DIR }}
+        run: |
+          set -euo pipefail
+          PASTA_RAIZ="${GDRIVE_BACKUP_DIR:-Golfinho-Gestao-Backups}"
+          DESTINO="gdrive:${PASTA_RAIZ}/${MES_REF}"
+
+          mkdir -p "$HOME/.config/rclone"
+          chmod 700 "$HOME/.config/rclone"
+          printf '%s\n' "$RCLONE_CONFIG_GDRIVE" > "$HOME/.config/rclone/rclone.conf"
+          chmod 600 "$HOME/.config/rclone/rclone.conf"
+
+          rclone copy "$RUNNER_TEMP/backup" "$DESTINO" --transfers 2
+          echo "Backup enviado com sucesso para: ${PASTA_RAIZ}/${MES_REF}"
+
+      - name: Limpar arquivos temporários
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/backup" "$HOME/.config/rclone"
