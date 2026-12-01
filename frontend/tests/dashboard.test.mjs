@@ -193,16 +193,17 @@ test('comparativo com período anterior calcula variação percentual e base zer
   assert.equal(semBase.faturamento.percentual, null)
 })
 
-test('série de evolução alterna entre modo diário, mensal, único dia e vazio', () => {
+test('série de evolução exibe apenas dias/meses com fechamento e calcula média', () => {
   const diario = construirEvolucaoDashboard(
     fechamentos,
     despesas,
     { inicio: '2026-11-05', fim: '2026-11-07' },
   )
   assert.equal(diario.modo, 'diario')
-  assert.equal(diario.pontos.length, 3)
-  assert.equal(diario.pontos[0].faturamentoCentavos, 0)
-  assert.equal(diario.pontos[1].faturamentoCentavos, 6000)
+  assert.deepEqual(diario.pontos.map((p) => p.chave), ['2026-11-06', '2026-11-07'])
+  assert.equal(diario.pontos[0].faturamentoCentavos, 6000)
+  assert.equal(diario.pontos[1].faturamentoCentavos, 600)
+  assert.equal(diario.mediaCentavos, 3300)
   assert.equal(diario.picoFaturamento.chave, '2026-11-06')
 
   const mensal = construirEvolucaoDashboard(
@@ -214,8 +215,8 @@ test('série de evolução alterna entre modo diário, mensal, único dia e vazi
     { inicio: '', fim: '' },
   )
   assert.equal(mensal.modo, 'mensal')
-  assert.deepEqual(mensal.pontos.map((p) => p.chave), ['2026-09', '2026-10', '2026-11'])
-  assert.equal(mensal.pontos[1].faturamentoCentavos, 0)
+  assert.deepEqual(mensal.pontos.map((p) => p.chave), ['2026-09', '2026-11'])
+  assert.equal(mensal.mediaCentavos, 4000)
 
   const unicoDia = construirEvolucaoDashboard(
     [fechamentos[1]],
@@ -225,6 +226,6 @@ test('série de evolução alterna entre modo diário, mensal, único dia e vazi
   assert.equal(unicoDia.modo, 'unico-dia')
   assert.equal(unicoDia.pontos.length, 1)
 
-  const vazio = construirEvolucaoDashboard([], [], { inicio: '', fim: '' })
+  const vazio = construirEvolucaoDashboard([], despesas, { inicio: '', fim: '' })
   assert.equal(vazio.modo, 'vazio')
 })

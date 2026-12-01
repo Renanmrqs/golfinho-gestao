@@ -2,7 +2,7 @@ import type { DadosFechamento } from '../types/fechamentos'
 import type { DadosDespesa } from '../types/despesas'
 import { somarCentavos } from './financeiro'
 import type { Periodo } from './periodo'
-import { diferencaDiasInclusiva, filtrarPeriodo, periodoAnteriorEquivalente, periodoValido, somarDiasData } from './periodo'
+import { diferencaDiasInclusiva, filtrarPeriodo, periodoAnteriorEquivalente, periodoValido } from './periodo'
 import type { ResumoDashboard } from './resumoDashboard'
 import { resumirDashboard } from './resumoDashboard'
 
@@ -32,6 +32,7 @@ export type SerieEvolucao = {
   modo: 'diario' | 'mensal' | 'unico-dia' | 'vazio' | 'indisponivel'
   pontos: PontoEvolucao[]
   maximoCentavos: number
+  mediaCentavos: number
   picoFaturamento: PontoEvolucao | null
 }
 
@@ -102,32 +103,16 @@ function rotuloMesCompleto(anoMes: string): string {
   return `${MESES_CURTOS[mes - 1]} de ${ano}`
 }
 
-function proximoAnoMes(anoMes: string): string {
-  const [ano, mes] = anoMes.split('-').map(Number)
-  const data = new Date(Date.UTC(ano, mes, 1, 12, 0, 0))
-  return data.toISOString().slice(0, 7)
-}
-
-function listarMesesEntre(inicioAnoMes: string, fimAnoMes: string): string[] {
-  const meses: string[] = []
-  let atual = inicioAnoMes
-  while (atual <= fimAnoMes && meses.length <= 240) {
-    meses.push(atual)
-    atual = proximoAnoMes(atual)
-  }
-  return meses.length > 12 ? meses.slice(-12) : meses
-}
-
 export function construirEvolucaoDashboard(
   fechamentosFiltrados: readonly DadosFechamento[] | null,
   despesasFiltradas: readonly DadosDespesa[] | null,
   periodo: Periodo,
 ): SerieEvolucao {
-  if (!periodoValido(periodo) || (fechamentosFiltrados === null && despesasFiltradas === null)) {
-    return { modo: 'indisponivel', pontos: [], maximoCentavos: 0, picoFaturamento: null }
+  if (!periodoValido(periodo) || fechamentosFiltrados === null) {
+    return { modo: 'indisponivel', pontos: [], maximoCentavos: 0, mediaCentavos: 0, picoFaturamento: null }
   }
 
-  const listaFechamentos = fechamentosFiltrados ?? []
+  const listaFechamentos = fechamentosFiltrados
   const listaDespesas = despesasFiltradas ?? []
 
   if (periodo.inicio && periodo.fim && periodo.inicio === periodo.fim) {
@@ -136,7 +121,7 @@ export function construirEvolucaoDashboard(
     )
     const despesas = somarCentavos(listaDespesas.map((d) => d.valorCentavos))
     if (faturamento === null || despesas === null) {
-      return { modo: 'indisponivel', pontos: [], maximoCentavos: 0, picoFaturamento: null }
+      return { modo: 'indisponivel', pontos: [], maximoCentavos: 0, mediaCentavos: 0, picoFaturamento: null }
     }
     const ponto: PontoEvolucao = {
       chave: periodo.inicio,
@@ -149,54 +134,42 @@ export function construirEvolucaoDashboard(
     return {
       modo: 'unico-dia',
       pontos: [ponto],
-      maximoCentavos: Math.max(faturamento, despesas),
+      maximoCentavos: faturamento,
+      mediaCentavos: faturamento,
       picoFaturamento: faturamento > 0 ? ponto : null,
     }
   }
 
-  // Descobrir limites efetivos das datas quando o filtro estiver aberto
-  const datas = [
-    ...listaFechamentos.map((f) => f.data),
-    ...listaDespesas.map((d) => d.data),
-  ].sort()
+  if (listaFechamentos.length === 0) {
+    return { modo: 'vazio', pontos: [], maximoCentavos: 0, mediaCentavos: 0, picoFaturamento: null }
+  }
 
-  const inicioEfetivo = periodo.inicio || datas[0] || ''
-  const fimEfetivo = periodo.fim || datas[datas.length - 1] || ''
+  const datasFechamentos = [...new Set(listaFechamentos.map((f) => f.data))].sort()
+  const inicioEfetivo = periodo.inicio || datasFechamentos[0]
+  const fimEfetivo = periodo.fim || datasFechamentos[datasFechamentos.length - 1]
 
   if (!inicioEfetivo || !fimEfetivo || inicioEfetivo > fimEfetivo) {
-    return { modo: 'vazio', pontos: [], maximoCentavos: 0, picoFaturamento: null }
+    return { modo: 'vazio', pontos: [], maximoCentavos: 0, mediaCentavos: 0, picoFaturamento: null }
   }
 
   const totalDias = diferencaDiasInclusiva(inicioEfetivo, fimEfetivo)
   const usarDiario = totalDias <= 35
 
-  const chaves: string[] = []
-  if (usarDiario) {
-    for (let i = 0; i < totalDias; i++) {
-      chaves.push(somarDiasData(inicioEfetivo, i))
-    }
-  } else {
-    chaves.push(...listarMesesEntre(inicioEfetivo.slice(0, 7), fimEfetivo.slice(0, 7)))
-  }
-
   const entradasPorChave = new Map<string, number[]>()
-  const saidasPorChave = new Map<string, number[]>()
-  for (const chave of chaves) {
-    entradasPorChave.set(chave, [])
-    saidasPorChave.set(chave, [])
-  }
-
   for (const f of listaFechamentos) {
     const chave = usarDiario ? f.data : f.data.slice(0, 7)
     const bucket = entradasPorChave.get(chave)
-    if (bucket) bucket.push(f.dinheiroCentavos, f.pixCentavos, f.cartaoCentavos)
+    if (bucket) {
+      bucket.push(f.dinheiroCentavos, f.pixCentavos, f.cartaoCentavos)
+    } else {
+      entradasPorChave.set(chave, [f.dinheiroCentavos, f.pixCentavos, f.cartaoCentavos])
+    }
   }
 
-  for (const d of listaDespesas) {
-    const chave = usarDiario ? d.data : d.data.slice(0, 7)
-    const bucket = saidasPorChave.get(chave)
-    if (bucket) bucket.push(d.valorCentavos)
-  }
+  const todasChaves = [...entradasPorChave.keys()].sort()
+  const chaves = usarDiario
+    ? todasChaves
+    : (todasChaves.length > 12 ? todasChaves.slice(-12) : todasChaves)
 
   const pontos: PontoEvolucao[] = []
   let maximoCentavos = 0
@@ -204,20 +177,19 @@ export function construirEvolucaoDashboard(
 
   for (const chave of chaves) {
     const faturamentoCentavos = somarCentavos(entradasPorChave.get(chave) ?? [])
-    const despesasCentavos = somarCentavos(saidasPorChave.get(chave) ?? [])
-    if (faturamentoCentavos === null || despesasCentavos === null) {
-      return { modo: 'indisponivel', pontos: [], maximoCentavos: 0, picoFaturamento: null }
+    if (faturamentoCentavos === null) {
+      return { modo: 'indisponivel', pontos: [], maximoCentavos: 0, mediaCentavos: 0, picoFaturamento: null }
     }
     const ponto: PontoEvolucao = {
       chave,
       rotuloCurto: usarDiario ? rotuloDiaCurto(chave) : rotuloMesCurto(chave),
       rotuloCompleto: usarDiario ? rotuloDiaCompleto(chave) : rotuloMesCompleto(chave),
       faturamentoCentavos,
-      despesasCentavos,
-      diferencaCentavos: faturamentoCentavos - despesasCentavos,
+      despesasCentavos: 0,
+      diferencaCentavos: faturamentoCentavos,
     }
     pontos.push(ponto)
-    maximoCentavos = Math.max(maximoCentavos, faturamentoCentavos, despesasCentavos)
+    maximoCentavos = Math.max(maximoCentavos, faturamentoCentavos)
     if (
       faturamentoCentavos > 0 &&
       (picoFaturamento === null || faturamentoCentavos >= picoFaturamento.faturamentoCentavos)
@@ -226,14 +198,21 @@ export function construirEvolucaoDashboard(
     }
   }
 
-  if (maximoCentavos === 0 && datas.length === 0) {
-    return { modo: 'vazio', pontos: [], maximoCentavos: 0, picoFaturamento: null }
+  if (pontos.length === 0) {
+    return { modo: 'vazio', pontos: [], maximoCentavos: 0, mediaCentavos: 0, picoFaturamento: null }
   }
+
+  const somaFaturamento = somarCentavos(pontos.map((p) => p.faturamentoCentavos))
+  if (somaFaturamento === null) {
+    return { modo: 'indisponivel', pontos: [], maximoCentavos: 0, mediaCentavos: 0, picoFaturamento: null }
+  }
+  const mediaCentavos = Math.round(somaFaturamento / pontos.length)
 
   return {
     modo: usarDiario ? 'diario' : 'mensal',
     pontos,
     maximoCentavos,
+    mediaCentavos,
     picoFaturamento,
   }
 }
