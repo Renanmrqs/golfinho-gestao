@@ -15,6 +15,7 @@ Com o MVP base 100% entregue, iniciou-se uma trilha de evolução focada em perc
 - **Notificações Push no celular (Web Push / VAPID no PWA):** avisar automaticamente nos celulares dos 4 perfis quando alguém salvar um fechamento diário (ex.: *"Elian gerou o fechamento de hoje — Total: R$ ..."*), usando o PWA já instalado na tela inicial sem custo de serviço externo.
 - **Simplificação visual do Dashboard:** recolher gráficos/exportações secundárias, remover botão `Imprimir` e simplificar os filtros de data para facilitar o uso pelos sócios mais velhos, além de eventual ajuste de paleta.
 - **Base configurável para venda ("white-label"):** separar nome do comércio e equipe em configuração para facilitar implantação isolada em outros comércios.
+- **Pagamentos e retiradas da equipe (rascunho — 30/11/2026):** registro simples de diárias, salários, vales ou retiradas (pessoa, data, valor, meio Pix/Dinheiro, tipo e observação). Avaliar somente após feedback de uso real e, se aprovado, desenvolver em branch separada definindo antes o impacto no Dashboard (despesa operacional vs. visão separada) e a privacidade entre os 4 perfis.
 
 ## Encerramento do MVP publicado e validado — 27/11/2026
 
