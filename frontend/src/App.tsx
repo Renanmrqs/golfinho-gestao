@@ -233,7 +233,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
 
         <main
           id="conteudo"
-          className="mx-auto max-w-7xl px-5 py-8 sm:px-9 lg:py-10"
+          className="mx-auto max-w-7xl px-5 pt-8 pb-28 sm:px-9 lg:py-10"
           tabIndex={-1}
         >
           <div className="mb-8">
@@ -247,6 +247,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           {page === 'dashboard' && (
             <Dashboard
               nomePerfil={perfil.nome}
+              mapaPerfis={mapaPerfis}
               onOpenFechamentos={() => navigate('fechamentos')}
               onOpenDespesas={() => navigate('despesas')}
               onOpenContas={() => navigate('contas')}
@@ -288,6 +289,28 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           </footer>
         </main>
       </div>
+
+      <nav className="mobile-bottom-nav no-print lg:hidden" aria-label="Navegação rápida">
+        {(
+          [
+            { id: 'dashboard', label: 'Início' },
+            { id: 'fechamentos', label: 'Fechamentos' },
+            { id: 'despesas', label: 'Despesas' },
+            { id: 'contas', label: 'Contas' },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`mobile-bottom-nav-item ${page === item.id ? 'active' : ''}`}
+            aria-current={page === item.id ? 'page' : undefined}
+            onClick={() => navigate(item.id)}
+          >
+            <Icon name={item.id} className="h-5 w-5" />
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { moeda } from '../../utils/financeiro'
 type LancamentosRecentesProps = {
   fechamentos: Fechamento[] | null
   despesas: Despesa[] | null
+  onVisualizarFechamento: (fechamento: Fechamento) => void
   onEditarFechamento: (fechamento: Fechamento) => void
   onOpenDespesas: () => void
 }
@@ -12,6 +13,7 @@ type LancamentosRecentesProps = {
 export default function LancamentosRecentes({
   fechamentos,
   despesas,
+  onVisualizarFechamento,
   onEditarFechamento,
   onOpenDespesas,
 }: LancamentosRecentesProps) {
@@ -20,7 +22,7 @@ export default function LancamentosRecentes({
       <section className="card min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2>Últimos fechamentos</h2>
-          <span className="text-xs font-semibold text-muted">Até 5 mais recentes</span>
+          <span className="text-xs font-semibold text-muted">Toque no dia para ver</span>
         </div>
         {fechamentos === null ? (
           <p className="mt-4 text-muted">Fechamentos indisponíveis.</p>
@@ -32,29 +34,36 @@ export default function LancamentosRecentes({
               const dataBr = registro.data.split('-').reverse().join('/')
               const total = registro.dinheiroCentavos + registro.pixCentavos + registro.cartaoCentavos
               return (
-                <li key={registro.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <div className="min-w-0 flex-1 basis-44">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold text-slate-900">{dataBr}</p>
-                      {registro.apenasTotal && <span className="soft-badge">Caderno · só total</span>}
+                <li key={registro.id} className="flex items-center justify-between gap-2 py-3">
+                  <button
+                    type="button"
+                    className="-mx-2 flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-left transition hover:bg-slate-50"
+                    onClick={() => onVisualizarFechamento(registro)}
+                    aria-label={`Ver comprovante do fechamento de ${dataBr}`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-bold text-slate-900">{dataBr}</p>
+                        {registro.apenasTotal && <span className="soft-badge">Caderno · só total</span>}
+                      </div>
+                      <p className="tabular mt-1 text-xs text-muted">
+                        {registro.apenasTotal
+                          ? 'Faturamento total (caderno)'
+                          : `Pix ${moeda(registro.pixCentavos)} · Cartão ${moeda(registro.cartaoCentavos)} · Dinheiro ${moeda(registro.dinheiroCentavos)}`}
+                      </p>
                     </div>
-                    <p className="tabular mt-1 text-xs text-muted">
-                      {registro.apenasTotal
-                        ? 'Faturamento total sem divisão por meio de pagamento'
-                        : `Pix ${moeda(registro.pixCentavos)} · Cartão ${moeda(registro.cartaoCentavos)} · Dinheiro ${moeda(registro.dinheiroCentavos)}`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <strong className="tabular text-base font-extrabold text-teal-800">{moeda(total)}</strong>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => onEditarFechamento(registro)}
-                      aria-label={`Editar fechamento de ${dataBr}`}
-                    >
-                      Editar
-                    </button>
-                  </div>
+                    <strong className="tabular shrink-0 text-base font-extrabold text-teal-800">
+                      {moeda(total)}
+                    </strong>
+                  </button>
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-navy"
+                    onClick={() => onEditarFechamento(registro)}
+                    aria-label={`Editar fechamento de ${dataBr}`}
+                  >
+                    Editar
+                  </button>
                 </li>
               )
             })}

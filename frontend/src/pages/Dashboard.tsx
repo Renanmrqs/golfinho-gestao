@@ -7,6 +7,7 @@ import EvolucaoDashboard from '../components/dashboard/EvolucaoDashboard'
 import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboard'
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
 import LancamentosRecentes from '../components/dashboard/LancamentosRecentes'
+import ModalCompartilharFechamento from '../components/fechamentos/ModalCompartilharFechamento'
 import { listarContas } from '../services/contasApi'
 import { listarFechamentos } from '../services/fechamentosApi'
 import { listarDespesas } from '../services/despesasApi'
@@ -25,6 +26,7 @@ import {
 
 type DashboardProps = {
   nomePerfil: string
+  mapaPerfis?: Record<string, string>
   onOpenFechamentos: () => void
   onOpenDespesas: () => void
   onOpenContas: () => void
@@ -33,11 +35,13 @@ type DashboardProps = {
 
 export default function Dashboard({
   nomePerfil,
+  mapaPerfis = {},
   onOpenFechamentos,
   onOpenDespesas,
   onOpenContas,
   onEditarFechamento,
 }: DashboardProps) {
+  const [fechamentoVisualizado, setFechamentoVisualizado] = useState<Fechamento | null>(null)
   const [fechamentos, setFechamentos] = useState<Fechamento[] | null>(null)
   const [despesas, setDespesas] = useState<Despesa[] | null>(null)
   const [contas, setContas] = useState<ContaPagar[] | null>(null)
@@ -182,8 +186,22 @@ export default function Dashboard({
         <LancamentosRecentes
           fechamentos={fechamentosFiltrados}
           despesas={despesasFiltradas}
+          onVisualizarFechamento={setFechamentoVisualizado}
           onEditarFechamento={onEditarFechamento}
           onOpenDespesas={onOpenDespesas}
+        />
+      )}
+      {fechamentoVisualizado && (
+        <ModalCompartilharFechamento
+          fechamento={fechamentoVisualizado}
+          nomeAutor={
+            fechamentoVisualizado.criadoPorId
+              ? mapaPerfis[fechamentoVisualizado.criadoPorId]
+              : undefined
+          }
+          titulo={`Fechamento de ${fechamentoVisualizado.data.split('-').reverse().join('/')}`}
+          subtitulo="Confira o resumo do dia ou envie a imagem no WhatsApp."
+          onFechar={() => setFechamentoVisualizado(null)}
         />
       )}
     </>

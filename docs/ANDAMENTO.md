@@ -1,5 +1,14 @@
 # Andamento — Golfinho Gestão
 
+## Barra de navegação inferior no celular e comprovante nos últimos fechamentos do Dashboard — 01/12/2026
+
+Aplicados dois ajustes de usabilidade mobile após teste em aparelho real:
+
+- **Comprovante direto no Dashboard (`LancamentosRecentes.tsx`, `Dashboard.tsx`, `App.tsx`):** tocar em qualquer dia na lista `Últimos fechamentos` do Dashboard abre o mesmo comprovante padronizado em imagem (`ModalCompartilharFechamento`) para conferência rápida e envio no WhatsApp, preservando o botão `Editar` discreto ao lado.
+- **Barra de navegação inferior fixa no celular (`App.tsx`, `styles.css`):** adicionada *Bottom Navigation Bar* (`lg:hidden`) com os 4 destinos principais (`Início`, `Fechamentos`, `Despesas` e `Contas`) sempre visíveis e ao alcance do polegar, com suporte a `env(safe-area-inset-bottom)` e espaçamento inferior no `<main>` para evitar sobreposição. O botão `Menu` no topo permanece para itens secundários (`Histórico` e instalação do app).
+
+Verificado nesta sessão neste PC: 41 testes automatizados do frontend (`npm.cmd test`), TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd run build`) e `git diff --check` aprovados.
+
 ## Enxugamento visual de Fechamentos e Dashboard para uso mais simples — 01/12/2026
 
 Simplificada a hierarquia visual das telas principais para reduzir excesso de containers empilhados e facilitar o uso por pessoas menos habituadas a aplicativos:
