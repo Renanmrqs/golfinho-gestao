@@ -237,18 +237,18 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           className="mx-auto max-w-7xl px-5 pt-8 pb-28 sm:px-9 lg:py-10"
           tabIndex={-1}
         >
+          <div className="mb-6">
+            <p className="eyebrow">SEU NEGÓCIO, MAIS ORGANIZADO</p>
+            <h1 key={page}>{current.label}</h1>
+            <p className="mt-2 text-muted">{current.description}</p>
+          </div>
+
           <BannerInstalacaoPwa
             podeInstalar={podeInstalar}
             ehIos={ehIos}
             dicaIosAberta={dicaIosAberta}
             onInstalar={instalar}
           />
-
-          <div className="mb-8">
-            <p className="eyebrow">SEU NEGÓCIO, MAIS ORGANIZADO</p>
-            <h1 key={page}>{current.label}</h1>
-            <p className="mt-2 text-muted">{current.description}</p>
-          </div>
 
           {erroAcesso && <p className="access-error" role="alert">{erroAcesso}</p>}
 
