@@ -1,5 +1,13 @@
 # Andamento — Golfinho Gestão
 
+## Banner visível de instalação PWA no navegador mobile — 01/12/2026
+
+Exposto o fluxo de instalação PWA fora do menu recolhido no celular para facilitar a instalação em 1 toque por quem acessa pelo navegador:
+
+- **Banner mobile (`BannerInstalacaoPwa.tsx`, `useInstalacaoPwa.ts`, `App.tsx`):** quando o acesso ocorre pelo navegador mobile (fora do modo `standalone`) e o aparelho suporta instalação (`beforeinstallprompt` no Android/Chrome ou dica orientada no Safari/iOS), exibe no topo do `<main>` um banner compacto com `Instalar app` (ou `Como instalar` no iOS) e `Agora não` (dispensa na sessão via `sessionStorage`). Quando aberto pelo ícone instalado na tela inicial (`display-mode: standalone`), o banner não é exibido.
+
+Verificado nesta sessão neste PC: 41 testes automatizados do frontend (`npm.cmd test`), TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd run build`) e `git diff --check` aprovados.
+
 ## Barra de navegação inferior no celular e comprovante nos últimos fechamentos do Dashboard — 01/12/2026
 
 Aplicados dois ajustes de usabilidade mobile após teste em aparelho real:

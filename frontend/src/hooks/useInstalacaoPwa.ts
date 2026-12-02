@@ -61,6 +61,7 @@ export function useInstalacaoPwa() {
 
   return {
     podeInstalar: !instalado && (pedidoInstalacao !== null || podeDicaIos),
+    ehIos: podeDicaIos,
     dicaIosAberta,
     instalar,
   }

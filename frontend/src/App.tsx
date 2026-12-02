@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import Icon from './components/Icon'
+import BannerInstalacaoPwa from './components/BannerInstalacaoPwa'
 import { useConfirmarDescarte } from './hooks/SessaoNavegacao'
 import { useInstalacaoPwa } from './hooks/useInstalacaoPwa'
 import Dashboard from './pages/Dashboard'
@@ -54,7 +55,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
   const [menuOpen, setMenuOpen] = useState(false)
   const [fechamentoSelecionado, setFechamentoSelecionado] = useState<Fechamento | null>(null)
   const confirmarDescarte = useConfirmarDescarte()
-  const { podeInstalar, dicaIosAberta, instalar } = useInstalacaoPwa()
+  const { podeInstalar, ehIos, dicaIosAberta, instalar } = useInstalacaoPwa()
   const [contaSelecionadaId, setContaSelecionadaId] = useState<string | null>(null)
   const [mapaPerfis, setMapaPerfis] = useState<Record<string, string>>(() => ({
     [perfil.id]: perfil.nome,
@@ -236,6 +237,13 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           className="mx-auto max-w-7xl px-5 pt-8 pb-28 sm:px-9 lg:py-10"
           tabIndex={-1}
         >
+          <BannerInstalacaoPwa
+            podeInstalar={podeInstalar}
+            ehIos={ehIos}
+            dicaIosAberta={dicaIosAberta}
+            onInstalar={instalar}
+          />
+
           <div className="mb-8">
             <p className="eyebrow">SEU NEGÓCIO, MAIS ORGANIZADO</p>
             <h1 key={page}>{current.label}</h1>
