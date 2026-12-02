@@ -5,6 +5,7 @@ import HistoricoFechamentos from '../components/fechamentos/HistoricoFechamentos
 import ConfirmarExclusaoFechamento from '../components/fechamentos/ConfirmarExclusaoFechamento'
 import ControleNotificacoesPush from '../components/fechamentos/ControleNotificacoesPush'
 import ImportarFotoFechamentos from '../components/fechamentos/ImportarFotoFechamentos'
+import ModalCompartilharFechamento from '../components/fechamentos/ModalCompartilharFechamento'
 import { ErroApiFinanceira } from '../services/apiFinanceira'
 import { excluirFechamento, listarFechamentos } from '../services/fechamentosApi'
 import type { Fechamento } from '../types/fechamentos'
@@ -30,6 +31,10 @@ export default function Fechamentos({
   const [exclusao, setExclusao] = useState<Fechamento | null>(null)
   const [excluindo, setExcluindo] = useState(false)
   const [erroExclusao, setErroExclusao] = useState('')
+  const [compartilhamento, setCompartilhamento] = useState<{
+    fechamento: Fechamento
+    titulo?: string
+  } | null>(null)
   const [idEmEdicao, setIdEmEdicao] = useState(fechamentoInicial?.id ?? null)
   const historico = useRef<HTMLElement>(null)
   const requisicao = useRef(0)
@@ -124,15 +129,30 @@ export default function Fechamentos({
       <ControleNotificacoesPush perfilId={perfilId} />
       <ImportarFotoFechamentos
         fechamentosExistentes={fechamentos}
-        onImportado={(qtd) => {
+        onImportado={(salvos) => {
+          const qtd = salvos.length
           setMensagem(`${qtd} ${qtd === 1 ? 'fechamento importado' : 'fechamentos importados'} da foto.`)
           void atualizarHistorico()
+          if (qtd === 1) {
+            setCompartilhamento({
+              fechamento: salvos[0],
+              titulo: 'Fechamento salvo! Enviar no WhatsApp',
+            })
+          }
         }}
       />
       <FormularioFechamento
         key={versaoFormulario}
         fechamentoInicial={selecionado}
-        onSalvo={() => void atualizarHistorico()}
+        onSalvo={(fechamentoSalvo) => {
+          void atualizarHistorico()
+          if (fechamentoSalvo) {
+            setCompartilhamento({
+              fechamento: fechamentoSalvo,
+              titulo: 'Fechamento salvo! Enviar no WhatsApp',
+            })
+          }
+        }}
         onEdicaoAlterada={setIdEmEdicao}
       />
       <section ref={historico} tabIndex={-1} className="card mt-5" aria-label="Histórico de fechamentos">
@@ -156,6 +176,7 @@ export default function Fechamentos({
             mapaPerfis={mapaPerfis}
             onEditar={editar}
             onExcluir={solicitarExclusao}
+            onCompartilhar={(fechamento) => setCompartilhamento({ fechamento })}
           />
         )}
       </section>
@@ -166,6 +187,17 @@ export default function Fechamentos({
           excluindo={excluindo}
           onCancelar={() => { if (!excluindo) setExclusao(null) }}
           onConfirmar={() => void confirmarExclusao()}
+        />
+      )}
+      {compartilhamento && (
+        <ModalCompartilharFechamento
+          fechamento={compartilhamento.fechamento}
+          nomeAutor={
+            mapaPerfis[compartilhamento.fechamento.criadoPorId ?? perfilId] ??
+            mapaPerfis[perfilId]
+          }
+          titulo={compartilhamento.titulo}
+          onFechar={() => setCompartilhamento(null)}
         />
       )}
       <button className="secondary-button mt-6" onClick={onOpenDashboard}>

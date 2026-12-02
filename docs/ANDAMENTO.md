@@ -1,5 +1,15 @@
 # Andamento — Golfinho Gestão
 
+## Comprovante padronizado em imagem (PNG) e envio para WhatsApp em Fechamentos — 01/12/2026
+
+Repositório conferido com `git status --short --branch` limpo na `main` (atualização com o remoto via `git pull --ff-only` não confirmada sem acesso à rede neste ambiente). Implementado o compartilhamento visual padronizado de fechamentos diários sem dependência de API externa do WhatsApp:
+
+- **Geração local de imagem PNG e compartilhamento (`frontend/src/utils/compartilharFechamento.ts`):** desenha em Canvas 2D um comprovante padronizado da Peixaria Golfinho (`900x1040 px`) com dia da semana e data em UTC, detalhamento por canal (`Pix`, `Cartão`, `Dinheiro` + barra proporcional) ou aviso explícito de **`REGISTRO DE CADERNO · SÓ TOTAL`** quando `apenasTotal` estiver ativo, destaque do total do dia e autoria no rodapé. Aciona a Web Share API nativa (`navigator.share` com arquivo PNG) no celular, com fallback automático para download do PNG e link `wa.me` com resumo em texto no computador.
+- **Prévia modal e integração nas telas (`ModalCompartilharFechamento.tsx`, `Fechamentos.tsx`, `FormularioFechamento.tsx`, `ImportarFotoFechamentos.tsx`, `HistoricoFechamentos.tsx`, `Icon.tsx`, `styles.css`):** abre automaticamente a prévia da imagem pronta para envio ao salvar pelo formulário ou ao importar 1 fechamento pela leitura por foto, além de adicionar o botão `WhatsApp` em cada registro do histórico.
+- **Testes automatizados (`frontend/tests/compartilhar-fechamento.test.mjs`):** cobertura para formatação de data/dia da semana, nome do arquivo PNG, resumo de texto nos modos detalhado e caderno e montagem de URL `wa.me`.
+
+Verificado nesta sessão neste PC: 41 testes automatizados do frontend (`npm.cmd test`), checagem TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd run build`) e `git diff --check` aprovados. Compartilhamento nativo no celular (`navigator.share` com PNG) ainda aguarda conferência em aparelho físico após publicação.
+
 ## Gráfico de faturamento enxuto e backup mensal automático no Google Drive — 01/12/2026
 
 Repositório conferido com `git status --short --branch` (preservando alterações locais em `docs/PROJETO.md` e `docs/MAPEAMENTO-MVP.md`) e `git fetch origin` confirmando `HEAD` sincronizado com `origin/main` (`0 0`). Entregues duas melhorias pedidas pelo responsável após uso real em produção:

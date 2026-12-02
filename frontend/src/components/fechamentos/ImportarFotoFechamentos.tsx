@@ -20,7 +20,7 @@ type RascunhoFechamento = {
 
 type ImportarFotoFechamentosProps = {
   fechamentosExistentes: readonly Fechamento[]
-  onImportado: (quantidade: number) => void
+  onImportado: (salvos: Fechamento[]) => void
 }
 
 export default function ImportarFotoFechamentos({
@@ -146,7 +146,7 @@ export default function ImportarFotoFechamentos({
 
     setErro('')
     setSalvandoLote(true)
-    let salvos = 0
+    const salvos: Fechamento[] = []
     const restantes: RascunhoFechamento[] = []
 
     for (const item of rascunhos) {
@@ -157,7 +157,7 @@ export default function ImportarFotoFechamentos({
       try {
         if (item.apenasTotal) {
           const total = paraCentavos(item.totalTexto.trim())!
-          await criarFechamento(
+          const criado = await criarFechamento(
             {
               data: item.data,
               dinheiroCentavos: total,
@@ -167,8 +167,9 @@ export default function ImportarFotoFechamentos({
             },
             { notificar: notificarAoSalvar },
           )
+          salvos.push(criado)
         } else {
-          await criarFechamento(
+          const criado = await criarFechamento(
             {
               data: item.data,
               dinheiroCentavos: parcelaOpcionalCentavos(item.dinheiroTexto)!,
@@ -177,15 +178,15 @@ export default function ImportarFotoFechamentos({
             },
             { notificar: notificarAoSalvar },
           )
+          salvos.push(criado)
         }
-        salvos++
       } catch {
         restantes.push(item)
       }
     }
 
     setSalvandoLote(false)
-    if (salvos > 0) {
+    if (salvos.length > 0) {
       onImportado(salvos)
     }
     if (restantes.some((r) => r.selecionado)) {

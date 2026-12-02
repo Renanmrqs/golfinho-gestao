@@ -12,7 +12,7 @@ import {
 } from '../../services/fechamentosApi'
 
 type FormularioFechamentoProps = {
-  onSalvo: () => void
+  onSalvo: (fechamentoSalvo?: Fechamento) => void
   fechamentoInicial: Fechamento | null
   onEdicaoAlterada: (id: string | null) => void
 }
@@ -118,8 +118,9 @@ export default function FormularioFechamento({
     setSalvando(true)
 
     try {
+      let salvo: Fechamento
       if (editando) {
-        await editarFechamento(
+        salvo = await editarFechamento(
           registroEmEdicao.id,
           registroEmEdicao.versao,
           {
@@ -132,7 +133,7 @@ export default function FormularioFechamento({
           { notificar },
         )
       } else {
-        await criarFechamento(
+        salvo = await criarFechamento(
           {
             data,
             dinheiroCentavos,
@@ -155,7 +156,7 @@ export default function FormularioFechamento({
       setPix('')
       setCartao('')
       setErro('')
-      onSalvo()
+      onSalvo(salvo)
       setMensagem(editando ? 'Fechamento atualizado.' : 'Fechamento salvo.')
     } catch (causa) {
       if (!editando && causa instanceof ErroApiFinanceira && causa.status === 409) {

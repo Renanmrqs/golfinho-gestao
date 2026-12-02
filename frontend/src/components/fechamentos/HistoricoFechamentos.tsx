@@ -1,3 +1,4 @@
+import Icon from '../Icon'
 import { useFiltroSessao } from '../../hooks/SessaoNavegacao'
 import type { Fechamento } from '../../types/fechamentos'
 import { dataValida, moeda } from '../../utils/financeiro'
@@ -8,6 +9,7 @@ type HistoricoFechamentosProps = {
   mapaPerfis?: Record<string, string>
   onEditar: (fechamento: Fechamento) => void
   onExcluir: (fechamento: Fechamento) => void
+  onCompartilhar: (fechamento: Fechamento) => void
 }
 
 export default function HistoricoFechamentos({
@@ -15,6 +17,7 @@ export default function HistoricoFechamentos({
   mapaPerfis = {},
   onEditar,
   onExcluir,
+  onCompartilhar,
 }: HistoricoFechamentosProps) {
   const [inicio, setInicio] = useFiltroSessao('fechamentos.inicio', '')
   const [fim, setFim] = useFiltroSessao('fechamentos.fim', '')
@@ -81,22 +84,33 @@ export default function HistoricoFechamentos({
                     currency: 'BRL',
                   })}
                 </p>
-                <button
-                  type="button"
-                  className="secondary-button mt-3"
-                  aria-label={`Editar fechamento de ${fechamento.data.split('-').reverse().join('/')}`}
-                  onClick={() => onEditar(fechamento)}
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  className="danger-button mt-3 ml-3"
-                  aria-label={`Excluir fechamento de ${fechamento.data.split('-').reverse().join('/')}`}
-                  onClick={() => onExcluir(fechamento)}
-                >
-                  Excluir
-                </button>
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    className="secondary-button whatsapp-button-soft"
+                    aria-label={`Enviar fechamento de ${fechamento.data.split('-').reverse().join('/')} no WhatsApp`}
+                    onClick={() => onCompartilhar(fechamento)}
+                  >
+                    <Icon name="share" className="w-4 h-4" />
+                    <span>WhatsApp</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    aria-label={`Editar fechamento de ${fechamento.data.split('-').reverse().join('/')}`}
+                    onClick={() => onEditar(fechamento)}
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    className="danger-button"
+                    aria-label={`Excluir fechamento de ${fechamento.data.split('-').reverse().join('/')}`}
+                    onClick={() => onExcluir(fechamento)}
+                  >
+                    Excluir
+                  </button>
+                </div>
               </li>
             )
           })}
