@@ -14,6 +14,7 @@ type ModalCompartilharFechamentoProps = {
   fechamento: Fechamento
   nomeAutor?: string
   titulo?: string
+  subtitulo?: string
   onFechar: () => void
 }
 
@@ -21,6 +22,7 @@ export default function ModalCompartilharFechamento({
   fechamento,
   nomeAutor,
   titulo = 'Enviar fechamento no WhatsApp',
+  subtitulo = 'Confira a imagem pronta abaixo e toque para enviar no WhatsApp.',
   onFechar,
 }: ModalCompartilharFechamentoProps) {
   const dialogoRef = useRef<HTMLDialogElement>(null)
@@ -107,9 +109,7 @@ export default function ModalCompartilharFechamento({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="compartilhar-titulo">{titulo}</h2>
-          <p className="mt-1 text-sm text-muted">
-            Confira a imagem pronta abaixo e toque para enviar no WhatsApp.
-          </p>
+          <p className="mt-1 text-sm text-muted">{subtitulo}</p>
         </div>
         <button
           type="button"

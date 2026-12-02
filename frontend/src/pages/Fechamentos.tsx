@@ -34,8 +34,10 @@ export default function Fechamentos({
   const [compartilhamento, setCompartilhamento] = useState<{
     fechamento: Fechamento
     titulo?: string
+    subtitulo?: string
   } | null>(null)
   const [idEmEdicao, setIdEmEdicao] = useState(fechamentoInicial?.id ?? null)
+  const [formularioAberto, setFormularioAberto] = useState(Boolean(fechamentoInicial))
   const historico = useRef<HTMLElement>(null)
   const requisicao = useRef(0)
   // A chave reinicia os campos mesmo ao selecionar novamente a mesma data.
@@ -74,7 +76,22 @@ export default function Fechamentos({
     setMensagem('')
     setIdEmEdicao(fechamento.id)
     setSelecionado(fechamento)
+    setFormularioAberto(true)
     setVersaoFormulario((versao) => versao + 1)
+  }
+
+  function alternarFormularioManual() {
+    if (formularioAberto) {
+      if (!confirmarDescarte()) return
+      setSelecionado(null)
+      setIdEmEdicao(null)
+      setFormularioAberto(false)
+      return
+    }
+    setSelecionado(null)
+    setIdEmEdicao(null)
+    setVersaoFormulario((versao) => versao + 1)
+    setFormularioAberto(true)
   }
 
   function solicitarExclusao(fechamento: Fechamento) {
@@ -126,9 +143,11 @@ export default function Fechamentos({
 
   return (
     <>
-      <ControleNotificacoesPush perfilId={perfilId} />
+      <ControleNotificacoesPush perfilId={perfilId} exibirQuando="inativo" />
       <ImportarFotoFechamentos
         fechamentosExistentes={fechamentos}
+        formularioManualAberto={formularioAberto}
+        onAlternarFormularioManual={alternarFormularioManual}
         onImportado={(salvos) => {
           const qtd = salvos.length
           setMensagem(`${qtd} ${qtd === 1 ? 'fechamento importado' : 'fechamentos importados'} da foto.`)
@@ -141,20 +160,25 @@ export default function Fechamentos({
           }
         }}
       />
-      <FormularioFechamento
-        key={versaoFormulario}
-        fechamentoInicial={selecionado}
-        onSalvo={(fechamentoSalvo) => {
-          void atualizarHistorico()
-          if (fechamentoSalvo) {
-            setCompartilhamento({
-              fechamento: fechamentoSalvo,
-              titulo: 'Fechamento salvo! Enviar no WhatsApp',
-            })
-          }
-        }}
-        onEdicaoAlterada={setIdEmEdicao}
-      />
+      {formularioAberto && (
+        <FormularioFechamento
+          key={versaoFormulario}
+          fechamentoInicial={selecionado}
+          onSalvo={(fechamentoSalvo) => {
+            void atualizarHistorico()
+            setFormularioAberto(false)
+            setSelecionado(null)
+            setIdEmEdicao(null)
+            if (fechamentoSalvo) {
+              setCompartilhamento({
+                fechamento: fechamentoSalvo,
+                titulo: 'Fechamento salvo! Enviar no WhatsApp',
+              })
+            }
+          }}
+          onEdicaoAlterada={setIdEmEdicao}
+        />
+      )}
       <section ref={historico} tabIndex={-1} className="card mt-5" aria-label="Histórico de fechamentos">
         {mensagem && <p role="status" className="mb-4 text-ocean">{mensagem}</p>}
         {erro ? (
@@ -176,6 +200,13 @@ export default function Fechamentos({
             mapaPerfis={mapaPerfis}
             onEditar={editar}
             onExcluir={solicitarExclusao}
+            onVisualizar={(fechamento) =>
+              setCompartilhamento({
+                fechamento,
+                titulo: `Fechamento de ${fechamento.data.split('-').reverse().join('/')}`,
+                subtitulo: 'Confira o resumo do dia ou envie a imagem no WhatsApp.',
+              })
+            }
             onCompartilhar={(fechamento) => setCompartilhamento({ fechamento })}
           />
         )}
@@ -197,9 +228,11 @@ export default function Fechamentos({
             mapaPerfis[perfilId]
           }
           titulo={compartilhamento.titulo}
+          subtitulo={compartilhamento.subtitulo}
           onFechar={() => setCompartilhamento(null)}
         />
       )}
+      <ControleNotificacoesPush perfilId={perfilId} exibirQuando="ativo" />
       <button className="secondary-button mt-6" onClick={onOpenDashboard}>
         Voltar ao dashboard
       </button>

@@ -31,6 +31,7 @@ export default function AcoesExportacaoDashboard({
   despesas,
 }: AcoesExportacaoDashboardProps) {
   const [aviso, setAviso] = useState('')
+  const [mostrarMais, setMostrarMais] = useState(false)
   const disponivel =
     !carregando &&
     periodoValido &&
@@ -87,40 +88,57 @@ export default function AcoesExportacaoDashboard({
   }
 
   return (
-    <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-      <div className="flex flex-wrap gap-2.5">
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={!disponivel}
-          onClick={() => void copiarResumo()}
-        >
-          <Icon name="copy" />
-          Copiar resumo (WhatsApp)
-        </button>
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={!disponivel}
-          onClick={baixarCsv}
-        >
-          <Icon name="install" />
-          Baixar planilha (CSV)
-        </button>
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={!disponivel}
-          onClick={imprimirPdf}
-        >
-          <Icon name="print" />
-          Imprimir / Salvar PDF
-        </button>
+    <div className="no-print mt-4 border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            className="secondary-button whatsapp-button-soft"
+            disabled={!disponivel}
+            onClick={() => void copiarResumo()}
+          >
+            <Icon name="copy" />
+            Copiar resumo (WhatsApp)
+          </button>
+
+          <button
+            type="button"
+            className="text-xs font-semibold text-muted underline-offset-2 hover:text-navy hover:underline"
+            aria-expanded={mostrarMais}
+            onClick={() => setMostrarMais((atual) => !atual)}
+          >
+            {mostrarMais ? 'Menos opções' : 'Mais opções'}
+          </button>
+        </div>
+
+        {aviso && (
+          <p role="status" className="text-xs font-bold text-teal-800">
+            {aviso}
+          </p>
+        )}
       </div>
-      {aviso && (
-        <p role="status" className="text-xs font-bold text-teal-800">
-          {aviso}
-        </p>
+
+      {mostrarMais && (
+        <div className="mt-3 flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={!disponivel}
+            onClick={baixarCsv}
+          >
+            <Icon name="install" />
+            Baixar planilha (CSV)
+          </button>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={!disponivel}
+            onClick={imprimirPdf}
+          >
+            <Icon name="print" />
+            Imprimir / Salvar PDF
+          </button>
+        </div>
       )}
     </div>
   )

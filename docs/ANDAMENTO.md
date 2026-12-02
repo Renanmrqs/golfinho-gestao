@@ -1,5 +1,16 @@
 # Andamento — Golfinho Gestão
 
+## Enxugamento visual de Fechamentos e Dashboard para uso mais simples — 01/12/2026
+
+Simplificada a hierarquia visual das telas principais para reduzir excesso de containers empilhados e facilitar o uso por pessoas menos habituadas a aplicativos:
+
+- **Banner de ativação de notificações (`ControleNotificacoesPush.tsx`, `Fechamentos.tsx`):** sem alterar o funcionamento das notificações Web Push, o aviso de ativação no topo ficou mais compacto e sutil quando inativo e sai do topo assim que ativado, passando para uma linha discreta no rodapé (`Testar alerta` e `Desativar`).
+- **Fechamento por foto como fluxo principal (`ImportarFotoFechamentos.tsx`, `Fechamentos.tsx`):** destaque para `Tirar foto` e `Escolher da galeria` no topo; o formulário de digitação manual fica recolhido por padrão atrás do link `Prefere digitar os valores manualmente?` e abre automaticamente ao clicar em `Editar` no histórico ou ao vir de um registro selecionado no Dashboard.
+- **Histórico em lista limpa (`HistoricoFechamentos.tsx`, `ModalCompartilharFechamento.tsx`):** removidos os cards aninhados em favor de linhas separadas por divisória leve destacando Data + Total e o botão `WhatsApp`, com `Editar`/`Excluir` mais discretos, filtro `De / Até` recolhido atrás de `Filtrar por data` e toque direto sobre o dia abrindo a imagem padronizada para conferência rápida (com opção de enviar no WhatsApp).
+- **Dashboard enxuto (`FiltroPeriodoDashboard.tsx`, `AcoesExportacaoDashboard.tsx`):** atalhos diretos de período na frente e datas manuais recolhidas atrás de `Escolher outras datas`; botão `Copiar resumo (WhatsApp)` em destaque e `Baixar planilha (CSV)` / `Imprimir / Salvar PDF` agrupados em `Mais opções`.
+
+Verificado nesta sessão neste PC: 41 testes automatizados do frontend (`npm.cmd test`), TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd run build`) e `git diff --check` aprovados.
+
 ## Comprovante padronizado em imagem (PNG) e envio para WhatsApp em Fechamentos — 01/12/2026
 
 Repositório conferido com `git status --short --branch` limpo na `main` (atualização com o remoto via `git pull --ff-only` não confirmada sem acesso à rede neste ambiente). Implementado o compartilhamento visual padronizado de fechamentos diários sem dependência de API externa do WhatsApp:

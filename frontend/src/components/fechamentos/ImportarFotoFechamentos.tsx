@@ -21,11 +21,15 @@ type RascunhoFechamento = {
 type ImportarFotoFechamentosProps = {
   fechamentosExistentes: readonly Fechamento[]
   onImportado: (salvos: Fechamento[]) => void
+  formularioManualAberto: boolean
+  onAlternarFormularioManual: () => void
 }
 
 export default function ImportarFotoFechamentos({
   fechamentosExistentes,
   onImportado,
+  formularioManualAberto,
+  onAlternarFormularioManual,
 }: ImportarFotoFechamentosProps) {
   const [lendo, setLendo] = useState(false)
   const [salvandoLote, setSalvandoLote] = useState(false)
@@ -198,19 +202,16 @@ export default function ImportarFotoFechamentos({
   }
 
   return (
-    <section className="card mt-6 border-teal-200/80 bg-gradient-to-br from-white to-teal-50/40">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="card mt-5">
+      <div className="flex flex-col gap-4">
         <div>
-          <p className="text-xs font-extrabold tracking-wider text-teal-800 uppercase">
-            Importar do papel (IA)
-          </p>
-          <h2 className="mt-0.5">Ler fechamentos por foto do caderno</h2>
+          <h2>Fechamento do dia</h2>
           <p className="mt-1 text-sm text-muted">
-            Tire 1 foto de uma página com várias datas e totais; datas já cadastradas são desmarcadas sozinhas.
+            Tire uma foto do comprovante ou do caderno para preencher os valores automaticamente.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <input
             ref={cameraRef}
             type="file"
@@ -228,12 +229,12 @@ export default function ImportarFotoFechamentos({
           />
           <button
             type="button"
-            className="secondary-button"
+            className="primary-button mt-0"
             disabled={lendo || salvandoLote}
             onClick={() => cameraRef.current?.click()}
           >
             <Icon name="camera" />
-            {lendo ? 'Lendo página…' : 'Tirar foto'}
+            {lendo ? 'Lendo foto…' : 'Tirar foto'}
           </button>
           <button
             type="button"
@@ -242,6 +243,18 @@ export default function ImportarFotoFechamentos({
             onClick={() => galeriaRef.current?.click()}
           >
             Escolher da galeria
+          </button>
+        </div>
+
+        <div className="border-t border-slate-100 pt-3">
+          <button
+            type="button"
+            className="text-sm font-semibold text-ocean underline-offset-2 hover:underline"
+            onClick={onAlternarFormularioManual}
+          >
+            {formularioManualAberto
+              ? 'Ocultar digitação manual'
+              : 'Prefere digitar os valores manualmente?'}
           </button>
         </div>
       </div>
