@@ -9,6 +9,7 @@ const compartilharUrl = await modulo(
 )
 
 const {
+  compartilharImagemFechamento,
   formatarDiaSemanaEData,
   gerarTextoWhatsappFechamento,
   montarUrlWhatsappTexto,
@@ -76,4 +77,36 @@ test('gera texto para WhatsApp no modo caderno deixando explícito que é apenas
   const url = montarUrlWhatsappTexto(texto)
   assert.ok(url.startsWith('https://wa.me/?text='))
   assert.ok(decodeURIComponent(url.split('?text=')[1]).includes('Registro de caderno'))
+})
+
+test('compartilha no WhatsApp enviando apenas o arquivo PNG sem texto duplicado', async () => {
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  let payloadRecebido = null
+
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      canShare: ({ files }) => Array.isArray(files) && files.length === 1,
+      share: async (dados) => {
+        payloadRecebido = dados
+      },
+    },
+  })
+
+  try {
+    const arquivo = new File(['png'], 'fechamento-peixaria-golfinho-2026-12-01.png', {
+      type: 'image/png',
+    })
+    const resultado = await compartilharImagemFechamento(arquivo)
+    assert.equal(resultado, 'compartilhado')
+    assert.deepEqual(payloadRecebido, { files: [arquivo] })
+    assert.equal('text' in payloadRecebido, false)
+    assert.equal('title' in payloadRecebido, false)
+  } finally {
+    if (originalNavigator) {
+      Object.defineProperty(globalThis, 'navigator', originalNavigator)
+    } else {
+      delete globalThis.navigator
+    }
+  }
 })

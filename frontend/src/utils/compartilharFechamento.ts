@@ -341,7 +341,6 @@ export type ResultadoCompartilhamento = 'compartilhado' | 'cancelado' | 'fallbac
 
 export async function compartilharImagemFechamento(
   arquivo: File,
-  texto: string,
 ): Promise<ResultadoCompartilhamento> {
   const nav = typeof navigator !== 'undefined' ? navigator : undefined
   if (
@@ -353,8 +352,6 @@ export async function compartilharImagemFechamento(
     try {
       await nav.share({
         files: [arquivo],
-        title: 'Fechamento diário — Peixaria Golfinho',
-        text: texto,
       })
       return 'compartilhado'
     } catch (erro) {

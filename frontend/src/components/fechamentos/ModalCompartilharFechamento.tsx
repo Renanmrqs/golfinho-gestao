@@ -56,7 +56,7 @@ export default function ModalCompartilharFechamento({
     setAviso('')
     try {
       const arquivo = await gerarArquivoPngFechamento(canvas, fechamento.data)
-      const resultado = await compartilharImagemFechamento(arquivo, textoResumo)
+      const resultado = await compartilharImagemFechamento(arquivo)
       if (resultado === 'compartilhado') {
         setAviso('Imagem pronta e compartilhada!')
       } else if (resultado === 'fallback_download') {
