@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     auth_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     gemini_api_key: SecretStr | None = None
     gemini_model: str = Field(default="gemini-2.5-flash", min_length=3, max_length=80)
+    wifi_ssid: str | None = None
+    wifi_senha: SecretStr | None = None
 
     @field_validator("database_url", mode="before")
     @classmethod

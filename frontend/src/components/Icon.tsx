@@ -16,6 +16,7 @@ type IconName =
   | 'camera'
   | 'bell'
   | 'share'
+  | 'wifi'
 
 export default function Icon({ name, className = '' }: { name: IconName; className?: string }) {
   const paths: Record<IconName, string> = {
@@ -36,6 +37,7 @@ export default function Icon({ name, className = '' }: { name: IconName; classNa
     camera: 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
     bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0',
     share: 'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8 M16 6l-4-4-4 4 M12 2v13',
+    wifi: 'M5 12.55a11 11 0 0 1 14.08 0 M1.42 9a16 16 0 0 1 21.16 0 M8.53 16.11a6 6 0 0 1 6.95 0 M12 20h.01',
   }
   return (
     <svg

@@ -7,6 +7,7 @@ import EvolucaoDashboard from '../components/dashboard/EvolucaoDashboard'
 import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboard'
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
 import LancamentosRecentes from '../components/dashboard/LancamentosRecentes'
+import ModalWifiLoja from '../components/dashboard/ModalWifiLoja'
 import ModalCompartilharFechamento from '../components/fechamentos/ModalCompartilharFechamento'
 import { listarContas } from '../services/contasApi'
 import { listarFechamentos } from '../services/fechamentosApi'
@@ -42,6 +43,7 @@ export default function Dashboard({
   onEditarFechamento,
 }: DashboardProps) {
   const [fechamentoVisualizado, setFechamentoVisualizado] = useState<Fechamento | null>(null)
+  const [wifiAberto, setWifiAberto] = useState(false)
   const [fechamentos, setFechamentos] = useState<Fechamento[] | null>(null)
   const [despesas, setDespesas] = useState<Despesa[] | null>(null)
   const [contas, setContas] = useState<ContaPagar[] | null>(null)
@@ -134,6 +136,9 @@ export default function Dashboard({
             <button type="button" className="hero-secondary-btn" onClick={onOpenDespesas}>
               <Icon name="despesas" /> Nova despesa
             </button>
+            <button type="button" className="hero-secondary-btn" onClick={() => setWifiAberto(true)}>
+              <Icon name="wifi" /> Wi-Fi
+            </button>
           </div>
         </div>
       </section>
@@ -204,6 +209,7 @@ export default function Dashboard({
           onFechar={() => setFechamentoVisualizado(null)}
         />
       )}
+      {wifiAberto && <ModalWifiLoja onFechar={() => setWifiAberto(false)} />}
     </>
   )
 }

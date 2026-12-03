@@ -1,5 +1,23 @@
 # Andamento — Golfinho Gestão
 
+## Botão de Wi-Fi com QR Code, senha e plaquinha PNG no Dashboard — 03/12/2026
+
+Adicionado atalho **Wi-Fi** no topo do Dashboard para facilitar a conexão de clientes na hora do pagamento por Pix, sem expor credenciais no código ou no Git:
+
+- **Backend autenticado (`backend/app/config.py`, `backend/app/routes/wifi.py`, `backend/app/main.py`, `backend/.env.example`, `backend/tests/test_wifi.py`):** novas variáveis opcionais `WIFI_SSID` e `WIFI_SENHA` e rota `GET /api/v1/wifi` protegida por `perfil_autorizado` (retornando `configurado: false` quando ausentes e `ssid`/`senha` quando configuradas, sempre com `Cache-Control: no-store`).
+- **Frontend (`frontend/src/utils/wifiQr.ts`, `frontend/src/services/wifiApi.ts`, `frontend/src/components/dashboard/ModalWifiLoja.tsx`, `frontend/src/components/Icon.tsx`, `frontend/src/pages/Dashboard.tsx`, `frontend/tests/wifi-qr.test.mjs`):** adicionada dependência `qrcode` (+ `@types/qrcode`), botão `Wi-Fi` nas ações rápidas do Dashboard e modal com QR Code padrão WPA (`WIFI:T:WPA;S:...;P:...;;`), nome da rede e senha em destaque, botão `Copiar senha` e botão `Baixar plaquinha (PNG)` desenhada em Canvas 2D (`wifi-peixaria-golfinho.png`).
+
+Verificado nesta sessão neste PC: 44 testes automatizados do frontend (`npm.cmd --prefix frontend test`) aprovados, TypeScript (`tsc -b`) e build Vite (`npm.cmd --prefix frontend run build`) aprovados, Ruff (`check` e `format --check`) nos 4 arquivos Python alterados aprovados e `git diff --check` limpo. `pytest` do backend não pôde ser concluído neste PC porque o `.venv` local ainda não tem `cryptography` instalado (dependência do bloco anterior de Web Push). Conferência visual em celular físico e leitura real do QR Code aguardam configuração de `WIFI_SSID` e `WIFI_SENHA` na Vercel após publicação.
+
+## Envio no WhatsApp somente com imagem PNG (sem texto duplicado) — 03/12/2026
+
+Ajustado o compartilhamento de fechamento diário pelo botão principal `Enviar no WhatsApp` após feedback de uso real (evitando que o WhatsApp cole o resumo escrito como legenda duplicada abaixo da imagem):
+
+- **Compartilhamento nativo (`frontend/src/utils/compartilharFechamento.ts`, `frontend/src/components/fechamentos/ModalCompartilharFechamento.tsx`):** `compartilharImagemFechamento` passou a enviar apenas `{ files: [arquivo] }` via Web Share API (`navigator.share`), sem os campos `text` e `title`. O botão secundário `Abrir resumo em texto` foi preservado como fallback manual/computador.
+- **Teste automatizado (`frontend/tests/compartilhar-fechamento.test.mjs`):** adicionado teste garantindo que `navigator.share` recebe exclusivamente `{ files: [arquivo] }`, sem propriedades `text` ou `title`.
+
+Verificado nesta sessão neste PC: `git status --short --branch` limpo antes das alterações (`git pull --ff-only` não confirmado sem acesso à rede/permissão no sandbox), 42 testes automatizados do frontend (`npm.cmd --prefix frontend test`) aprovados e build TypeScript/Vite (`npm.cmd --prefix frontend run build`) executado. Conferência visual em celular físico permanece pendente após publicação.
+
 ## Banner visível de instalação PWA no navegador mobile — 01/12/2026
 
 Exposto o fluxo de instalação PWA fora do menu recolhido no celular para facilitar a instalação em 1 toque por quem acessa pelo navegador:
