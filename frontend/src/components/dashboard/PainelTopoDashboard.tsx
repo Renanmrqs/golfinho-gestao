@@ -98,7 +98,7 @@ export default function PainelTopoDashboard({
 
   return (
     <section
-      className="mt-5 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm"
+      className="-mx-5 overflow-hidden border-b border-slate-200/90 bg-white shadow-sm sm:-mx-9 lg:mx-0 lg:rounded-3xl lg:border"
       aria-label="Resumo principal da peixaria"
     >
       {/* Cabeçalho azul-marinho estilo banco digital */}

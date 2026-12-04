@@ -114,11 +114,12 @@ export default function ModalCompartilharPeriodo({
         </button>
       </div>
 
-      <div className="share-preview-frame mt-4">
+      <div className="mt-4 flex justify-center rounded-xl bg-slate-100/80 p-3">
         <canvas
           ref={canvasRef}
           aria-label={`Prévia da imagem do resumo de ${dados.rotuloPeriodo}`}
-          className="share-preview-canvas"
+          className="rounded-xl border border-slate-200 shadow-md"
+          style={{ maxHeight: 'min(50dvh, 410px)', width: 'auto', maxWidth: '100%' }}
         />
       </div>
 
@@ -133,38 +134,37 @@ export default function ModalCompartilharPeriodo({
         </p>
       )}
 
-      <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className="mt-4 flex flex-col gap-2.5">
         <button
           ref={botaoPrincipalRef}
           type="button"
-          className="primary-button whatsapp-button w-full"
+          className="whatsapp-button w-full"
           disabled={enviando}
           onClick={() => void enviarNoWhatsapp()}
         >
-          <Icon name="share" className="w-4 h-4" />
-          <span>{enviando ? 'Preparando...' : 'Enviar no WhatsApp'}</span>
+          <Icon name="share" className="w-5 h-5" />
+          <span>{enviando ? 'Preparando imagem...' : 'Enviar no WhatsApp'}</span>
         </button>
 
-        <button
-          type="button"
-          className="secondary-button w-full"
-          disabled={enviando}
-          onClick={() => void baixarPng()}
-        >
-          <Icon name="install" className="w-4 h-4" />
-          <span>Baixar imagem (PNG)</span>
-        </button>
-      </div>
-
-      <div className="mt-3 text-center">
-        <a
-          href={urlWhatsappTexto}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs font-semibold text-ocean underline-offset-2 hover:underline"
-        >
-          Prefere enviar só o texto no WhatsApp? Abrir resumo em texto
-        </a>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            className="secondary-button w-full"
+            disabled={enviando}
+            onClick={() => void baixarPng()}
+          >
+            <Icon name="install" className="w-4 h-4" />
+            <span>Baixar imagem (PNG)</span>
+          </button>
+          <a
+            href={urlWhatsappTexto}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="secondary-button w-full text-center no-underline"
+          >
+            <span>Abrir resumo em texto</span>
+          </a>
+        </div>
       </div>
     </dialog>
   )

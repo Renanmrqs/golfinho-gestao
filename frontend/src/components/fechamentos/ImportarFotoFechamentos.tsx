@@ -202,7 +202,7 @@ export default function ImportarFotoFechamentos({
   }
 
   return (
-    <section className="mt-5 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
+    <section className="-mx-5 overflow-hidden border-b border-slate-200/90 bg-white shadow-sm sm:-mx-9 lg:mx-0 lg:rounded-3xl lg:border">
       <div className="bg-gradient-to-br from-[#0a2239] via-[#0e3252] to-[#134e6f] px-5 pt-5 pb-6 text-white sm:px-7">
         <div>
           <p className="text-xs font-bold tracking-wider text-teal-200 uppercase">

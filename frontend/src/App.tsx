@@ -206,6 +206,33 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
               )}
             </div>
           )}
+          <div className="mt-6 border-t border-white/10 pt-4 lg:hidden">
+            <p className="mb-2 text-xs font-semibold text-teal-200">Perfil ativo: {perfil.nome}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                disabled={ocupado}
+                onClick={() => {
+                  setMenuOpen(false)
+                  if (confirmarDescarte()) void onTrocarPerfil()
+                }}
+              >
+                Trocar perfil
+              </button>
+              <button
+                type="button"
+                className="rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                disabled={ocupado}
+                onClick={() => {
+                  setMenuOpen(false)
+                  if (confirmarDescarte()) void onSair()
+                }}
+              >
+                Sair
+              </button>
+            </div>
+          </div>
         </nav>
 
         <div className="sidebar-footer hidden lg:block">
@@ -216,7 +243,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
       </aside>
 
       <div className="min-w-0">
-        <header className="topbar">
+        <header className="topbar hidden lg:flex">
           <span>
             Peixaria Golfinho{' '}
             <span className="hidden sm:inline text-muted">/ Visão financeira</span>
@@ -235,14 +262,18 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
 
         <main
           id="conteudo"
-          className="mx-auto max-w-7xl px-5 pt-8 pb-28 sm:px-9 lg:py-10"
+          className={`mx-auto max-w-7xl px-5 pb-28 sm:px-9 lg:py-10 ${
+            page === 'dashboard' || page === 'fechamentos' ? 'pt-0' : 'pt-8'
+          }`}
           tabIndex={-1}
         >
-          <div className="mb-6">
-            <p className="eyebrow">SEU NEGÓCIO, MAIS ORGANIZADO</p>
-            <h1 key={page}>{current.label}</h1>
-            <p className="mt-2 text-muted">{current.description}</p>
-          </div>
+          {page !== 'dashboard' && page !== 'fechamentos' && (
+            <div className="mb-6">
+              <p className="eyebrow">SEU NEGÓCIO, MAIS ORGANIZADO</p>
+              <h1 key={page}>{current.label}</h1>
+              <p className="mt-2 text-muted">{current.description}</p>
+            </div>
+          )}
 
           <BannerInstalacaoPwa
             podeInstalar={podeInstalar}
