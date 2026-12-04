@@ -40,3 +40,8 @@ Extensão direta do comprovante diário que funcionou bem:
 ### 6. Visão comercial futura (*white-label* para pequenos comércios)
 - O fluxo **foto do papel/cupom → conferência rápida → notificação → comprovante PNG no WhatsApp** atende dores comuns de açougues, padarias, quitandas, mercadinhos e pequenos comércios familiares.
 - Futuro: parametrizar nome do comércio, cores e perfis por configuração para facilitar implantação para outros clientes sem duplicar código.
+
+### 7. Aba de Posts para Instagram (pacote visual pronto + IA + agendamento)
+- Ideia registrada em **04/12/2026**: criar uma aba no app com **templates visuais prontos** da Peixaria Golfinho (ex.: ofertas do dia, peixe fresco chegando, aviso de horário/feriado) para gerar a arte em PNG no tamanho do feed/stories + sugestão de legenda com IA.
+- **Fase 1 (zero burocracia, alta viabilidade):** gerar a arte PNG + legenda pronta no próprio app (Canvas 2D + Gemini, igual ao comprovante do WhatsApp e à plaquinha do Wi-Fi), com botão para baixar/compartilhar direto no Instagram pelo celular.
+- **Fase 2 (postagem e agendamento automático via Meta Graph API):** tecnicamente possível via **Instagram Graph API**, mas exige conta Instagram **Profissional/Comercial** vinculada a uma Página do Facebook, criação/revisão de app na Meta, renovação de tokens OAuth e hospedagem temporária da imagem em URL pública HTTPS (a API da Meta baixa a imagem por URL antes de publicar). Avaliar apenas se a Fase 1 gerar uso real recorrente.

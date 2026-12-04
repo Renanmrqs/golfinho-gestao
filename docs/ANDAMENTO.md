@@ -1,5 +1,16 @@
 # Andamento — Golfinho Gestão
 
+## Logo do golfinho (Arco Limpo) no PWA, notificações e interface — 04/12/2026
+
+Corrigida a exibição do ícone de notificação Web Push na tela de bloqueio/barra de status e atualizada a identidade visual do app com o novo símbolo geométrico do golfinho (**Arco Limpo**):
+
+- **Notificação Android e ativos PWA (`frontend/public/badge-96.png`, `frontend/public/icon.svg`, `frontend/public/icon-192.png`, `frontend/public/icon-512.png`, `frontend/public/icon-maskable-512.png`, `frontend/public/apple-touch-icon.png`, `frontend/public/sw.js`):** criado `badge-96.png` monocromático branco sobre fundo 100% transparente (evitando o quadrado branco chapado no Android) e atualizado `sw.js` para usar `badge: '/badge-96.png'`; regerados todos os ícones do PWA e `apple-touch-icon.png` (iOS) com o novo golfinho geométrico.
+- **Interface (`frontend/src/components/LogoGolfinho.tsx`, `frontend/src/App.tsx`, `frontend/src/components/acesso/TelaAcesso.tsx`):** criado componente `LogoGolfinho` e aplicada a nova marca no topo da sidebar e na tela de acesso/seleção de perfil.
+- **Backlog (`docs/IDEIAS-UPDATES.md`):** registrada a ideia futura de aba de posts para Instagram (Fase 1 com templates PNG + IA sem burocracia; Fase 2 com Meta Graph API).
+- **Correção anterior no mesmo dia (commit `0cab7bf`):** removida duplicação do prefixo `/api/v1/` em `frontend/src/services/wifiApi.ts` e reforçado o teste de URL em `frontend/tests/wifi-qr.test.mjs`.
+
+Verificado nesta sessão neste PC: 44 testes automatizados do frontend (`npm.cmd --prefix frontend test`), TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd --prefix frontend run build`), inspeção visual dos PNGs + validação de canal alfa (`RGBA 0,0,0,0` no fundo de `badge-96.png`) e `git diff --check` aprovados. Conferência visual em aparelho físico Android/iOS (notificação com tela bloqueada) aguarda commit, push e deploy na Vercel.
+
 ## Botão de Wi-Fi com QR Code, senha e plaquinha PNG no Dashboard — 03/12/2026
 
 Adicionado atalho **Wi-Fi** no topo do Dashboard para facilitar a conexão de clientes na hora do pagamento por Pix, sem expor credenciais no código ou no Git:

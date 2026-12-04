@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import Icon from '../Icon'
+import LogoGolfinho from '../LogoGolfinho'
 import type { Perfil } from '../../types/acesso'
 
 interface Props {
@@ -28,7 +28,7 @@ export default function TelaAcesso(props: Props) {
   return (
     <main className="access-page">
       <section className="card access-card" aria-labelledby="titulo-acesso" aria-busy={props.ocupado}>
-        <span className="icon-tile mb-6"><Icon name="wave" /></span>
+        <span className="icon-tile mb-6"><LogoGolfinho /></span>
         <p className="eyebrow">PEIXARIA GOLFINHO</p>
         <h1 id="titulo-acesso">{props.etapa === 'perfis' ? 'Quem está usando?' : 'Bem-vindo ao Golfinho'}</h1>
         <p className="mt-3 text-sm text-muted">

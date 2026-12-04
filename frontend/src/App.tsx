@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import Icon from './components/Icon'
+import LogoGolfinho from './components/LogoGolfinho'
 import BannerInstalacaoPwa from './components/BannerInstalacaoPwa'
 import { useConfirmarDescarte } from './hooks/SessaoNavegacao'
 import { useInstalacaoPwa } from './hooks/useInstalacaoPwa'
@@ -150,7 +151,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
             }}
           >
             <span className="brand-mark">
-              <Icon name="wave" />
+              <LogoGolfinho />
             </span>
             <span>
               golfinho
