@@ -2,7 +2,7 @@ import { dataValida } from './financeiro'
 
 export type Periodo = { inicio: string; fim: string }
 
-export type AtalhoPeriodo = 'hoje' | 'ultimos-7-dias' | 'mes-atual' | 'mes-anterior'
+export type AtalhoPeriodo = 'hoje' | 'ontem' | 'ultimos-7-dias' | 'mes-atual' | 'mes-anterior'
 
 export type PeriodoAnterior = {
   periodo: Periodo
@@ -48,6 +48,10 @@ function formatarCurtoBr(data: string): string {
 export function periodoRapido(atalho: AtalhoPeriodo, hoje: string): Periodo {
   if (!dataValida(hoje)) throw new Error('Informe uma data válida para calcular o período.')
   if (atalho === 'hoje') return { inicio: hoje, fim: hoje }
+  if (atalho === 'ontem') {
+    const ontem = somarDiasData(hoje, -1)
+    return { inicio: ontem, fim: ontem }
+  }
   if (atalho === 'ultimos-7-dias') return { inicio: somarDiasData(hoje, -6), fim: hoje }
   const inicioMes = `${hoje.slice(0, 7)}-01`
   if (atalho === 'mes-atual') return { inicio: inicioMes, fim: hoje }

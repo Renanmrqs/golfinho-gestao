@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Icon from '../components/Icon'
 import { useFiltroSessao } from '../hooks/SessaoNavegacao'
 import AlertaContasDashboard from '../components/dashboard/AlertaContasDashboard'
 import AcoesExportacaoDashboard from '../components/dashboard/AcoesExportacaoDashboard'
-import EvolucaoDashboard from '../components/dashboard/EvolucaoDashboard'
-import FiltroPeriodoDashboard from '../components/dashboard/FiltroPeriodoDashboard'
 import IndicadoresDashboard from '../components/dashboard/IndicadoresDashboard'
 import LancamentosRecentes from '../components/dashboard/LancamentosRecentes'
+import ModalCompartilharPeriodo from '../components/dashboard/ModalCompartilharPeriodo'
 import ModalWifiLoja from '../components/dashboard/ModalWifiLoja'
+import PainelTopoDashboard from '../components/dashboard/PainelTopoDashboard'
+import ResumoFrasesDashboard from '../components/dashboard/ResumoFrasesDashboard'
 import ModalCompartilharFechamento from '../components/fechamentos/ModalCompartilharFechamento'
 import { listarContas } from '../services/contasApi'
 import { listarFechamentos } from '../services/fechamentosApi'
@@ -17,6 +17,7 @@ import type { Fechamento } from '../types/fechamentos'
 import type { Despesa } from '../types/despesas'
 import { hojeBrasil } from '../utils/contas'
 import { compararDashboardPeriodoAnterior, construirEvolucaoDashboard } from '../utils/evolucaoDashboard'
+import { gerarTextoResumoWhatsapp } from '../utils/exportacaoDashboard'
 import { filtrarPeriodo, periodoRapido, periodoValido } from '../utils/periodo'
 import type { Periodo } from '../utils/periodo'
 import {
@@ -43,7 +44,9 @@ export default function Dashboard({
   onEditarFechamento,
 }: DashboardProps) {
   const [fechamentoVisualizado, setFechamentoVisualizado] = useState<Fechamento | null>(null)
+  const [cardPeriodoAberto, setCardPeriodoAberto] = useState(false)
   const [wifiAberto, setWifiAberto] = useState(false)
+  const [valoresOcultos, setValoresOcultos] = useState(false)
   const [fechamentos, setFechamentos] = useState<Fechamento[] | null>(null)
   const [despesas, setDespesas] = useState<Despesa[] | null>(null)
   const [contas, setContas] = useState<ContaPagar[] | null>(null)
@@ -51,7 +54,10 @@ export default function Dashboard({
   const [erroFechamentos, setErroFechamentos] = useState('')
   const [erroDespesas, setErroDespesas] = useState('')
   const requisicao = useRef(0)
-  const [periodo, setPeriodo] = useFiltroSessao<Periodo>('dashboard.periodo', { inicio: '', fim: '' })
+  const [periodo, setPeriodo] = useFiltroSessao<Periodo>(
+    'dashboard.periodo',
+    periodoRapido('mes-atual', hojeBrasil()),
+  )
   const valido = periodoValido(periodo)
   const fechamentosFiltrados = fechamentos === null ? null : filtrarPeriodo(fechamentos, periodo)
   const despesasFiltradas = despesas === null ? null : filtrarPeriodo(despesas, periodo)
@@ -62,10 +68,19 @@ export default function Dashboard({
     : null
   const evolucao = construirEvolucaoDashboard(fechamentosFiltrados, despesasFiltradas, periodo)
   const alertaContas = resumirAlertaContas(contas, hojeBrasil())
-  const limiteExcedido = valido && (
-    (fechamentos !== null && resumo.faturamentoCentavos === null)
-    || (despesas !== null && resumo.despesasCentavos === null)
-  )
+  const limiteExcedido =
+    valido &&
+    ((fechamentos !== null && resumo.faturamentoCentavos === null) ||
+      (despesas !== null && resumo.despesasCentavos === null))
+
+  const zapDisponivel =
+    !carregando &&
+    valido &&
+    fechamentosFiltrados !== null &&
+    despesasFiltradas !== null &&
+    resumo.faturamentoCentavos !== null &&
+    resumo.despesasCentavos !== null &&
+    resumo.diferencaCentavos !== null
 
   const carregar = useCallback(async (signal?: AbortSignal) => {
     const atual = ++requisicao.current
@@ -113,39 +128,81 @@ export default function Dashboard({
     return () => controller.abort()
   }, [carregar])
 
+  function rotuloCurtoPeriodo(): string {
+    if (!periodo.inicio && !periodo.fim) return 'Todo o histórico'
+    const ini = periodo.inicio ? periodo.inicio.split('-').reverse().join('/') : 'início'
+    const fim = periodo.fim ? periodo.fim.split('-').reverse().join('/') : hojeBrasil().split('-').reverse().join('/')
+    return ini === fim ? ini : `${ini} a ${fim}`
+  }
+
   return (
     <>
-      <section className="dashboard-hero mt-6" aria-label="Ações rápidas da peixaria">
-        <div className="ocean-decoration" aria-hidden="true">
-          <Icon name="wave" />
-        </div>
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-5">
-          <div>
-            <p className="text-xs font-extrabold tracking-widest text-teal-200 uppercase">
-              Olá, {nomePerfil} · Rotina do dia
-            </p>
-            <h2 className="mt-1">O que você quer registrar agora?</h2>
-            <p className="mt-2">
-              Lance o fechamento conferido no caixa ou registre uma despesa em poucos toques.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" className="hero-primary-btn" onClick={onOpenFechamentos}>
-              <Icon name="plus" /> Registrar fechamento
-            </button>
-            <button type="button" className="hero-secondary-btn" onClick={onOpenDespesas}>
-              <Icon name="despesas" /> Nova despesa
-            </button>
-            <button type="button" className="hero-secondary-btn" onClick={() => setWifiAberto(true)}>
-              <Icon name="wifi" /> Wi-Fi
-            </button>
-          </div>
-        </div>
-      </section>
+      <PainelTopoDashboard
+        nomePerfil={nomePerfil}
+        periodo={periodo}
+        periodoValido={valido}
+        carregando={carregando}
+        resumo={resumo}
+        comparativo={comparativo}
+        quantidadeFechamentos={fechamentosFiltrados?.length ?? 0}
+        valoresOcultos={valoresOcultos}
+        onAlternarOcultar={() => setValoresOcultos((atual) => !atual)}
+        onAlterarPeriodo={setPeriodo}
+        onOpenFechamentos={onOpenFechamentos}
+        onOpenDespesas={onOpenDespesas}
+        onAbrirWifi={() => setWifiAberto(true)}
+        onAcaoZap={() => setCardPeriodoAberto(true)}
+        zapDisponivel={zapDisponivel}
+      />
 
       {!carregando && <AlertaContasDashboard alerta={alertaContas} onOpenContas={onOpenContas} />}
 
-      <FiltroPeriodoDashboard periodo={periodo} valido={valido} onAlterar={setPeriodo} />
+      <IndicadoresDashboard
+        resumo={resumo}
+        meiosPagamento={meiosPagamento}
+        comparativo={comparativo}
+        carregando={carregando}
+        periodoValido={valido}
+        quantidadeDespesas={despesasFiltradas?.length ?? 0}
+        valoresOcultos={valoresOcultos}
+      />
+
+      <ResumoFrasesDashboard
+        evolucao={evolucao}
+        meiosPagamento={meiosPagamento}
+        carregando={carregando}
+        periodoValido={valido}
+        valoresOcultos={valoresOcultos}
+        onSelecionarUltimos7Dias={() => setPeriodo(periodoRapido('ultimos-7-dias', hojeBrasil()))}
+      />
+
+      {(erroFechamentos || erroDespesas) && (
+        <div className="card mt-4">
+          <p role="alert" className="text-red-700">
+            {[erroFechamentos, erroDespesas].filter(Boolean).join(' ')}
+          </p>
+          <button type="button" className="secondary-button mt-3" onClick={() => void carregar()}>
+            Tentar carregar novamente
+          </button>
+        </div>
+      )}
+
+      {limiteExcedido && (
+        <p role="alert" className="mt-4 text-red-700">
+          O acumulado excede o limite permitido. Selecione um período menor.
+        </p>
+      )}
+
+      {valido && !carregando && (
+        <LancamentosRecentes
+          fechamentos={fechamentosFiltrados}
+          despesas={despesasFiltradas}
+          valoresOcultos={valoresOcultos}
+          onVisualizarFechamento={setFechamentoVisualizado}
+          onEditarFechamento={onEditarFechamento}
+          onOpenDespesas={onOpenDespesas}
+        />
+      )}
 
       <AcoesExportacaoDashboard
         periodo={periodo}
@@ -157,45 +214,6 @@ export default function Dashboard({
         despesas={despesasFiltradas}
       />
 
-      <IndicadoresDashboard
-        resumo={resumo}
-        meiosPagamento={meiosPagamento}
-        comparativo={comparativo}
-        carregando={carregando}
-        periodoValido={valido}
-        quantidadeFechamentos={fechamentosFiltrados?.length ?? 0}
-        quantidadeDespesas={despesasFiltradas?.length ?? 0}
-      />
-
-      <EvolucaoDashboard
-        evolucao={evolucao}
-        carregando={carregando}
-        periodoValido={valido}
-        onSelecionarUltimos7Dias={() => setPeriodo(periodoRapido('ultimos-7-dias', hojeBrasil()))}
-      />
-
-      {(erroFechamentos || erroDespesas) && (
-        <div className="card mt-5">
-          <p role="alert" className="text-red-700">{[erroFechamentos, erroDespesas].filter(Boolean).join(' ')}</p>
-          <button type="button" className="secondary-button mt-3" onClick={() => void carregar()}>
-            Tentar carregar novamente
-          </button>
-        </div>
-      )}
-      {limiteExcedido && (
-        <p role="alert" className="mt-4 text-red-700">
-          O acumulado excede o limite permitido. Selecione um período menor.
-        </p>
-      )}
-      {valido && !carregando && (
-        <LancamentosRecentes
-          fechamentos={fechamentosFiltrados}
-          despesas={despesasFiltradas}
-          onVisualizarFechamento={setFechamentoVisualizado}
-          onEditarFechamento={onEditarFechamento}
-          onOpenDespesas={onOpenDespesas}
-        />
-      )}
       {fechamentoVisualizado && (
         <ModalCompartilharFechamento
           fechamento={fechamentoVisualizado}
@@ -207,6 +225,30 @@ export default function Dashboard({
           titulo={`Fechamento de ${fechamentoVisualizado.data.split('-').reverse().join('/')}`}
           subtitulo="Confira o resumo do dia ou envie a imagem no WhatsApp."
           onFechar={() => setFechamentoVisualizado(null)}
+        />
+      )}
+      {cardPeriodoAberto && zapDisponivel && fechamentosFiltrados && despesasFiltradas && (
+        <ModalCompartilharPeriodo
+          dados={{
+            rotuloPeriodo: rotuloCurtoPeriodo(),
+            faturamentoCentavos: resumo.faturamentoCentavos ?? 0,
+            quantidadeFechamentos: fechamentosFiltrados.length,
+            meiosPagamento,
+            despesasCentavos: resumo.despesasCentavos ?? 0,
+            quantidadeDespesas: despesasFiltradas.length,
+            balancoCentavos: resumo.diferencaCentavos ?? 0,
+          }}
+          textoResumo={
+            gerarTextoResumoWhatsapp({
+              periodo,
+              resumo,
+              meiosPagamento,
+              quantidadeFechamentos: fechamentosFiltrados.length,
+              quantidadeDespesas: despesasFiltradas.length,
+            }) ?? ''
+          }
+          nomeArquivo={`resumo-peixaria-golfinho-${periodo.inicio || 'inicio'}-${periodo.fim || hojeBrasil()}.png`}
+          onFechar={() => setCardPeriodoAberto(false)}
         />
       )}
       {wifiAberto && <ModalWifiLoja onFechar={() => setWifiAberto(false)} />}

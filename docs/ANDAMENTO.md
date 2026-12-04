@@ -1,5 +1,15 @@
 # Andamento — Golfinho Gestão
 
+## Redesign do Dashboard, Fechamentos e Cards PNG para WhatsApp — 04/12/2026
+
+Aplicada a nova experiência visual inspirada em apps bancários simples (foco em leitura rápida e uso em celular para toda a família):
+
+- **Bloco 1 — Novo Dashboard (`PainelTopoDashboard.tsx`, `ResumoFrasesDashboard.tsx`, `IndicadoresDashboard.tsx`, `LancamentosRecentes.tsx`, `Dashboard.tsx`, `utils/periodo.ts`, `Icon.tsx`):** cabeçalho azul-marinho com botão de privacidade (olhinho), pílulas `Hoje`, `Ontem` (novo atalho em `periodoRapido`), `7 dias` e `Este mês` (padrão ao abrir), faturamento em destaque, fileira de ações circulares (`Fechar caixa`, `Card Zap`, `Wi-Fi`, `Despesa`), faixa adaptativa de Despesas/Balanço (exibida apenas quando há despesas no período), frases diretas em português com gráfico recolhido atrás de `Ver gráfico` e `Últimos fechamentos` enxuto.
+- **Bloco 2 — Nova tela de Fechamentos (`ImportarFotoFechamentos.tsx`, `HistoricoFechamentos.tsx`):** topo azul-marinho focado em `Tirar foto do fechamento` (+ galeria e digitação manual) e histórico agrupado por mês com total mensal, quadradinho da data (`dia`/`dia da semana`), badge `Zap ↗` e resumo de Pix/Cartão/Dinheiro.
+- **Bloco 3 — Cards PNG do WhatsApp (`compartilharFechamento.ts`, `ModalCompartilharPeriodo.tsx`, `Dashboard.tsx`):** atualizada a arte do comprovante diário em Canvas 2D com a nova logo do golfinho e paleta azul-marinho/turquesa, e criado o `ModalCompartilharPeriodo` acionado pelo botão `Card Zap` do Dashboard para gerar e enviar a imagem do período selecionado.
+
+Verificado nesta sessão neste PC: 44 testes automatizados do frontend (`npm.cmd --prefix frontend test`, incluindo o novo atalho `ontem`), TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd --prefix frontend run build`) e `git diff --check` aprovados. Conferência visual no celular (Dashboard, Fechamentos e Card Zap) aguarda publicação na Vercel.
+
 ## Logo do golfinho (Arco Limpo) no PWA, notificações e interface — 04/12/2026
 
 Corrigida a exibição do ícone de notificação Web Push na tela de bloqueio/barra de status e atualizada a identidade visual do app com o novo símbolo geométrico do golfinho (**Arco Limpo**):

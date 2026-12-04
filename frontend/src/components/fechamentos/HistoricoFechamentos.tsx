@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Icon from '../Icon'
 import { useFiltroSessao } from '../../hooks/SessaoNavegacao'
 import type { Fechamento } from '../../types/fechamentos'
 import { dataValida, moeda } from '../../utils/financeiro'
@@ -12,6 +11,53 @@ type HistoricoFechamentosProps = {
   onExcluir: (fechamento: Fechamento) => void
   onVisualizar: (fechamento: Fechamento) => void
   onCompartilhar: (fechamento: Fechamento) => void
+}
+
+const MESES_EXTENSO = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+]
+
+const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+
+function infoData(iso: string): { dia: string; semana: string; anoMes: string; tituloMes: string } {
+  const [ano, mes, dia] = iso.split('-')
+  const idxMes = Math.max(0, Math.min(11, Number(mes) - 1))
+  const dt = new Date(`${iso}T12:00:00Z`)
+  return {
+    dia,
+    semana: DIAS_CURTOS[dt.getUTCDay()] ?? '',
+    anoMes: `${ano}-${mes}`,
+    tituloMes: `${MESES_EXTENSO[idxMes]} ${ano}`,
+  }
+}
+
+type GrupoMes = {
+  chave: string
+  titulo: string
+  totalCentavos: number
+  itens: Fechamento[]
+}
+
+function agruparPorMes(lista: Fechamento[]): GrupoMes[] {
+  const grupos = new Map<string, GrupoMes>()
+  for (const item of lista) {
+    const info = infoData(item.data)
+    const total = item.dinheiroCentavos + item.pixCentavos + item.cartaoCentavos
+    const existente = grupos.get(info.anoMes)
+    if (existente) {
+      existente.itens.push(item)
+      existente.totalCentavos += total
+    } else {
+      grupos.set(info.anoMes, {
+        chave: info.anoMes,
+        titulo: info.tituloMes,
+        totalCentavos: total,
+        itens: [item],
+      })
+    }
+  }
+  return Array.from(grupos.values())
 }
 
 export default function HistoricoFechamentos({
@@ -36,6 +82,8 @@ export default function HistoricoFechamentos({
         (registro) => (!inicio || registro.data >= inicio) && (!fim || registro.data <= fim),
       )
 
+  const grupos = agruparPorMes(filtrados)
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,13 +91,13 @@ export default function HistoricoFechamentos({
           <h2>Histórico de fechamentos</h2>
           <p role="status" className="mt-0.5 text-xs font-medium text-muted">
             {filtrados.length === 1
-              ? '1 fechamento encontrado'
-              : `${filtrados.length} fechamentos encontrados`}
+              ? '1 dia registrado'
+              : `${filtrados.length} dias registrados`}
           </p>
         </div>
         <button
           type="button"
-          className="text-sm font-semibold text-ocean underline-offset-2 hover:underline"
+          className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
           aria-expanded={mostrarFiltros}
           onClick={() => setMostrarFiltros((atual) => !atual)}
         >
@@ -104,93 +152,131 @@ export default function HistoricoFechamentos({
             : 'Nenhum fechamento neste período.'}
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-slate-200/80">
-          {filtrados.map((fechamento) => {
-            const totalCentavos =
-              fechamento.dinheiroCentavos +
-              fechamento.pixCentavos +
-              fechamento.cartaoCentavos
-            const dataBr = fechamento.data.split('-').reverse().join('/')
-            const autoria = textoAutoria(
-              fechamento.criadoPorId,
-              fechamento.atualizadoPorId,
-              mapaPerfis,
-            )
+        <div className="mt-5 space-y-6">
+          {grupos.map((grupo) => (
+            <div key={grupo.chave}>
+              <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-xs font-extrabold tracking-wider text-slate-400 uppercase">
+                  {grupo.titulo}
+                </h3>
+                <span className="tabular text-xs font-semibold text-slate-500">
+                  {grupo.itens.length} {grupo.itens.length === 1 ? 'dia' : 'dias'} · Total{' '}
+                  <strong className="text-slate-800">{moeda(grupo.totalCentavos)}</strong>
+                </span>
+              </div>
 
-            return (
-              <li key={fechamento.id} className="py-4 first:pt-2 last:pb-0">
-                <button
-                  type="button"
-                  className="-mx-2 block w-[calc(100%+16px)] rounded-xl px-2 py-1.5 text-left transition hover:bg-slate-50"
-                  aria-label={`Ver comprovante do fechamento de ${dataBr}`}
-                  onClick={() => onVisualizar(fechamento)}
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-bold text-navy">{dataBr}</h3>
-                      {fechamento.apenasTotal && (
-                        <span className="soft-badge">Caderno · só total</span>
+              <ul className="space-y-2.5">
+                {grupo.itens.map((fechamento) => {
+                  const totalCentavos =
+                    fechamento.dinheiroCentavos +
+                    fechamento.pixCentavos +
+                    fechamento.cartaoCentavos
+                  const dataBr = fechamento.data.split('-').reverse().join('/')
+                  const { dia, semana } = infoData(fechamento.data)
+                  const autoria = textoAutoria(
+                    fechamento.criadoPorId,
+                    fechamento.atualizadoPorId,
+                    mapaPerfis,
+                  )
+
+                  return (
+                    <li
+                      key={fechamento.id}
+                      className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5 transition hover:bg-slate-100/70"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                          aria-label={`Ver comprovante do fechamento de ${dataBr}`}
+                          onClick={() => onVisualizar(fechamento)}
+                        >
+                          <span
+                            className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl leading-none ${
+                              fechamento.apenasTotal
+                                ? 'bg-amber-100 text-amber-900'
+                                : 'bg-[#0a2239] text-white'
+                            }`}
+                          >
+                            <span className="text-sm font-extrabold">{dia}</span>
+                            <span
+                              className={`mt-0.5 text-[10px] font-bold uppercase ${
+                                fechamento.apenasTotal ? 'text-amber-800' : 'text-teal-300'
+                              }`}
+                            >
+                              {semana}
+                            </span>
+                          </span>
+                          <div className="min-w-0">
+                            <p className="tabular text-base font-extrabold text-slate-900">
+                              {moeda(totalCentavos)}
+                            </p>
+                            <p className="truncate text-xs text-slate-500">
+                              {fechamento.apenasTotal
+                                ? `Caderno · só o total${autoria ? ` · ${autoria}` : ''}`
+                                : autoria || dataBr}
+                            </p>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="shrink-0 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-200"
+                          aria-label={`Enviar fechamento de ${dataBr} no WhatsApp`}
+                          onClick={() => onCompartilhar(fechamento)}
+                        >
+                          Zap ↗
+                        </button>
+                      </div>
+
+                      {!fechamento.apenasTotal && (
+                        <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-slate-200/70 pt-2 text-xs text-slate-600 tabular">
+                          <span>
+                            Pix{' '}
+                            <strong className="block font-bold text-slate-900">
+                              {moeda(fechamento.pixCentavos)}
+                            </strong>
+                          </span>
+                          <span>
+                            Cartão{' '}
+                            <strong className="block font-bold text-slate-900">
+                              {moeda(fechamento.cartaoCentavos)}
+                            </strong>
+                          </span>
+                          <span>
+                            Dinheiro{' '}
+                            <strong className="block font-bold text-slate-900">
+                              {moeda(fechamento.dinheiroCentavos)}
+                            </strong>
+                          </span>
+                        </div>
                       )}
-                    </div>
-                    <p className="tabular text-lg font-extrabold text-navy">
-                      {moeda(totalCentavos)}
-                    </p>
-                  </div>
 
-                  {fechamento.apenasTotal ? (
-                    <p className="mt-1 text-xs text-muted">
-                      Somente valor total (caderno){autoria ? ` · ${autoria}` : ''}
-                    </p>
-                  ) : (
-                    <p className="mt-1.5 text-sm text-muted tabular">
-                      Pix <strong className="font-semibold text-slate-800">{moeda(fechamento.pixCentavos)}</strong>
-                      {' · '}
-                      Cartão <strong className="font-semibold text-slate-800">{moeda(fechamento.cartaoCentavos)}</strong>
-                      {' · '}
-                      Dinheiro <strong className="font-semibold text-slate-800">{moeda(fechamento.dinheiroCentavos)}</strong>
-                    </p>
-                  )}
-
-                  {!fechamento.apenasTotal && autoria && (
-                    <p className="mt-1 text-xs text-muted">{autoria}</p>
-                  )}
-                </button>
-
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    className="secondary-button whatsapp-button-soft"
-                    style={{ minHeight: '40px', padding: '7px 14px', fontSize: '14px' }}
-                    aria-label={`Enviar fechamento de ${dataBr} no WhatsApp`}
-                    onClick={() => onCompartilhar(fechamento)}
-                  >
-                    <Icon name="share" className="h-4 w-4" />
-                    <span>WhatsApp</span>
-                  </button>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      className="rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-navy"
-                      aria-label={`Editar fechamento de ${dataBr}`}
-                      onClick={() => onEditar(fechamento)}
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg px-2.5 py-2 text-sm font-semibold text-rose-700/85 hover:bg-rose-50 hover:text-rose-800"
-                      aria-label={`Excluir fechamento de ${dataBr}`}
-                      onClick={() => onExcluir(fechamento)}
-                    >
-                      Excluir
-                    </button>
-                  </div>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+                      <div className="mt-2 flex items-center justify-end gap-3 border-t border-slate-200/50 pt-1.5">
+                        <button
+                          type="button"
+                          className="text-xs font-semibold text-slate-600 hover:text-navy hover:underline"
+                          aria-label={`Editar fechamento de ${dataBr}`}
+                          onClick={() => onEditar(fechamento)}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          className="text-xs font-semibold text-red-700 hover:underline"
+                          aria-label={`Excluir fechamento de ${dataBr}`}
+                          onClick={() => onExcluir(fechamento)}
+                        >
+                          Excluir
+                        </button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       )}
     </>
   )

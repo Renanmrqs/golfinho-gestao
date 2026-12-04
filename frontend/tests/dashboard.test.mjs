@@ -30,8 +30,9 @@ const despesas = [
   { id: 'exemplo-2', data: '2026-11-07', descricao: 'Fictícia B', valorCentavos: 1000 },
 ]
 
-test('atalhos de hoje e mês atual usam limites inclusivos até a data informada', () => {
+test('atalhos de hoje, ontem e mês atual usam limites inclusivos até a data informada', () => {
   assert.deepEqual(periodoRapido('hoje', '2026-11-16'), { inicio: '2026-11-16', fim: '2026-11-16' })
+  assert.deepEqual(periodoRapido('ontem', '2026-11-16'), { inicio: '2026-11-15', fim: '2026-11-15' })
   const periodo = periodoRapido('mes-atual', '2026-11-06')
   assert.deepEqual(periodo, { inicio: '2026-11-01', fim: '2026-11-06' })
   assert.equal(filtrarPeriodo(fechamentos, periodo).length, 1)

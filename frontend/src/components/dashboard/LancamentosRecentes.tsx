@@ -5,6 +5,7 @@ import { moeda } from '../../utils/financeiro'
 type LancamentosRecentesProps = {
   fechamentos: Fechamento[] | null
   despesas: Despesa[] | null
+  valoresOcultos?: boolean
   onVisualizarFechamento: (fechamento: Fechamento) => void
   onEditarFechamento: (fechamento: Fechamento) => void
   onOpenDespesas: () => void
@@ -13,12 +14,16 @@ type LancamentosRecentesProps = {
 export default function LancamentosRecentes({
   fechamentos,
   despesas,
+  valoresOcultos = false,
   onVisualizarFechamento,
   onEditarFechamento,
   onOpenDespesas,
 }: LancamentosRecentesProps) {
+  const mostrarDespesas = despesas === null || despesas.length > 0
+  const mask = (valorCentavos: number) => (valoresOcultos ? 'R$ •••••' : moeda(valorCentavos))
+
   return (
-    <div className="mt-6 grid gap-5 xl:grid-cols-2">
+    <div className={`mt-4 grid gap-4 ${mostrarDespesas ? 'xl:grid-cols-2' : ''}`}>
       <section className="card min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2>Últimos fechamentos</h2>
@@ -53,7 +58,7 @@ export default function LancamentosRecentes({
                       </p>
                     </div>
                     <strong className="tabular shrink-0 text-base font-extrabold text-teal-800">
-                      {moeda(total)}
+                      {mask(total)}
                     </strong>
                   </button>
                   <button
@@ -71,40 +76,40 @@ export default function LancamentosRecentes({
         )}
       </section>
 
-      <section className="card min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2>Últimas despesas</h2>
-          <button type="button" className="text-xs font-bold text-ocean hover:underline" onClick={onOpenDespesas}>
-            Gerenciar despesas →
-          </button>
-        </div>
-        {despesas === null ? (
-          <p className="mt-4 text-muted">Despesas indisponíveis.</p>
-        ) : despesas.length === 0 ? (
-          <p className="mt-4 text-muted">Nenhuma despesa neste período.</p>
-        ) : (
-          <ul className="mt-4 divide-y divide-slate-100">
-            {despesas.slice(0, 5).map((registro) => (
-              <li key={registro.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                <div className="min-w-0 flex-1 basis-40">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="break-words">{registro.descricao}</h3>
-                    {registro.origemContaId && (
-                      <span className="soft-badge">Conta paga</span>
-                    )}
+      {mostrarDespesas && (
+        <section className="card min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2>Últimas despesas</h2>
+            <button type="button" className="text-xs font-bold text-ocean hover:underline" onClick={onOpenDespesas}>
+              Gerenciar despesas →
+            </button>
+          </div>
+          {despesas === null ? (
+            <p className="mt-4 text-muted">Despesas indisponíveis.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-slate-100">
+              {despesas.slice(0, 5).map((registro) => (
+                <li key={registro.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div className="min-w-0 flex-1 basis-40">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="break-words">{registro.descricao}</h3>
+                      {registro.origemContaId && (
+                        <span className="soft-badge">Conta paga</span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-muted">
+                      {registro.data.split('-').reverse().join('/')}
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs font-medium text-muted">
-                    {registro.data.split('-').reverse().join('/')}
-                  </p>
-                </div>
-                <strong className="tabular text-base font-extrabold text-amber-800">
-                  {moeda(registro.valorCentavos)}
-                </strong>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  <strong className="tabular text-base font-extrabold text-amber-800">
+                    {mask(registro.valorCentavos)}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   )
 }
