@@ -23,6 +23,7 @@ type PainelTopoDashboardProps = {
   onOpenDespesas: () => void
   onAbrirWifi: () => void
   onAcaoZap: () => void
+  onAbrirMenu?: () => void
   zapDisponivel: boolean
 }
 
@@ -61,6 +62,7 @@ export default function PainelTopoDashboard({
   onOpenDespesas,
   onAbrirWifi,
   onAcaoZap,
+  onAbrirMenu,
   zapDisponivel,
 }: PainelTopoDashboardProps) {
   const hoje = hojeBrasil()
@@ -114,15 +116,28 @@ export default function PainelTopoDashboard({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onAlternarOcultar}
-            className="no-print flex h-10 w-10 items-center justify-center rounded-full bg-white/12 text-white transition hover:bg-white/20"
-            aria-label={valoresOcultos ? 'Mostrar valores' : 'Ocultar valores'}
-            title={valoresOcultos ? 'Mostrar valores' : 'Ocultar valores'}
-          >
-            <Icon name={valoresOcultos ? 'eyeOff' : 'eye'} className="h-5 w-5" />
-          </button>
+          <div className="no-print flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onAlternarOcultar}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/12 text-white transition hover:bg-white/20"
+              aria-label={valoresOcultos ? 'Mostrar valores' : 'Ocultar valores'}
+              title={valoresOcultos ? 'Mostrar valores' : 'Ocultar valores'}
+            >
+              <Icon name={valoresOcultos ? 'eyeOff' : 'eye'} className="h-5 w-5" />
+            </button>
+            {onAbrirMenu && (
+              <button
+                type="button"
+                onClick={onAbrirMenu}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/12 text-white transition hover:bg-white/20 lg:hidden"
+                aria-label="Abrir menu"
+                title="Menu"
+              >
+                <Icon name="menu" className="h-5 w-5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Pílulas de período */}

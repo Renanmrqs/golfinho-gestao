@@ -46,7 +46,7 @@ export default function IndicadoresDashboard({
 
   return (
     <section
-      className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200/90 bg-white shadow-xs"
+      className="-mx-5 divide-y divide-slate-100 border-b border-slate-200/80 bg-white sm:-mx-9 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border lg:shadow-xs"
       aria-label="Detalhamento do período"
       aria-live="polite"
     >

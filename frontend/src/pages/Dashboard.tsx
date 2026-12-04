@@ -33,6 +33,7 @@ type DashboardProps = {
   onOpenDespesas: () => void
   onOpenContas: () => void
   onEditarFechamento: (fechamento: Fechamento) => void
+  onAbrirMenu?: () => void
 }
 
 export default function Dashboard({
@@ -42,6 +43,7 @@ export default function Dashboard({
   onOpenDespesas,
   onOpenContas,
   onEditarFechamento,
+  onAbrirMenu,
 }: DashboardProps) {
   const [fechamentoVisualizado, setFechamentoVisualizado] = useState<Fechamento | null>(null)
   const [cardPeriodoAberto, setCardPeriodoAberto] = useState(false)
@@ -152,6 +154,7 @@ export default function Dashboard({
         onOpenDespesas={onOpenDespesas}
         onAbrirWifi={() => setWifiAberto(true)}
         onAcaoZap={() => setCardPeriodoAberto(true)}
+        onAbrirMenu={onAbrirMenu}
         zapDisponivel={zapDisponivel}
       />
 

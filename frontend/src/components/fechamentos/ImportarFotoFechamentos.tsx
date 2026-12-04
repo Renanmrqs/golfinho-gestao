@@ -23,6 +23,7 @@ type ImportarFotoFechamentosProps = {
   onImportado: (salvos: Fechamento[]) => void
   formularioManualAberto: boolean
   onAlternarFormularioManual: () => void
+  onAbrirMenu?: () => void
 }
 
 export default function ImportarFotoFechamentos({
@@ -30,6 +31,7 @@ export default function ImportarFotoFechamentos({
   onImportado,
   formularioManualAberto,
   onAlternarFormularioManual,
+  onAbrirMenu,
 }: ImportarFotoFechamentosProps) {
   const [lendo, setLendo] = useState(false)
   const [salvandoLote, setSalvandoLote] = useState(false)
@@ -204,14 +206,27 @@ export default function ImportarFotoFechamentos({
   return (
     <section className="-mx-5 overflow-hidden border-b border-slate-200/90 bg-white shadow-sm sm:-mx-9 lg:mx-0 lg:rounded-3xl lg:border">
       <div className="bg-gradient-to-br from-[#0a2239] via-[#0e3252] to-[#134e6f] px-5 pt-5 pb-6 text-white sm:px-7">
-        <div>
-          <p className="text-xs font-bold tracking-wider text-teal-200 uppercase">
-            Fechamento do dia
-          </p>
-          <h2 className="mt-1 text-xl font-extrabold text-white">Fechar caixa</h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-300">
-            Tire uma foto do comprovante ou do caderno que o app já lê os valores.
-          </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold tracking-wider text-teal-200 uppercase">
+              Fechamento do dia
+            </p>
+            <h2 className="mt-1 text-xl font-extrabold text-white">Fechar caixa</h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-300">
+              Tire uma foto do comprovante ou do caderno que o app já lê os valores.
+            </p>
+          </div>
+          {onAbrirMenu && (
+            <button
+              type="button"
+              onClick={onAbrirMenu}
+              className="no-print flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/12 text-white transition hover:bg-white/20 lg:hidden"
+              aria-label="Abrir menu"
+              title="Menu"
+            >
+              <Icon name="menu" className="h-5 w-5" />
+            </button>
+          )}
         </div>
 
         <div className="mt-4 flex flex-col gap-2.5">

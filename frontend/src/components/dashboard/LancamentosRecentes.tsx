@@ -23,8 +23,8 @@ export default function LancamentosRecentes({
   const mask = (valorCentavos: number) => (valoresOcultos ? 'R$ •••••' : moeda(valorCentavos))
 
   return (
-    <div className={`mt-4 grid gap-4 ${mostrarDespesas ? 'xl:grid-cols-2' : ''}`}>
-      <section className="card min-w-0">
+    <div className={`-mx-5 divide-y divide-slate-200/80 bg-white sm:-mx-9 lg:mx-0 lg:mt-4 lg:grid lg:gap-4 lg:divide-y-0 lg:bg-transparent ${mostrarDespesas ? 'xl:grid-cols-2' : ''}`}>
+      <section className="min-w-0 px-5 py-5 sm:px-9 lg:rounded-2xl lg:border lg:border-slate-200/90 lg:bg-white lg:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2>Últimos fechamentos</h2>
           <span className="text-xs font-semibold text-muted">Toque no dia para ver</span>
@@ -77,7 +77,7 @@ export default function LancamentosRecentes({
       </section>
 
       {mostrarDespesas && (
-        <section className="card min-w-0">
+        <section className="min-w-0 px-5 py-5 sm:px-9 lg:rounded-2xl lg:border lg:border-slate-200/90 lg:bg-white lg:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2>Últimas despesas</h2>
             <button type="button" className="text-xs font-bold text-ocean hover:underline" onClick={onOpenDespesas}>

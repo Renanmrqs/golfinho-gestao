@@ -45,7 +45,7 @@ export default function ResumoFrasesDashboard({
 
   return (
     <section
-      className="mt-4 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-xs"
+      className="-mx-5 border-b border-slate-200/80 bg-white px-5 py-4 sm:-mx-9 sm:px-9 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border lg:px-5 lg:shadow-xs"
       aria-label="Resumo em frases"
     >
       <div className="flex items-center justify-between gap-2">

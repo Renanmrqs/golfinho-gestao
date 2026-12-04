@@ -139,7 +139,11 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
     <div className="min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
       <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
 
-      <aside className="sidebar">
+      <aside
+        className={`sidebar ${
+          (page === 'dashboard' || page === 'fechamentos') && !menuOpen ? 'hidden lg:block' : ''
+        }`}
+      >
         <div className="flex items-center justify-between gap-4">
           <a
             className="brand"
@@ -292,6 +296,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
               onOpenDespesas={() => navigate('despesas')}
               onOpenContas={() => navigate('contas')}
               onEditarFechamento={abrirEdicao}
+              onAbrirMenu={() => setMenuOpen(true)}
             />
           )}
 
@@ -302,6 +307,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
               perfilId={perfil.id}
               mapaPerfis={mapaPerfis}
               onOpenDashboard={() => navigate('dashboard')}
+              onAbrirMenu={() => setMenuOpen(true)}
             />
           )}
 

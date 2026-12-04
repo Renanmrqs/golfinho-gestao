@@ -15,6 +15,7 @@ type FechamentosProps = {
   fechamentoInicial: Fechamento | null
   perfilId: string
   mapaPerfis?: Record<string, string>
+  onAbrirMenu?: () => void
 }
 
 export default function Fechamentos({
@@ -22,6 +23,7 @@ export default function Fechamentos({
   fechamentoInicial,
   perfilId,
   mapaPerfis = {},
+  onAbrirMenu,
 }: FechamentosProps) {
   const [fechamentos, setFechamentos] = useState<Fechamento[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -143,11 +145,11 @@ export default function Fechamentos({
 
   return (
     <>
-      <ControleNotificacoesPush perfilId={perfilId} exibirQuando="inativo" />
       <ImportarFotoFechamentos
         fechamentosExistentes={fechamentos}
         formularioManualAberto={formularioAberto}
         onAlternarFormularioManual={alternarFormularioManual}
+        onAbrirMenu={onAbrirMenu}
         onImportado={(salvos) => {
           const qtd = salvos.length
           setMensagem(`${qtd} ${qtd === 1 ? 'fechamento importado' : 'fechamentos importados'} da foto.`)
@@ -160,6 +162,7 @@ export default function Fechamentos({
           }
         }}
       />
+      <ControleNotificacoesPush perfilId={perfilId} exibirQuando="inativo" />
       {formularioAberto && (
         <FormularioFechamento
           key={versaoFormulario}
@@ -179,7 +182,12 @@ export default function Fechamentos({
           onEdicaoAlterada={setIdEmEdicao}
         />
       )}
-      <section ref={historico} tabIndex={-1} className="card mt-5" aria-label="Histórico de fechamentos">
+      <section
+        ref={historico}
+        tabIndex={-1}
+        className="-mx-5 bg-white px-5 py-5 sm:-mx-9 sm:px-9 lg:mx-0 lg:mt-5 lg:rounded-2xl lg:border lg:border-slate-200/90 lg:p-6"
+        aria-label="Histórico de fechamentos"
+      >
         {mensagem && <p role="status" className="mb-4 text-ocean">{mensagem}</p>}
         {erro ? (
           <div>
