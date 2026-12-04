@@ -14,11 +14,14 @@ Registro de ideias e aprendizados reais de campo coletados em **01/12/2026**, pa
 
 ## Backlog priorizado de ideias (para avaliar após uso real)
 
-### 1. Análises em linguagem humana ("frases diretas", sem depender de gráfico)
-Substituir ou complementar gráficos com frases curtas e fáceis de entender para os sócios:
-- Comparativo do dia: *"Hoje ficou 14% acima da média dos últimos 30 dias"* ou *"Melhor terça-feira do mês"*.
-- Comparativo sazonal **ano contra ano (YoY)** quando houver histórico cadastrado: *"Dezembro/2026 até o dia 15 está 18% acima do mesmo período de Dezembro/2025"*.
-- Ideal para acompanhar a temporada de verão sem precisar interpretar eixos ou barras.
+### 1. Aba dedicada de Análise de Temporada (Ano contra Ano + Card PNG + Relatório PDF)
+- **Prioridade estratégica (atualizado em 04/12/2026):** acabar com o *"disse-me-disse"* de *"esse ano está muito pior / ano passado foi muito melhor"* trazendo dados reais sem poluir o `Início` simples feito para o dia a dia.
+- **Pré-requisito de dados:** cadastrar o histórico de **dezembro do ano passado** (e em seguida **janeiro do ano passado**) via foto do caderno para comparar mês a mês e trecho a trecho com a temporada atual.
+- **O que a aba de Análise deve entregar:**
+  - Comparativo **ano contra ano (YoY)** em linguagem direta (*"Dezembro/2026 até o dia 15 está X% acima/abaixo do mesmo trecho de Dezembro/2025"*).
+  - Leitura dos **melhores dias da semana**, média diária e evolução dos canais (Pix, Cartão, Dinheiro).
+  - Espaço opcional de contexto/anotação do período (ex.: clima/chuva, feriados, movimento de praia) para explicar variações fora da curva.
+  - Exportação pronta para os sócios: **Card PNG bonito para WhatsApp** e **relatório detalhado em PDF** da temporada.
 
 ### 2. Lembrete inteligente de fechamento (respeitando dias úteis, fins de semana e feriados)
 Evitar quebrar o hábito quando alguém esquece de lançar o fechamento do dia:
@@ -34,8 +37,9 @@ Extensão direta do comprovante diário que funcionou bem:
 ### 4. Polimento visual dos botões de WhatsApp e telas mobile
 - Revisar futuramente a identidade visual dos botões de compartilhamento/WhatsApp (ícone próprio, hierarquia de cores e espaçamentos) após observar como o pai e o tio interagem no dia a dia.
 
-### 5. Retiradas, vales e diárias da equipe (mantido em espera)
-- Aba enxuta separada das despesas operacionais (conforme rascunho em `PROJETO.md`), apenas se a equipe sentir necessidade após consolidar os fechamentos.
+### 5. Retiradas, vales, diárias e salários da equipe (módulo futuro)
+- Manter **Despesas** e **Contas a Pagar** congelados no layout atual (sem retrabalho prematuro); se o uso real confirmar que não são utilizados pela equipe, avaliar remover/substituir futuramente.
+- Evolução futura planejada: módulo próprio de **Salários, vales, diárias e retiradas**, desenhado com cuidado via `/grill-me` antes de codar por envolver vários pormenores da rotina real da peixaria.
 
 ### 6. Visão comercial futura (*white-label* para pequenos comércios)
 - O fluxo **foto do papel/cupom → conferência rápida → notificação → comprovante PNG no WhatsApp** atende dores comuns de açougues, padarias, quitandas, mercadinhos e pequenos comércios familiares.
