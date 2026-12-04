@@ -241,7 +241,7 @@ export default function Fechamentos({
         />
       )}
       <ControleNotificacoesPush perfilId={perfilId} exibirQuando="ativo" />
-      <button className="secondary-button mt-6" onClick={onOpenDashboard}>
+      <button className="secondary-button mt-6 hidden lg:inline-flex" onClick={onOpenDashboard}>
         Voltar ao dashboard
       </button>
     </>

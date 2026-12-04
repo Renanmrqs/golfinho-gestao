@@ -19,7 +19,7 @@ export default function ControleNotificacoesPush({
   // Quando já está ativo, exibe apenas uma barra discreta no rodapé sem competir com o conteúdo.
   if (estado === 'ativo') {
     return (
-      <div className="mt-6 border-t border-slate-200/80 pt-4">
+      <div className="-mx-5 border-t border-slate-100 bg-white px-5 py-3.5 sm:-mx-9 sm:px-9 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border lg:border-slate-200/90">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5 font-semibold text-teal-800">
             <Icon name="bell" className="h-4 w-4" />
@@ -55,7 +55,7 @@ export default function ControleNotificacoesPush({
 
   // Quando ainda não está ativo, exibe um aviso compacto e sutil para facilitar a ativação.
   return (
-    <section className="mt-5 rounded-xl border border-sky-200/80 bg-white/90 px-4 py-3.5 shadow-xs">
+    <section className="-mx-5 border-b border-slate-200/80 bg-sky-50/70 px-5 py-3.5 sm:-mx-9 sm:px-9 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border lg:border-sky-200/80 lg:bg-white/90">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-ocean">

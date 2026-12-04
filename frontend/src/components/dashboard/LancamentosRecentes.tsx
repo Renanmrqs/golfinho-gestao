@@ -42,28 +42,31 @@ export default function LancamentosRecentes({
                 <li key={registro.id} className="flex items-center justify-between gap-2 py-3">
                   <button
                     type="button"
-                    className="-mx-2 flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-left transition hover:bg-slate-50"
+                    className="-mx-2 flex min-w-0 flex-1 items-center justify-between gap-2.5 rounded-xl px-2 py-1.5 text-left transition hover:bg-slate-50"
                     onClick={() => onVisualizarFechamento(registro)}
                     aria-label={`Ver comprovante do fechamento de ${dataBr}`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-bold text-slate-900">{dataBr}</p>
-                        {registro.apenasTotal && <span className="soft-badge">Caderno · só total</span>}
+                        {registro.apenasTotal && <span className="soft-badge">Caderno</span>}
                       </div>
-                      <p className="tabular mt-1 text-xs text-muted">
-                        {registro.apenasTotal
-                          ? 'Faturamento total (caderno)'
-                          : `Pix ${moeda(registro.pixCentavos)} · Cartão ${moeda(registro.cartaoCentavos)} · Dinheiro ${moeda(registro.dinheiroCentavos)}`}
+                      <p className="mt-0.5 text-xs text-muted">
+                        Toque para abrir o card
                       </p>
                     </div>
-                    <strong className="tabular shrink-0 text-base font-extrabold text-teal-800">
-                      {mask(total)}
-                    </strong>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <strong className="tabular text-base font-extrabold text-slate-900">
+                        {mask(total)}
+                      </strong>
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                        Zap ↗
+                      </span>
+                    </div>
                   </button>
                   <button
                     type="button"
-                    className="shrink-0 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-navy"
+                    className="shrink-0 rounded-lg px-2 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-navy"
                     onClick={() => onEditarFechamento(registro)}
                     aria-label={`Editar fechamento de ${dataBr}`}
                   >

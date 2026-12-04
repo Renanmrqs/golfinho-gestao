@@ -8,7 +8,9 @@ Aplicada a nova experiência visual inspirada em apps bancários simples (foco e
 - **Bloco 2 — Nova tela de Fechamentos (`ImportarFotoFechamentos.tsx`, `HistoricoFechamentos.tsx`):** topo azul-marinho focado em `Tirar foto do fechamento` (+ galeria e digitação manual) e histórico agrupado por mês com total mensal, quadradinho da data (`dia`/`dia da semana`), badge `Zap ↗` e resumo de Pix/Cartão/Dinheiro.
 - **Bloco 3 — Cards PNG do WhatsApp (`compartilharFechamento.ts`, `ModalCompartilharPeriodo.tsx`, `Dashboard.tsx`):** atualizada a arte do comprovante diário em Canvas 2D com a nova logo do golfinho e paleta azul-marinho/turquesa, e criado o `ModalCompartilharPeriodo` acionado pelo botão `Card Zap` do Dashboard para gerar e enviar a imagem do período selecionado.
 
-Verificado nesta sessão neste PC: 44 testes automatizados do frontend (`npm.cmd --prefix frontend test`, incluindo o novo atalho `ontem`), TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd --prefix frontend run build`) e `git diff --check` aprovados. Conferência visual no celular (Dashboard, Fechamentos e Card Zap) aguarda publicação na Vercel.
+- **Acabamento mobile fiel ao mockup (`App.tsx`, `styles.css`, `AlertaContasDashboard.tsx`, `AcoesExportacaoDashboard.tsx`, `LancamentosRecentes.tsx`, `ControleNotificacoesPush.tsx`, `Fechamentos.tsx`):** menu mobile convertido em drawer branco sobreposto (`fixed inset-0 z-50`), removido alerta `"Contas em dia"` quando sem pendências, removido botão duplicado de WhatsApp no rodapé e footer/voltar redundantes no celular, barra inferior limpa sem caixa azulada na aba ativa, faixa de notificações rente ao layout e selo `Zap ↗` explícito em `Últimos fechamentos`.
+
+Verificado nesta sessão neste PC: 44 testes automatizados do frontend (`npm.cmd --prefix frontend test`, incluindo o novo atalho `ontem`), TypeScript (`tsc -b`), build de produção do Vite (`npm.cmd --prefix frontend run build`), conferência visual com screenshots reais em Chrome headless mobile e `git diff --check` aprovados.
 
 ## Logo do golfinho (Arco Limpo) no PWA, notificações e interface — 04/12/2026
 

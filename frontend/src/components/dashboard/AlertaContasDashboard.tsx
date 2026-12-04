@@ -13,23 +13,31 @@ export default function AlertaContasDashboard({ alerta, onOpenContas }: AlertaCo
   if (alerta.vencidasQuantidade > 0) {
     const plural = alerta.vencidasQuantidade > 1
     return (
-      <section className="alert-contas-vencidas mt-5" aria-label="Aviso de contas vencidas">
-        <div className="flex items-start gap-3">
-          <Icon name="alert" className="mt-0.5 shrink-0" />
-          <div>
+      <section
+        className="-mx-5 flex flex-wrap items-center justify-between gap-3 border-b border-red-200 bg-red-50 px-5 py-3.5 text-red-900 sm:-mx-9 sm:px-9 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border"
+        aria-label="Aviso de contas vencidas"
+      >
+        <div className="flex items-start gap-2.5">
+          <Icon name="alert" className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+          <div className="text-sm">
             <p className="font-bold">
-              {alerta.vencidasQuantidade} {plural ? 'contas vencidas' : 'conta vencida'} em aberto
+              {alerta.vencidasQuantidade} {plural ? 'contas vencidas' : 'conta vencida'}
               {alerta.vencidasCentavos !== null ? ` · ${moeda(alerta.vencidasCentavos)}` : ''}
             </p>
-            <p className="mt-0.5 text-sm opacity-90">
-              {alerta.vencemHojeQuantidade > 0
-                ? `Além disso, ${alerta.vencemHojeQuantidade} ${alerta.vencemHojeQuantidade > 1 ? 'vencem' : 'vence'} hoje.`
-                : 'Confira os vencimentos e registre a baixa se já foram pagas.'}
-            </p>
+            {alerta.vencemHojeQuantidade > 0 && (
+              <p className="mt-0.5 text-xs opacity-90">
+                +{alerta.vencemHojeQuantidade}{' '}
+                {alerta.vencemHojeQuantidade > 1 ? 'vencem hoje' : 'vence hoje'}.
+              </p>
+            )}
           </div>
         </div>
-        <button type="button" className="secondary-button bg-white" onClick={onOpenContas}>
-          Ver contas a pagar <Icon name="arrow" />
+        <button
+          type="button"
+          className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-red-800 shadow-xs transition hover:bg-red-100"
+          onClick={onOpenContas}
+        >
+          Ver contas →
         </button>
       </section>
     )
@@ -38,28 +46,27 @@ export default function AlertaContasDashboard({ alerta, onOpenContas }: AlertaCo
   if (alerta.vencemHojeQuantidade > 0) {
     const plural = alerta.vencemHojeQuantidade > 1
     return (
-      <section className="alert-contas-hoje mt-5" aria-label="Aviso de contas vencendo hoje">
-        <div className="flex items-start gap-3">
-          <Icon name="alert" className="mt-0.5 shrink-0" />
-          <div>
-            <p className="font-bold">
-              {alerta.vencemHojeQuantidade} {plural ? 'contas vencem hoje' : 'conta vence hoje'}
-              {alerta.vencemHojeCentavos !== null ? ` · ${moeda(alerta.vencemHojeCentavos)}` : ''}
-            </p>
-            <p className="mt-0.5 text-sm opacity-90">Vencimento hoje ainda não é atraso.</p>
-          </div>
+      <section
+        className="-mx-5 flex flex-wrap items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-5 py-3.5 text-amber-950 sm:-mx-9 sm:px-9 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border"
+        aria-label="Aviso de contas vencendo hoje"
+      >
+        <div className="flex items-start gap-2.5">
+          <Icon name="alert" className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          <p className="text-sm font-bold">
+            {alerta.vencemHojeQuantidade} {plural ? 'contas vencem hoje' : 'conta vence hoje'}
+            {alerta.vencemHojeCentavos !== null ? ` · ${moeda(alerta.vencemHojeCentavos)}` : ''}
+          </p>
         </div>
-        <button type="button" className="secondary-button bg-white" onClick={onOpenContas}>
-          Abrir contas <Icon name="arrow" />
+        <button
+          type="button"
+          className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-amber-900 shadow-xs transition hover:bg-amber-100"
+          onClick={onOpenContas}
+        >
+          Abrir contas →
         </button>
       </section>
     )
   }
 
-  return (
-    <div className="alert-contas-em-dia mt-5" role="status">
-      <Icon name="check" className="shrink-0" />
-      <span>Contas em dia: nenhum boleto vencido ou vencendo hoje.</span>
-    </div>
-  )
+  return null
 }

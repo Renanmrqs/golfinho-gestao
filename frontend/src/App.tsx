@@ -141,7 +141,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
 
       <aside
         className={`sidebar ${
-          (page === 'dashboard' || page === 'fechamentos') && !menuOpen ? 'hidden lg:block' : ''
+          page === 'dashboard' || page === 'fechamentos' ? 'hidden lg:flex lg:flex-col' : ''
         }`}
       >
         <div className="flex items-center justify-between gap-4">
@@ -165,7 +165,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           <button
             className="menu-toggle lg:hidden"
             aria-expanded={menuOpen}
-            aria-controls="navegacao"
+            aria-controls="menu-mobile"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? 'Fechar' : 'Menu'}
@@ -175,7 +175,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
         <nav
           id="navegacao"
           aria-label="Navegação principal"
-          className={`${menuOpen ? 'block' : 'hidden'} mt-8 lg:block`}
+          className="mt-8 hidden lg:block"
         >
           <p className="nav-label">PRINCIPAL</p>
           <div className="space-y-2">
@@ -210,33 +210,6 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
               )}
             </div>
           )}
-          <div className="mt-6 border-t border-white/10 pt-4 lg:hidden">
-            <p className="mb-2 text-xs font-semibold text-teal-200">Perfil ativo: {perfil.nome}</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-                disabled={ocupado}
-                onClick={() => {
-                  setMenuOpen(false)
-                  if (confirmarDescarte()) void onTrocarPerfil()
-                }}
-              >
-                Trocar perfil
-              </button>
-              <button
-                type="button"
-                className="rounded-xl bg-white/12 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-                disabled={ocupado}
-                onClick={() => {
-                  setMenuOpen(false)
-                  if (confirmarDescarte()) void onSair()
-                }}
-              >
-                Sair
-              </button>
-            </div>
-          </div>
         </nav>
 
         <div className="sidebar-footer hidden lg:block">
@@ -245,6 +218,108 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           <span className="version">Golfinho Gestão · v1.0</span>
         </div>
       </aside>
+
+      {menuOpen && (
+        <div
+          id="menu-mobile"
+          className="no-print fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu de navegação"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setMenuOpen(false)
+          }}
+        >
+          <div className="flex h-full w-72 max-w-[85vw] flex-col bg-white text-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a2239] text-teal-300">
+                  <LogoGolfinho className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-extrabold leading-tight text-slate-900">Peixaria Golfinho</p>
+                  <p className="text-xs font-medium text-slate-500">Perfil: {perfil.nome}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200"
+                onClick={() => setMenuOpen(false)}
+              >
+                Fechar
+              </button>
+            </div>
+
+            <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Menu mobile">
+              {navigation.map((item) => {
+                const ativo = page === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={ativo ? 'page' : undefined}
+                    onClick={() => navigate(item.id)}
+                    className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-bold transition ${
+                      ativo
+                        ? 'bg-slate-100 text-[#0a2239]'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon name={item.id} className="h-5 w-5" />
+                    {item.label}
+                  </button>
+                )
+              })}
+
+              {podeInstalar && (
+                <div className="pt-3">
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-50 px-3.5 py-3 text-sm font-bold text-teal-800 transition hover:bg-teal-100"
+                    onClick={() => void instalar()}
+                  >
+                    <Icon name="install" className="h-4 w-4" />
+                    Instalar no celular
+                  </button>
+                  {dicaIosAberta && (
+                    <p className="mt-2 rounded-xl bg-slate-100 p-3 text-xs leading-relaxed text-slate-700">
+                      No iPhone/iPad: toque em <strong>Compartilhar</strong> e escolha{' '}
+                      <strong>Adicionar à Tela de Início</strong>.
+                    </p>
+                  )}
+                </div>
+              )}
+            </nav>
+
+            <div className="border-t border-slate-200 p-4">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                  disabled={ocupado}
+                  onClick={() => {
+                    setMenuOpen(false)
+                    if (confirmarDescarte()) void onTrocarPerfil()
+                  }}
+                >
+                  Trocar perfil
+                </button>
+                <button
+                  type="button"
+                  className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100"
+                  disabled={ocupado}
+                  onClick={() => {
+                    setMenuOpen(false)
+                    if (confirmarDescarte()) void onSair()
+                  }}
+                >
+                  Sair
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="min-w-0">
         <header className="topbar hidden lg:flex">
@@ -330,7 +405,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
           {page === 'historico' && (
             <Historico onOpenDashboard={() => navigate('dashboard')} />
           )}
-          <footer className="page-footer">
+          <footer className="page-footer hidden lg:flex">
             Golfinho Gestão <span>Feito para simplificar o dia a dia.</span>
           </footer>
         </main>

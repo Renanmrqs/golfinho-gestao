@@ -3,11 +3,7 @@ import Icon from '../Icon'
 import type { Despesa } from '../../types/despesas'
 import type { Fechamento } from '../../types/fechamentos'
 import { hojeBrasil } from '../../utils/contas'
-import {
-  gerarCsvPeriodo,
-  gerarTextoResumoWhatsapp,
-  nomeArquivoCsv,
-} from '../../utils/exportacaoDashboard'
+import { gerarCsvPeriodo, nomeArquivoCsv } from '../../utils/exportacaoDashboard'
 import type { Periodo } from '../../utils/periodo'
 import type { ResumoDashboard, ResumoMeiosPagamento } from '../../utils/resumoDashboard'
 
@@ -26,12 +22,11 @@ export default function AcoesExportacaoDashboard({
   periodoValido,
   carregando,
   resumo,
-  meiosPagamento,
   fechamentos,
   despesas,
 }: AcoesExportacaoDashboardProps) {
   const [aviso, setAviso] = useState('')
-  const [mostrarMais, setMostrarMais] = useState(false)
+  const [mostrarOpcoes, setMostrarOpcoes] = useState(false)
   const disponivel =
     !carregando &&
     periodoValido &&
@@ -41,33 +36,10 @@ export default function AcoesExportacaoDashboard({
     resumo.despesasCentavos !== null &&
     resumo.diferencaCentavos !== null
 
-  function mostrarAvisoTemporario(texto: string) {
-    setAviso(texto)
-    window.setTimeout(() => {
-      setAviso((atual) => (atual === texto ? '' : atual))
-    }, 3500)
-  }
-
-  async function copiarResumo() {
-    if (!disponivel || !fechamentos || !despesas) return
-    const texto = gerarTextoResumoWhatsapp({
-      periodo,
-      resumo,
-      meiosPagamento,
-      quantidadeFechamentos: fechamentos.length,
-      quantidadeDespesas: despesas.length,
-    })
-    if (!texto) return
-    try {
-      await navigator.clipboard.writeText(texto)
-      mostrarAvisoTemporario('Resumo copiado! Agora é só colar no WhatsApp.')
-    } catch {
-      mostrarAvisoTemporario('Não foi possível copiar automaticamente neste navegador.')
-    }
-  }
+  if (!disponivel) return null
 
   function baixarCsv() {
-    if (!disponivel || !fechamentos || !despesas) return
+    if (!fechamentos || !despesas) return
     const conteudo = gerarCsvPeriodo({ periodo, resumo, fechamentos, despesas })
     if (!conteudo) return
     const blob = new Blob([conteudo], { type: 'text/csv;charset=utf-8;' })
@@ -79,66 +51,38 @@ export default function AcoesExportacaoDashboard({
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
-    mostrarAvisoTemporario('Planilha CSV baixada.')
-  }
-
-  function imprimirPdf() {
-    if (!disponivel) return
-    window.print()
+    setAviso('Planilha CSV baixada.')
+    window.setTimeout(() => setAviso(''), 3000)
   }
 
   return (
-    <div className="no-print mt-4 border-t border-slate-100 pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            className="secondary-button whatsapp-button-soft"
-            disabled={!disponivel}
-            onClick={() => void copiarResumo()}
-          >
-            <Icon name="copy" />
-            Copiar resumo (WhatsApp)
-          </button>
+    <div className="no-print -mx-5 border-t border-slate-100 bg-white px-5 py-3.5 text-center sm:-mx-9 sm:px-9 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border lg:border-slate-200/90 lg:text-left">
+      <button
+        type="button"
+        className="text-xs font-semibold text-slate-500 underline-offset-2 hover:text-navy hover:underline"
+        aria-expanded={mostrarOpcoes}
+        onClick={() => setMostrarOpcoes((atual) => !atual)}
+      >
+        {mostrarOpcoes ? 'Ocultar opções de exportação' : 'Exportar planilha (CSV) ou imprimir PDF'}
+      </button>
 
-          <button
-            type="button"
-            className="text-xs font-semibold text-muted underline-offset-2 hover:text-navy hover:underline"
-            aria-expanded={mostrarMais}
-            onClick={() => setMostrarMais((atual) => !atual)}
-          >
-            {mostrarMais ? 'Menos opções' : 'Mais opções'}
-          </button>
-        </div>
-
-        {aviso && (
-          <p role="status" className="text-xs font-bold text-teal-800">
-            {aviso}
-          </p>
-        )}
-      </div>
-
-      {mostrarMais && (
-        <div className="mt-3 flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            className="secondary-button"
-            disabled={!disponivel}
-            onClick={baixarCsv}
-          >
-            <Icon name="install" />
+      {mostrarOpcoes && (
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
+          <button type="button" className="secondary-button" onClick={baixarCsv}>
+            <Icon name="install" className="h-4 w-4" />
             Baixar planilha (CSV)
           </button>
-          <button
-            type="button"
-            className="secondary-button"
-            disabled={!disponivel}
-            onClick={imprimirPdf}
-          >
-            <Icon name="print" />
+          <button type="button" className="secondary-button" onClick={() => window.print()}>
+            <Icon name="print" className="h-4 w-4" />
             Imprimir / Salvar PDF
           </button>
         </div>
+      )}
+
+      {aviso && (
+        <p role="status" className="mt-2 text-xs font-bold text-teal-800">
+          {aviso}
+        </p>
       )}
     </div>
   )
