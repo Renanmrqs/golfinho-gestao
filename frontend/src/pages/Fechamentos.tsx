@@ -180,6 +180,11 @@ export default function Fechamentos({
             }
           }}
           onEdicaoAlterada={setIdEmEdicao}
+          onCancelarEdicao={() => {
+            setFormularioAberto(false)
+            setSelecionado(null)
+            setIdEmEdicao(null)
+          }}
         />
       )}
       <section

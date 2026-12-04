@@ -15,10 +15,11 @@ type FormularioFechamentoProps = {
   onSalvo: (fechamentoSalvo?: Fechamento) => void
   fechamentoInicial: Fechamento | null
   onEdicaoAlterada: (id: string | null) => void
+  onCancelarEdicao?: () => void
 }
 
 export default function FormularioFechamento({
-  onSalvo, fechamentoInicial, onEdicaoAlterada,
+  onSalvo, fechamentoInicial, onEdicaoAlterada, onCancelarEdicao,
 }: FormularioFechamentoProps) {
   // O App troca a key quando muda entre cadastro novo e um registro selecionado.
   const inicialApenasTotal = Boolean(fechamentoInicial?.apenasTotal)
@@ -235,6 +236,7 @@ export default function FormularioFechamento({
     setCartao('')
     setErro('')
     setMensagem('')
+    onCancelarEdicao?.()
   }
 
   return (
