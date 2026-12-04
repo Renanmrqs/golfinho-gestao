@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "API de gestão financeira da Peixaria Golfinho"
 requires-python = ">=3.12"
 dependencies = [
-  "fastapi>=0.115,<1",
+  "fastapi>=0.162,<0.163",
   "uvicorn>=0.34,<1",
   "pydantic-settings>=2.8,<3",
   "sqlalchemy>=2.0,<2.1",

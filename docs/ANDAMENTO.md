@@ -1,5 +1,14 @@
 # Andamento — Golfinho Gestão
 
+## Correção de erro ASGI na Vercel (telemetria nativa do FastAPI) — 04/12/2026
+
+Corrigida falha global (`Exception in ASGI application` / `TypeError: get_logger() takes 1 positional argument...`) em todas as rotas da API na Vercel causada pelo conflito entre a telemetria nativa das versões recentes do FastAPI (`0.142+`) e o `opentelemetry` presente no runtime Python da Vercel:
+
+- **Backend (`backend/app/main.py`):** desativada explicitamente a telemetria nativa na criação da instância `FastAPI(..., telemetry={"tracing": False, "metrics": False, "logs": False, "operation_spans": False})`, fazendo o middleware interno pular qualquer chamada ao OpenTelemetry.
+- **Dependências (`requirements.txt`, `backend/pyproject.toml`):** travada a faixa do FastAPI em `fastapi>=0.162,<0.163` para garantir a existência do parâmetro `telemetry` e evitar quebras inesperadas em futuros deploys.
+
+Verificado nesta sessão neste PC: `git pull --ff-only` atualizado, Ruff (`check` e `format --check`) em `backend/app/main.py` aprovados, validação isolada do parâmetro `telemetry` com `TestClient` no FastAPI `0.162.2` aprovada e `git diff --check` limpo. `pytest` completo do backend segue bloqueado neste PC pela ausência de `cryptography` no `.venv` local; validação definitiva em produção aguarda commit, push e redeploy na Vercel.
+
 ## Redesign do Dashboard, Fechamentos e Cards PNG para WhatsApp — 04/12/2026
 
 Aplicada a nova experiência visual inspirada em apps bancários simples (foco em leitura rápida e uso em celular para toda a família):

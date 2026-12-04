@@ -59,6 +59,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description="API de acesso, fechamentos diários, despesas e contas a pagar.",
         version="0.1.0",
         lifespan=lifespan,
+        # Evita conflito da telemetria nativa do FastAPI com o opentelemetry do runtime da Vercel.
+        telemetry={
+            "tracing": False,
+            "metrics": False,
+            "logs": False,
+            "operation_spans": False,
+        },
     )
     app.state.database = None
     app.state.obter_database = obter_database
