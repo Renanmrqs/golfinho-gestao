@@ -27,19 +27,23 @@ test('monta payload de QR Code Wi-Fi no padrão WPA preservando ponto e escapand
 
 test('cliente HTTP do Wi-Fi trata resposta configurada e não configurada', async () => {
   const fetchOriginal = globalThis.fetch
+  const urlsChamadas = []
 
   try {
-    globalThis.fetch = async () =>
-      new Response(JSON.stringify({ configurado: false, ssid: null, senha: null }), {
+    globalThis.fetch = async (url) => {
+      urlsChamadas.push(String(url))
+      return new Response(JSON.stringify({ configurado: false, ssid: null, senha: null }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       })
+    }
 
     const naoConfigurado = await obterWifiLoja()
     assert.deepEqual(naoConfigurado, { configurado: false, ssid: null, senha: null })
 
-    globalThis.fetch = async () =>
-      new Response(
+    globalThis.fetch = async (url) => {
+      urlsChamadas.push(String(url))
+      return new Response(
         JSON.stringify({
           configurado: true,
           ssid: 'Peixaria-Visitantes',
@@ -50,6 +54,7 @@ test('cliente HTTP do Wi-Fi trata resposta configurada e não configurada', asyn
           headers: { 'content-type': 'application/json' },
         },
       )
+    }
 
     const configurado = await obterWifiLoja()
     assert.deepEqual(configurado, {
@@ -57,6 +62,7 @@ test('cliente HTTP do Wi-Fi trata resposta configurada e não configurada', asyn
       ssid: 'Peixaria-Visitantes',
       senha: 'SenhaFicticia123.',
     })
+    assert.deepEqual(urlsChamadas, ['/api/v1/wifi', '/api/v1/wifi'])
   } finally {
     globalThis.fetch = fetchOriginal
   }

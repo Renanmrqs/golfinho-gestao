@@ -9,7 +9,7 @@ function ehObjeto(valor: unknown): valor is Record<string, unknown> {
 }
 
 export async function obterWifiLoja(signal?: AbortSignal): Promise<WifiLoja> {
-  const resposta = await solicitarFinanceiro<unknown>('/api/v1/wifi', 'GET', undefined, signal)
+  const resposta = await solicitarFinanceiro<unknown>('wifi', 'GET', undefined, signal)
   if (!ehObjeto(resposta) || typeof resposta.configurado !== 'boolean') {
     throw new Error('A API retornou dados inesperados para o Wi-Fi.')
   }
