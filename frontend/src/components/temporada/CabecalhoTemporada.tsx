@@ -48,7 +48,7 @@ export default function CabecalhoTemporada({
         )}
       </div>
 
-      <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1">
+      <div className="mt-4 flex flex-wrap gap-1.5">
         {OPCOES_RECORTE.map((opcao) => {
           const ativo = resumo.recorte === opcao.id
           return (
@@ -58,8 +58,8 @@ export default function CabecalhoTemporada({
               onClick={() => onSelecionarRecorte(opcao.id)}
               className={
                 ativo
-                  ? 'whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#0a2239]'
-                  : 'whitespace-nowrap rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25'
+                  ? 'rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#0a2239]'
+                  : 'rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25'
               }
             >
               {opcao.rotulo}

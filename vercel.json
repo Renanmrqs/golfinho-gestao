@@ -17,7 +17,7 @@
       "destination": "/api/index.py"
     },
     {
-      "source": "/(fechamentos|despesas|contas|historico)",
+      "source": "/(temporada|fechamentos|despesas|contas|historico)",
       "destination": "/index.html"
     }
   ]

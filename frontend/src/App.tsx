@@ -147,7 +147,9 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
 
       <aside
         className={`sidebar ${
-          page === 'dashboard' || page === 'fechamentos' ? 'hidden lg:flex lg:flex-col' : ''
+          page === 'dashboard' || page === 'fechamentos' || page === 'temporada'
+            ? 'hidden lg:flex lg:flex-col'
+            : ''
         }`}
       >
         <div className="flex items-center justify-between gap-4">
