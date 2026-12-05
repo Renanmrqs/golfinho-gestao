@@ -202,10 +202,20 @@ export function resumirRecorteTemporada(
 
   const aguardando = hojeIso < inicioAtual
   const emAndamento = hojeIso >= inicioAtual && hojeIso <= fimAtual
-  const corteAtual = emAndamento ? hojeIso : fimAtual
-  const corteAnterior = emAndamento ? subtrairUmAno(hojeIso) : fimAnterior
+  const limiteSuperiorAtual = emAndamento ? hojeIso : fimAtual
+  const atuais = fechamentos.filter((f) => f.data >= inicioAtual && f.data <= limiteSuperiorAtual)
 
-  const atuais = fechamentos.filter((f) => f.data >= inicioAtual && f.data <= corteAtual)
+  const temFechamentoHoje = emAndamento && atuais.some((f) => f.data === hojeIso)
+  const ultimaDataFechada =
+    atuais.length > 0 ? atuais.reduce((max, f) => (f.data > max ? f.data : max), atuais[0].data) : null
+
+  const corteAtual = emAndamento
+    ? temFechamentoHoje
+      ? hojeIso
+      : ultimaDataFechada ?? hojeIso
+    : fimAtual
+  const corteAnterior = emAndamento ? subtrairUmAno(corteAtual) : fimAnterior
+
   const anterioresJustos = fechamentos.filter((f) => f.data >= inicioAnterior && f.data <= corteAnterior)
   const anterioresFechados = fechamentos.filter((f) => f.data >= inicioAnterior && f.data <= fimAnterior)
 
@@ -233,10 +243,13 @@ export function resumirRecorteTemporada(
   const projecaoVariacaoPct =
     projecaoCentavos !== null ? variacaoSegura(projecaoCentavos, metaAnteriorFechadoCentavos) : null
 
+  const sufixoHojeAberto = emAndamento && !temFechamentoHoje && atuais.length > 0
+    ? ' · hoje ainda em aberto'
+    : ''
   const subtitulo = aguardando
     ? 'Período ainda não iniciado (referência do ano anterior)'
     : emAndamento
-      ? `Comparação justa: ${formatarDataCurta(inicioAtual)} a ${formatarDataCurta(corteAtual)} (${atuais.length} ${atuais.length === 1 ? 'dia aberto' : 'dias abertos'})`
+      ? `Comparação justa: ${formatarDataCurta(inicioAtual)} a ${formatarDataCurta(corteAtual)} (${atuais.length} ${atuais.length === 1 ? 'dia fechado' : 'dias fechados'}${sufixoHojeAberto})`
       : `Período encerrado (${atuais.length} ${atuais.length === 1 ? 'dia' : 'dias'} vs ${anterioresFechados.length} no ano anterior)`
 
   const { tituloGrafico, barras } = montarBarras(recorte, atuais, anterioresFechados, anoBase)

@@ -67,3 +67,23 @@ test('oculta projeção quando há menos de 3 dias abertos no período atual', (
   assert.equal(resumo.projecaoCentavos, null)
   assert.equal(resumo.diasAtual, 2)
 })
+
+test('quando hoje ainda não foi fechado, compara até a última data fechada contra a mesma data do ano anterior', () => {
+  const lista = [
+    fech('2025-12-01', 20000),
+    fech('2025-12-02', 20000),
+    fech('2025-12-03', 20000),
+    fech('2025-12-04', 20000),
+    fech('2025-12-05', 50000), // não deve entrar na base justa antes de fechar 05/12/2026
+    fech('2026-12-01', 25000),
+    fech('2026-12-02', 25000),
+    fech('2026-12-03', 25000),
+    fech('2026-12-04', 25000),
+  ]
+  const resumo = resumirRecorteTemporada(lista, 'dez', '2026-12-05')
+  assert.equal(resumo.totalAtualCentavos, 100000)
+  assert.equal(resumo.totalAnteriorJustoCentavos, 80000)
+  assert.equal(resumo.variacaoJustaPct, 25)
+  assert.match(resumo.subtitulo, /01\/12 a 04\/12/)
+  assert.match(resumo.subtitulo, /hoje ainda em aberto/)
+})
