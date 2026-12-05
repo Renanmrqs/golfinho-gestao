@@ -1,4 +1,5 @@
 ﻿import Icon from '../Icon'
+import CampoObservacaoFechamento from './CampoObservacaoFechamento'
 import { useFormularioProtegido, useConfirmarDescarte } from '../../hooks/SessaoNavegacao'
 import { useEffect, useRef, useState } from 'react'
 import { dataValida, paraCentavos, somarCentavos, moeda } from '../../utils/financeiro'
@@ -39,6 +40,7 @@ export default function FormularioFechamento({
   const [cartao, setCartao] = useState(
     fechamentoInicial && !inicialApenasTotal ? (fechamentoInicial.cartaoCentavos / 100).toFixed(2) : ''
   )
+  const [observacao, setObservacao] = useState(fechamentoInicial?.observacao ?? '')
   const marcarBase = useFormularioProtegido([
     data,
     apenasTotal ? '1' : '0',
@@ -46,6 +48,7 @@ export default function FormularioFechamento({
     dinheiro,
     pix,
     cartao,
+    observacao,
   ])
   const confirmarDescarte = useConfirmarDescarte()
   const [registroEmEdicao, setRegistroEmEdicao] = useState<Fechamento | null>(fechamentoInicial)
@@ -130,6 +133,7 @@ export default function FormularioFechamento({
             pixCentavos,
             cartaoCentavos,
             apenasTotal,
+            observacao,
           },
           { notificar },
         )
@@ -141,13 +145,14 @@ export default function FormularioFechamento({
             pixCentavos,
             cartaoCentavos,
             ...(apenasTotal ? { apenasTotal: true } : {}),
+            ...(observacao.trim() ? { observacao: observacao.trim() } : {}),
           },
           { notificar },
         )
       }
 
       const manterApenasTotal = editando ? false : apenasTotal
-      marcarBase(['', manterApenasTotal ? '1' : '0', '', '', '', ''])
+      marcarBase(['', manterApenasTotal ? '1' : '0', '', '', '', '', ''])
       if (editando) setApenasTotal(false)
       setRegistroEmEdicao(null)
       onEdicaoAlterada(null)
@@ -156,6 +161,7 @@ export default function FormularioFechamento({
       setDinheiro('')
       setPix('')
       setCartao('')
+      setObservacao('')
       setErro('')
       onSalvo(salvo)
       setMensagem(editando ? 'Fechamento atualizado.' : 'Fechamento salvo.')
@@ -203,6 +209,7 @@ export default function FormularioFechamento({
       ehTotalUnico ? '' : (fechamento.dinheiroCentavos / 100).toFixed(2),
       ehTotalUnico ? '' : (fechamento.pixCentavos / 100).toFixed(2),
       ehTotalUnico ? '' : (fechamento.cartaoCentavos / 100).toFixed(2),
+      fechamento.observacao ?? '',
     ]
     marcarBase(valoresTexto)
     onEdicaoAlterada(fechamento.id)
@@ -214,6 +221,7 @@ export default function FormularioFechamento({
     setDinheiro(valoresTexto[3])
     setPix(valoresTexto[4])
     setCartao(valoresTexto[5])
+    setObservacao(valoresTexto[6])
     setErro('')
     setMensagem('')
     secaoRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
@@ -224,7 +232,7 @@ export default function FormularioFechamento({
   }
 
   function cancelarEdicao() {
-    marcarBase(['', '0', '', '', '', ''])
+    marcarBase(['', '0', '', '', '', '', ''])
     setApenasTotal(false)
     onEdicaoAlterada(null)
     setDuplicado(null)
@@ -234,6 +242,7 @@ export default function FormularioFechamento({
     setDinheiro('')
     setPix('')
     setCartao('')
+    setObservacao('')
     setErro('')
     setMensagem('')
     onCancelarEdicao?.()
@@ -356,6 +365,12 @@ export default function FormularioFechamento({
               {total === null ? 'Confira os valores informados' : moeda(total)}
             </output>
           </p>
+
+          <CampoObservacaoFechamento
+            valor={observacao}
+            onAlterar={setObservacao}
+            desabilitado={salvando}
+          />
 
           <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-700">
             <input

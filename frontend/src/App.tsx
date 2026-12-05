@@ -5,6 +5,7 @@ import BannerInstalacaoPwa from './components/BannerInstalacaoPwa'
 import { useConfirmarDescarte } from './hooks/SessaoNavegacao'
 import { useInstalacaoPwa } from './hooks/useInstalacaoPwa'
 import Dashboard from './pages/Dashboard'
+import Temporada from './pages/Temporada'
 import Fechamentos from './pages/Fechamentos'
 import Despesas from './pages/Despesas'
 import ContasApagar from './pages/ContasApagar'
@@ -20,6 +21,11 @@ const navigation: { id: PaginaApp; label: string; description: string }[] = [
     id: 'dashboard',
     label: 'Dashboard',
     description: 'Uma visão simples do seu negócio.',
+  },
+  {
+    id: 'temporada',
+    label: 'Temporada',
+    description: 'Comparativo de vendas da temporada contra o ano anterior.',
   },
   {
     id: 'fechamentos',
@@ -342,11 +348,11 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
         <main
           id="conteudo"
           className={`mx-auto max-w-7xl px-5 pb-28 sm:px-9 lg:py-10 ${
-            page === 'dashboard' || page === 'fechamentos' ? 'pt-0' : 'pt-8'
+            page === 'dashboard' || page === 'fechamentos' || page === 'temporada' ? 'pt-0' : 'pt-8'
           }`}
           tabIndex={-1}
         >
-          {page !== 'dashboard' && page !== 'fechamentos' && (
+          {page !== 'dashboard' && page !== 'fechamentos' && page !== 'temporada' && (
             <div className="mb-6">
               <p className="eyebrow">SEU NEGÓCIO, MAIS ORGANIZADO</p>
               <h1 key={page}>{current.label}</h1>
@@ -373,6 +379,10 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
               onEditarFechamento={abrirEdicao}
               onAbrirMenu={() => setMenuOpen(true)}
             />
+          )}
+
+          {page === 'temporada' && (
+            <Temporada onAbrirMenu={() => setMenuOpen(true)} />
           )}
 
           {page === 'fechamentos' && (

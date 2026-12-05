@@ -3,6 +3,7 @@ export type ValoresFechamento = {
   pixCentavos: number
   cartaoCentavos: number
   apenasTotal?: boolean
+  observacao?: string
 }
 
 export type DadosFechamento = ValoresFechamento & {

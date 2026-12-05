@@ -83,6 +83,25 @@ export default function HistoricoFechamentos({
       )
 
   const grupos = agruparPorMes(filtrados)
+  const totalPorData = new Map<string, number>(
+    fechamentos.map((f) => [f.data, f.dinheiroCentavos + f.pixCentavos + f.cartaoCentavos]),
+  )
+
+  function comparativoAnoAnterior(iso: string, totalAtual: number, semanaAtual: string) {
+    const [anoStr, mes, dia] = iso.split('-')
+    const dataAnterior = `${Number(anoStr) - 1}-${mes}-${dia}`
+    if (!dataValida(dataAnterior)) return null
+    const totalAnterior = totalPorData.get(dataAnterior)
+    if (totalAnterior === undefined || totalAnterior <= 0) return null
+    const variacao = Math.round(((totalAtual - totalAnterior) / totalAnterior) * 100)
+    const semanaAnterior = infoData(dataAnterior).semana
+    const anoCurto = String(Number(anoStr) - 1).slice(-2)
+    const sufixoSemana = semanaAnterior !== semanaAtual ? ` · ${semanaAnterior}` : ''
+    return {
+      positivo: variacao >= 0,
+      texto: `${variacao >= 0 ? '↗ +' : '↘ '}${variacao}% vs ${dia}/${mes}/${anoCurto}${sufixoSemana}`,
+    }
+  }
 
   return (
     <>
@@ -173,6 +192,7 @@ export default function HistoricoFechamentos({
                     fechamento.cartaoCentavos
                   const dataBr = fechamento.data.split('-').reverse().join('/')
                   const { dia, semana } = infoData(fechamento.data)
+                  const seloYoy = comparativoAnoAnterior(fechamento.data, totalCentavos, semana)
                   const autoria = textoAutoria(
                     fechamento.criadoPorId,
                     fechamento.atualizadoPorId,
@@ -211,11 +231,27 @@ export default function HistoricoFechamentos({
                             <p className="tabular text-base font-extrabold text-slate-900">
                               {moeda(totalCentavos)}
                             </p>
+                            {seloYoy && (
+                              <span
+                                className={`mt-0.5 inline-block tabular rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                                  seloYoy.positivo
+                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                                }`}
+                              >
+                                {seloYoy.texto}
+                              </span>
+                            )}
                             <p className="truncate text-xs text-slate-500">
                               {fechamento.apenasTotal
                                 ? `Caderno · só o total${autoria ? ` · ${autoria}` : ''}`
                                 : autoria || dataBr}
                             </p>
+                            {fechamento.observacao && (
+                              <p className="mt-0.5 truncate text-xs font-medium text-teal-800">
+                                Nota: {fechamento.observacao}
+                              </p>
+                            )}
                           </div>
                         </button>
 

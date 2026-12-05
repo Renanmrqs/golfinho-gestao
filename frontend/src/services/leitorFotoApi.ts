@@ -132,3 +132,64 @@ export async function lerFotoFechamentos(
   )
   return converterSugestoesFechamentoApi(resposta)
 }
+
+export type AnaliseTemporadaIa = {
+  tendencia: string
+  atencao: string
+  proximoPasso: string
+}
+
+export type PedidoAnaliseTemporadaIa = {
+  titulo: string
+  subtitulo: string
+  totalAtualCentavos: number
+  diasAtual: number
+  totalAnteriorJustoCentavos: number
+  metaAnteriorFechadoCentavos: number
+  variacaoJustaPct: number | null
+  projecaoCentavos: number | null
+  mediaFdsAtualCentavos: number
+  mediaFdsAnteriorCentavos: number
+  mediaUteisAtualCentavos: number
+  mediaUteisAnteriorCentavos: number
+  notasDias: { data: string; totalCentavos: number; observacao: string }[]
+  contextoGeral?: string
+}
+
+export async function analisarTemporadaIa(
+  dados: PedidoAnaliseTemporadaIa,
+): Promise<AnaliseTemporadaIa> {
+  const contexto = dados.contextoGeral?.trim()
+  const resposta = await solicitarFinanceiro<Record<string, unknown>>('ia/analisar-temporada', 'POST', {
+    titulo: dados.titulo,
+    subtitulo: dados.subtitulo,
+    total_atual_centavos: dados.totalAtualCentavos,
+    dias_atual: dados.diasAtual,
+    total_anterior_justo_centavos: dados.totalAnteriorJustoCentavos,
+    meta_anterior_fechado_centavos: dados.metaAnteriorFechadoCentavos,
+    variacao_justa_pct: dados.variacaoJustaPct,
+    projecao_centavos: dados.projecaoCentavos,
+    media_fds_atual_centavos: dados.mediaFdsAtualCentavos,
+    media_fds_anterior_centavos: dados.mediaFdsAnteriorCentavos,
+    media_uteis_atual_centavos: dados.mediaUteisAtualCentavos,
+    media_uteis_anterior_centavos: dados.mediaUteisAnteriorCentavos,
+    notas_dias: dados.notasDias.slice(0, 35).map((n) => ({
+      data: n.data,
+      total_centavos: n.totalCentavos,
+      observacao: n.observacao,
+    })),
+    ...(contexto ? { contexto_geral: contexto.slice(0, 240) } : {}),
+  })
+  if (
+    typeof resposta?.tendencia !== 'string' ||
+    typeof resposta?.atencao !== 'string' ||
+    typeof resposta?.proximo_passo !== 'string'
+  ) {
+    throw new Error('Resposta inválida da análise de temporada.')
+  }
+  return {
+    tendencia: resposta.tendencia,
+    atencao: resposta.atencao,
+    proximoPasso: resposta.proximo_passo,
+  }
+}

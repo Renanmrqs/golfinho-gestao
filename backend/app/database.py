@@ -153,6 +153,21 @@ class Database:
                             "SET version_num = '0007' WHERE version_num = '0006'"
                         )
                     )
+                    versao = "0007"
+
+                if versao == "0007":
+                    conn.execute(
+                        text(
+                            "ALTER TABLE public.fechamentos "
+                            "ADD COLUMN IF NOT EXISTS observacao VARCHAR(160)"
+                        )
+                    )
+                    conn.execute(
+                        text(
+                            "UPDATE public.alembic_version "
+                            "SET version_num = '0008' WHERE version_num = '0007'"
+                        )
+                    )
         self._migracoes_verificadas = True
 
     def close(self) -> None:

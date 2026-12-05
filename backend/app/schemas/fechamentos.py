@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.schemas.financeiro import MAX_CENTAVOS, Centavos, DataOperacional, Versao
 
@@ -14,6 +14,17 @@ class ValoresFechamento(BaseModel):
     pix_centavos: Centavos
     cartao_centavos: Centavos
     apenas_total: bool = False
+    observacao: str | None = Field(default=None, max_length=160)
+
+    @field_validator("observacao")
+    @classmethod
+    def validar_observacao(cls, valor: str | None) -> str | None:
+        if valor is None:
+            return None
+        if "\x00" in valor:
+            raise ValueError("Observação inválida.")
+        limpo = valor.strip()
+        return limpo if limpo else None
 
     @model_validator(mode="after")
     def validar_total(self):
@@ -42,6 +53,7 @@ class FechamentoPublico(BaseModel):
     pix_centavos: int
     cartao_centavos: int
     apenas_total: bool
+    observacao: str | None = None
     total_centavos: int
     versao: int
     criado_por_id: UUID

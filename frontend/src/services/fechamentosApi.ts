@@ -34,6 +34,10 @@ export function converterFechamentoApi(valor: unknown): Fechamento {
   if (apenasTotal && (item.pix_centavos !== 0 || item.cartao_centavos !== 0)) {
     throw new Error('Fechamento apenas total não deve separar Pix ou Cartão.')
   }
+  const observacao =
+    typeof item.observacao === 'string' && item.observacao.trim()
+      ? item.observacao.trim().slice(0, 160)
+      : undefined
   return {
     id: item.id,
     data: item.data,
@@ -42,6 +46,7 @@ export function converterFechamentoApi(valor: unknown): Fechamento {
     cartaoCentavos: item.cartao_centavos as number,
     versao: item.versao,
     ...(apenasTotal ? { apenasTotal: true } : {}),
+    ...(observacao ? { observacao } : {}),
     ...(idValido(item.criado_por_id) ? { criadoPorId: item.criado_por_id } : {}),
     ...(idValido(item.atualizado_por_id) ? { atualizadoPorId: item.atualizado_por_id } : {}),
   }
@@ -85,12 +90,14 @@ export async function criarFechamento(
   if (!dataValida(dados.data)) throw new Error('Data inválida.')
   validarValores(dados)
   const sufixo = opcoes?.notificar === false ? '?notificar=false' : ''
+  const observacaoLimpa = dados.observacao?.trim().slice(0, 160)
   const resposta = await solicitarFinanceiro<unknown>(`fechamentos${sufixo}`, 'POST', {
     data: dados.data,
     dinheiro_centavos: dados.dinheiroCentavos,
     pix_centavos: dados.pixCentavos,
     cartao_centavos: dados.cartaoCentavos,
     ...(dados.apenasTotal ? { apenas_total: true } : {}),
+    ...(observacaoLimpa ? { observacao: observacaoLimpa } : {}),
   })
   return converterFechamentoApi(resposta)
 }
@@ -116,6 +123,9 @@ export async function editarFechamento(
       pix_centavos: valores.pixCentavos,
       cartao_centavos: valores.cartaoCentavos,
       ...(valores.apenasTotal !== undefined ? { apenas_total: valores.apenasTotal } : {}),
+      ...(valores.observacao !== undefined
+        ? { observacao: valores.observacao.trim().slice(0, 160) || null }
+        : {}),
       versao,
     },
   )

@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    String,
     func,
     text,
 )
@@ -51,6 +52,7 @@ class Fechamento(Base):
     pix_centavos: Mapped[int] = mapped_column(BigInteger)
     cartao_centavos: Mapped[int] = mapped_column(BigInteger)
     apenas_total: Mapped[bool] = mapped_column(Boolean, server_default=text("false"), default=False)
+    observacao: Mapped[str | None] = mapped_column(String(160), nullable=True)
     versao: Mapped[int] = mapped_column(server_default=text("1"))
     criado_por_id: Mapped[UUID] = mapped_column(ForeignKey("perfis.id", ondelete="RESTRICT"))
     atualizado_por_id: Mapped[UUID] = mapped_column(ForeignKey("perfis.id", ondelete="RESTRICT"))

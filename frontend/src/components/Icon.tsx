@@ -1,5 +1,6 @@
 type IconName =
   | 'dashboard'
+  | 'temporada'
   | 'fechamentos'
   | 'despesas'
   | 'contas'
@@ -24,6 +25,7 @@ type IconName =
 export default function Icon({ name, className = '' }: { name: IconName; className?: string }) {
   const paths: Record<IconName, string> = {
     dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    temporada: 'M3 17l6-6 4 4 8-8 M15 7h6v6',
     fechamentos: 'M7 3v4 M17 3v4 M3 10h18 M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2 M8 15l3 3 5-5',
     despesas: 'M4 5h16v14H4z M4 9h16 M15 14h2',
     contas: 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',

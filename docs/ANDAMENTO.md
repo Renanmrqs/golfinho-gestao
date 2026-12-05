@@ -1,5 +1,15 @@
 # Andamento — Golfinho Gestão
 
+## Aba Temporada, comparativo YoY, notas de clima e análise com IA — 05/12/2026
+
+Implementada a nova visão de análise de temporada (100% focada em Vendas / Faturamento) e o comparativo ano contra ano no histórico de fechamentos, mantendo arquivos curtos e responsabilidades separadas:
+
+- **Bloco A — Observação de clima/dia e selo YoY (`0008_fechamento_observacao.py`, `backend/app/database.py`, `models/fechamento.py`, `schemas/fechamentos.py`, `services/fechamentos.py`, `CampoObservacaoFechamento.tsx`, `FormularioFechamento.tsx`, `HistoricoFechamentos.tsx`):** adicionada coluna opcional `observacao VARCHAR(160)` em `fechamentos` com upgrade idempotente `0007 -> 0008` na conexão; chips rápidos de 1 toque (`Chuva`, `Sol / movimento`, `Feriado`, `Faltou mercadoria`) + nota opcional no formulário; selo discreto no Histórico comparando com a mesma data do ano anterior (ex.: `↗ +22% vs 05/12/25 · Sex`, exibindo o dia da semana anterior quando diferente).
+- **Bloco B — Aba Temporada (`/temporada`, `utils/temporada.ts`, `pages/Temporada.tsx`, `CabecalhoTemporada.tsx`, `CardRitmoTemporada.tsx`, `GraficoTemporada.tsx`, `RaioXSemanaTemporada.tsx`, `rotas.ts`, `Icon.tsx`, `App.tsx`):** recortes `Dezembro`, `Temporada (Dez–Mar)`, `Janeiro`, `Fevereiro` e `Março`, comparação justa até hoje (`01..hoje` vs `01..hoje` do ano anterior), barra de meta rumo ao total fechado do ano anterior, projeção de ritmo (*run-rate* com mínimo de 3 dias), comparativo separado de **Fins de semana vs Dias úteis**, gráfico comparativo clicável e raio-X por dia da semana.
+- **Bloco C — Análise detalhada com IA sob demanda (`backend/app/schemas/analise_temporada.py`, `backend/app/services/analise_temporada.py`, `POST /api/v1/ia/analisar-temporada`, `CardAnaliseIaTemporada.tsx`, `leitorFotoApi.ts`):** resumo automático instantâneo (3 frases exatas) + botão opcional `Gerar análise detalhada com IA` enviando métricas agregadas, notas de clima dos dias e contexto livre opcional da temporada (ex.: verão chuvoso / El Niño) ao Gemini Flash.
+
+Verificado nesta sessão neste PC: 50 testes automatizados do frontend (`npm.cmd --prefix frontend test`, incluindo o novo `tests/temporada.test.mjs`), TypeScript (`tsc -b`), build de produção Vite (`npm.cmd --prefix frontend run build`), Ruff (`check` e `format --check`) nos 9 arquivos Python alterados, validação isolada do backend (`CriarFechamento` com `observacao` e `_montar_prompt_temporada`) e `git diff --check` limpo. `pytest` completo do backend segue bloqueado neste PC pela ausência de `cryptography` no `.venv`; conferência visual no celular e execução da migração `0008` no Neon aguardam commit, push e redeploy na Vercel.
+
 ## Leitura por foto com contexto/lote e Despesas por mês — 05/12/2026
 
 Entregues melhorias diretas após o cadastro real do histórico completo de dezembro/2025 pelo responsável:

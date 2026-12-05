@@ -217,3 +217,64 @@ def test_despesa_apenas_mes_normaliza_para_dia_primeiro():
     )
     assert diaria.apenas_mes is False
     assert str(diaria.data) == "2025-12-18"
+
+
+def test_fechamento_observacao_limpa_espacos_e_aceita_nulo():
+    com_nota = CriarFechamento(
+        data="2026-12-05",
+        dinheiro_centavos=100000,
+        pix_centavos=0,
+        cartao_centavos=0,
+        apenas_total=True,
+        observacao="  Chuva forte  ",
+    )
+    assert com_nota.observacao == "Chuva forte"
+
+    vazio = CriarFechamento(
+        data="2026-12-05",
+        dinheiro_centavos=100000,
+        pix_centavos=0,
+        cartao_centavos=0,
+        apenas_total=True,
+        observacao="   ",
+    )
+    assert vazio.observacao is None
+
+
+def test_analise_temporada_ia_retorna_tres_campos(monkeypatch):
+    from app.services import analise_temporada
+
+    app = _app_com_perfil_autorizado()
+    monkeypatch.setattr(
+        analise_temporada,
+        "chamar_gemini_texto_json",
+        lambda **kwargs: {
+            "tendencia": "Vendas 14% acima de 2025 no mesmo período.",
+            "atencao": "Dia 02/12 teve chuva anotada e caiu 6%.",
+            "proximo_passo": "Reforçar estoque para o próximo fim de semana.",
+        },
+    )
+    with TestClient(app) as client:
+        resp = client.post(
+            "/api/v1/ia/analisar-temporada",
+            json={
+                "titulo": "Dezembro 2026 vs 2025",
+                "subtitulo": "01 a 05/12",
+                "total_atual_centavos": 1842000,
+                "dias_atual": 5,
+                "total_anterior_justo_centavos": 1613000,
+                "meta_anterior_fechado_centavos": 9240000,
+                "variacao_justa_pct": 14.2,
+                "projecao_centavos": 10315000,
+                "notas_dias": [
+                    {"data": "2026-12-02", "total_centavos": 269000, "observacao": "Chuva forte"}
+                ],
+                "contexto_geral": "Verão chuvoso",
+            },
+            headers=ORIGEM,
+        )
+        assert resp.status_code == 200
+        dados = resp.json()
+        assert "14%" in dados["tendencia"]
+        assert "chuva" in dados["atencao"].lower()
+        assert dados["proximo_passo"]

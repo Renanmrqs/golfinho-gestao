@@ -95,6 +95,7 @@ def editar(
     fechamento.pix_centavos = dados.pix_centavos
     fechamento.cartao_centavos = dados.cartao_centavos
     fechamento.apenas_total = dados.apenas_total
+    fechamento.observacao = dados.observacao
     fechamento.versao += 1
     fechamento.atualizado_por_id = perfil.id
     fechamento.atualizado_em = datetime.now(UTC)
