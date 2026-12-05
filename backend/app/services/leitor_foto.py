@@ -36,19 +36,58 @@ def _validar_base64(texto: str) -> str:
     return base64.b64encode(bruto).decode("ascii")
 
 
-def _instrucao_e_schema(tipo: str, hoje: date) -> tuple[str, dict]:
+def _limpar_contexto(texto: str | None) -> str:
+    if not texto:
+        return ""
+    return " ".join(ch for ch in texto.replace("\x00", " ").split()).strip()[:240]
+
+
+def _data_referencia_mes(mes_referencia: str | None) -> date | None:
+    if not mes_referencia:
+        return None
+    ano_str, mes_str = mes_referencia.split("-")
+    return date(int(ano_str), int(mes_str), 1)
+
+
+def _bloco_contexto_usuario(mes_referencia: str | None, contexto: str | None) -> str:
+    trechos: list[str] = []
+    if mes_referencia:
+        ano_str, mes_str = mes_referencia.split("-")
+        trechos.append(
+            f"Mês/ano de referência informado pelo usuário: {mes_referencia} "
+            f"(ano {ano_str}, mês {mes_str}). Quando a anotação tiver apenas o dia ou "
+            f"dia/mês sem ano, use o ano {ano_str} (e o mês {mes_str} se o mês não aparecer)."
+        )
+    contexto_limpo = _limpar_contexto(contexto)
+    if contexto_limpo:
+        trechos.append(f'Observação adicional do usuário sobre esta foto: "{contexto_limpo}".')
+    if not trechos:
+        return ""
+    return " " + " ".join(trechos)
+
+
+def _instrucao_e_schema(
+    tipo: str,
+    hoje: date,
+    mes_referencia: str | None = None,
+    contexto: str | None = None,
+) -> tuple[str, dict]:
     hoje_iso = hoje.isoformat()
+    data_padrao = _data_referencia_mes(mes_referencia) or hoje
+    data_padrao_iso = data_padrao.isoformat()
+    extra = _bloco_contexto_usuario(mes_referencia, contexto)
     if tipo == "despesas":
         prompt = (
             f"Hoje no Brasil é {hoje_iso} (ano {hoje.year}, mês {hoje.month:02d}). "
             "Analise esta foto de anotações de caderno, recibo, nota ou comprovante de despesas "
             "da Peixaria Golfinho. Extraia cada gasto identificado. "
             "Regras: "
-            "1) data no formato AAAA-MM-DD (se faltar o ano, use o ano atual; se faltar a data, "
-            f"use {hoje_iso}); "
+            "1) data no formato AAAA-MM-DD (se faltar o ano, use o ano de referência abaixo ou "
+            f"o ano atual; se faltar a data, use {data_padrao_iso}); "
             "2) descricao curta e clara em português (ex.: 'Gelo escama', 'Embalagens'); "
             "3) valor_centavos como inteiro em centavos de Real (ex.: R$ 120,50 -> 12050). "
             "Ignore totais somados ao final se as parcelas já estiverem listadas."
+            f"{extra}"
         )
         schema = {
             "type": "OBJECT",
@@ -76,7 +115,7 @@ def _instrucao_e_schema(tipo: str, hoje: date) -> tuple[str, dict]:
         "da Peixaria Golfinho. Uma única página pode conter várias datas diferentes. "
         "Regras: "
         "1) data no formato AAAA-MM-DD (converta datas curtas como '27/11' ou '27/11/26' e "
-        "expressões como 'ontem' usando a data de referência acima); "
+        "expressões como 'ontem' usando a data/mês de referência); "
         "2) Se para aquela data houver APENAS o valor total vendido no dia (comum no caderno), "
         "defina apenas_total=true, preencha total_centavos em centavos inteiros "
         "(ex.: R$ 2.840,00 -> 284000) "
@@ -86,6 +125,7 @@ def _instrucao_e_schema(tipo: str, hoje: date) -> tuple[str, dict]:
         "presentes no dia), defina apenas_total=false, preencha cada canal identificado em "
         "centavos (somando crédito + débito em cartao_centavos e usando 0 nos canais ausentes) "
         "e informe a soma em total_centavos."
+        f"{extra}"
     )
     schema = {
         "type": "OBJECT",
@@ -221,7 +261,8 @@ def ler_lancamentos_da_foto(pedido: PedidoLeituraFoto, config: Settings) -> Resp
 
     base64_limpo = _validar_base64(pedido.imagem_base64)
     hoje = hoje_brasil()
-    prompt, schema = _instrucao_e_schema(pedido.tipo, hoje)
+    data_padrao = _data_referencia_mes(pedido.mes_referencia) or hoje
+    prompt, schema = _instrucao_e_schema(pedido.tipo, hoje, pedido.mes_referencia, pedido.contexto)
     bruto = chamar_gemini_json(
         api_key=config.gemini_api_key.get_secret_value(),
         modelo=config.gemini_model,
@@ -246,7 +287,7 @@ def ler_lancamentos_da_foto(pedido: PedidoLeituraFoto, config: Settings) -> Resp
                 continue
             despesas.append(
                 SugestaoDespesaFoto(
-                    data=_interpretar_data(item.get("data"), hoje),
+                    data=_interpretar_data(item.get("data"), data_padrao),
                     descricao=desc,
                     valor_centavos=centavos,
                 )
@@ -257,7 +298,7 @@ def ler_lancamentos_da_foto(pedido: PedidoLeituraFoto, config: Settings) -> Resp
     for item in itens[:40]:
         if not isinstance(item, dict):
             continue
-        data_item = _interpretar_data(item.get("data"), hoje)
+        data_item = _interpretar_data(item.get("data"), data_padrao)
         apenas_total = bool(item.get("apenas_total", True))
         dinheiro_lido = _centavos_seguros(item.get("dinheiro_centavos")) or 0
         pix_lido = _centavos_seguros(item.get("pix_centavos")) or 0

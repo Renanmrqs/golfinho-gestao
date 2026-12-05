@@ -1,5 +1,6 @@
 export type DadosDespesa = {
   data: string
+  apenasMes?: boolean
   descricao: string
   valorCentavos: number
 }

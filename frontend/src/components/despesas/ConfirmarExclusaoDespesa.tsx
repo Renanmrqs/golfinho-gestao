@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Despesa } from '../../types/despesas'
+import { formatarMesCurto } from '../../utils/datasLote'
 import { moeda } from '../../utils/financeiro'
 
 type Props = {
@@ -33,7 +34,7 @@ export default function ConfirmarExclusaoDespesa({
     >
       <h2 id="excluir-despesa-titulo">Excluir despesa?</h2>
       <p className="mt-3 break-words text-sm text-muted">
-        {despesa.descricao} · {despesa.data.split('-').reverse().join('/')} · {moeda(despesa.valorCentavos)}.
+        {despesa.descricao} · {despesa.apenasMes ? formatarMesCurto(despesa.data) : despesa.data.split('-').reverse().join('/')} · {moeda(despesa.valorCentavos)}.
         A despesa será removida das despesas ativas.
       </p>
       {erro && <p role="alert" className="mt-4 text-red-700">{erro}</p>}

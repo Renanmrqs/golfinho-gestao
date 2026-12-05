@@ -48,6 +48,7 @@ export function converterDespesaApi(valor: unknown): Despesa {
   return {
     id: item.id,
     data: item.data,
+    ...(item.apenas_mes === true ? { apenasMes: true } : {}),
     descricao: item.descricao,
     valorCentavos: item.valor_centavos,
     versao: item.versao,
@@ -74,6 +75,7 @@ export async function criarDespesa(dados: DadosDespesa): Promise<Despesa> {
   if (!dadosDespesaValidos(dados)) throw new Error('Despesa inválida.')
   const resposta = await solicitarFinanceiro<unknown>('despesas', 'POST', {
     data: dados.data,
+    apenas_mes: Boolean(dados.apenasMes),
     descricao: dados.descricao.trim(),
     valor_centavos: dados.valorCentavos,
   })
@@ -92,6 +94,7 @@ export async function editarDespesa(despesa: Despesa, dados: DadosDespesa): Prom
     'PUT',
     {
       data: dados.data,
+      apenas_mes: Boolean(dados.apenasMes),
       descricao: dados.descricao.trim(),
       valor_centavos: dados.valorCentavos,
       versao: despesa.versao,

@@ -164,3 +164,56 @@ def test_leitor_foto_interpreta_despesas_e_fechamentos_do_caderno(monkeypatch):
         assert lista[2]["pix_centavos"] == 70000
         assert lista[2]["cartao_centavos"] == 50000
         assert lista[2]["total_centavos"] == 120000
+
+
+def test_leitor_foto_repassa_mes_referencia_e_contexto_no_prompt(monkeypatch):
+    app = _app_com_perfil_autorizado()
+    capturado: dict[str, str] = {}
+
+    def fake_gemini(**kwargs):
+        capturado["prompt"] = kwargs["prompt"]
+        return {
+            "itens": [
+                {"data": "invalida", "descricao": "Gelo do mês", "valor_centavos": 45000},
+            ]
+        }
+
+    monkeypatch.setattr(leitor_foto, "chamar_gemini_json", fake_gemini)
+    with TestClient(app) as client:
+        resp = client.post(
+            "/api/v1/ia/ler-foto",
+            json={
+                "tipo": "despesas",
+                "mime_type": "image/jpeg",
+                "imagem_base64": IMAGEM_VALIDA,
+                "mes_referencia": "2025-12",
+                "contexto": "Tudo de dezembro de 2025",
+            },
+            headers=ORIGEM,
+        )
+        assert resp.status_code == 200
+        assert "2025-12" in capturado["prompt"]
+        assert "Tudo de dezembro de 2025" in capturado["prompt"]
+        assert resp.json()["despesas"][0]["data"] == "2025-12-01"
+
+
+def test_despesa_apenas_mes_normaliza_para_dia_primeiro():
+    from app.schemas.despesas import CriarDespesa
+
+    mensal = CriarDespesa(
+        data="2025-12-18",
+        apenas_mes=True,
+        descricao="Energia elétrica",
+        valor_centavos=85000,
+    )
+    assert mensal.apenas_mes is True
+    assert str(mensal.data) == "2025-12-01"
+
+    diaria = CriarDespesa(
+        data="2025-12-18",
+        apenas_mes=False,
+        descricao="Gelo avulso",
+        valor_centavos=12000,
+    )
+    assert diaria.apenas_mes is False
+    assert str(diaria.data) == "2025-12-18"

@@ -7,6 +7,7 @@ import ImportarFotoDespesas from '../components/despesas/ImportarFotoDespesas'
 import { ErroApiFinanceira } from '../services/apiFinanceira'
 import { criarDespesa, editarDespesa, excluirDespesa, listarDespesas } from '../services/despesasApi'
 import type { DadosDespesa, Despesa } from '../types/despesas'
+import { mesAtualIso } from '../utils/datasLote'
 
 type DespesasProps = {
   onOpenDashboard: () => void
@@ -25,6 +26,8 @@ export default function Despesas({ onOpenDashboard, onOpenContas, mapaPerfis = {
   const [salvando, setSalvando] = useState(false)
   const [selecionada, setSelecionada] = useState<Despesa | null>(null)
   const [versaoFormulario, setVersaoFormulario] = useState(0)
+  const [mesPadrao, setMesPadrao] = useState(() => mesAtualIso())
+  const [focarProximo, setFocarProximo] = useState(false)
   const [erroLeitura, setErroLeitura] = useState('')
   const [erroSalvar, setErroSalvar] = useState('')
   const [mensagem, setMensagem] = useState('')
@@ -55,8 +58,9 @@ export default function Despesas({ onOpenDashboard, onOpenContas, mapaPerfis = {
     return () => controller.abort()
   }, [carregar])
 
-  function abrirFormulario(despesa: Despesa | null) {
+  function abrirFormulario(despesa: Despesa | null, manterFoco = false) {
     setSelecionada(despesa)
+    setFocarProximo(manterFoco)
     setVersaoFormulario((versao) => versao + 1)
     setErroSalvar('')
     setMensagem('')
@@ -74,9 +78,10 @@ export default function Despesas({ onOpenDashboard, onOpenContas, mapaPerfis = {
         await criarDespesa(dados)
       }
       const editando = selecionada !== null
-      abrirFormulario(null)
+      setMesPadrao(dados.data.slice(0, 7))
+      abrirFormulario(null, !editando)
       void carregar()
-      setMensagem(editando ? 'Despesa atualizada.' : 'Despesa salva.')
+      setMensagem(editando ? 'Despesa atualizada.' : 'Despesa salva. Pode lançar a próxima do mesmo mês.')
     } catch (causa) {
       if (
         selecionada &&
@@ -139,6 +144,8 @@ export default function Despesas({ onOpenDashboard, onOpenContas, mapaPerfis = {
       <FormularioDespesa
         key={versaoFormulario}
         despesaInicial={selecionada}
+        mesPadrao={mesPadrao}
+        focarDescricao={focarProximo}
         salvando={salvando}
         onSalvar={(dados) => void salvar(dados)}
         onCancelar={() => abrirFormulario(null)}

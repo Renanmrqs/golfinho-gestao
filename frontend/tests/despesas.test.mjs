@@ -51,6 +51,14 @@ test('converte despesas manuais e projetadas de contas, rejeitando respostas mal
     valorCentavos: 1050,
     versao: 1,
   })
+  assert.deepEqual(converterDespesaApi({ ...baseApi, data: '2025-12-01', apenas_mes: true }), {
+    id: baseApi.id,
+    data: '2025-12-01',
+    apenasMes: true,
+    descricao: 'Embalagens fictícias',
+    valorCentavos: 1050,
+    versao: 1,
+  })
   const contaId = '33333333-3333-4333-8333-333333333333'
   assert.deepEqual(converterDespesaApi({ ...baseApi, id: contaId, origem_conta_id: contaId }), {
     id: contaId,
@@ -115,12 +123,14 @@ test('listagem por período, criação, edição com versão e exclusão enviam 
     assert.equal(chamadas[0].opcoes.headers['X-Golfinho-Request'], '1')
     assert.deepEqual(JSON.parse(chamadas[0].opcoes.body), {
       data: '2026-11-07',
+      apenas_mes: false,
       descricao: 'Embalagens fictícias',
       valor_centavos: 1050,
     })
     assert.equal(chamadas[1].url, `/api/v1/despesas/${baseApi.id}`)
     assert.deepEqual(JSON.parse(chamadas[1].opcoes.body), {
       data: '2026-11-08',
+      apenas_mes: false,
       descricao: 'Ajustada',
       valor_centavos: 2000,
       versao: 1,

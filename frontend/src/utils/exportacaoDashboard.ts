@@ -1,5 +1,6 @@
 import type { DadosFechamento } from '../types/fechamentos'
 import type { Despesa } from '../types/despesas'
+import { formatarMesCurto } from './datasLote'
 import { moeda } from './financeiro'
 import type { Periodo } from './periodo'
 import type { ResumoDashboard, ResumoMeiosPagamento } from './resumoDashboard'
@@ -95,7 +96,7 @@ export function gerarCsvPeriodo(dados: {
   periodo: Periodo
   resumo: ResumoDashboard
   fechamentos: readonly DadosFechamento[]
-  despesas: readonly Pick<Despesa, 'data' | 'descricao' | 'valorCentavos' | 'origemContaId'>[]
+  despesas: readonly Pick<Despesa, 'data' | 'apenasMes' | 'descricao' | 'valorCentavos' | 'origemContaId'>[]
 }): string | null {
   const { periodo, resumo, fechamentos, despesas } = dados
   if (
@@ -138,7 +139,7 @@ export function gerarCsvPeriodo(dados: {
     linhas.push(
       [
         tipo,
-        dataBr(d.data),
+        d.apenasMes ? formatarMesCurto(d.data) : dataBr(d.data),
         escaparCelulaCsv(d.descricao),
         '',
         '',

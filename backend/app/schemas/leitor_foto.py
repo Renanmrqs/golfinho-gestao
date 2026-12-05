@@ -13,6 +13,8 @@ class PedidoLeituraFoto(BaseModel):
     tipo: TipoLeituraFoto
     mime_type: MimeImagemSuportado
     imagem_base64: str = Field(min_length=16, max_length=4_500_000)
+    mes_referencia: str | None = Field(default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    contexto: str | None = Field(default=None, max_length=240)
 
 
 class SugestaoDespesaFoto(BaseModel):

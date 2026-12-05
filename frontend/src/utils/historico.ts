@@ -1,4 +1,5 @@
 import type { ItemHistorico } from '../types/historico'
+import { formatarMesCurto } from './datasLote'
 import { moeda } from './financeiro'
 
 export function textoAutoria(
@@ -94,7 +95,10 @@ export function resumirEventoHistorico(evento: ItemHistorico): {
 
   if (evento.modulo === 'despesas') {
     const descDepois = typeof depois.descricao === 'string' ? depois.descricao : 'Despesa'
-    const dataDepois = dataIsoBr(depois.data)
+    const dataDepois =
+      depois.apenas_mes === true && typeof depois.data === 'string'
+        ? `${formatarMesCurto(depois.data)} (só mês)`
+        : dataIsoBr(depois.data)
     const valorDepois = valorMoedaSeguro(depois.valor_centavos)
     if (evento.acao === 'editar' && antes) {
       const valorAntes = valorMoedaSeguro(antes.valor_centavos)

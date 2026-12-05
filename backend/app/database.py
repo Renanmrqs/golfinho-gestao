@@ -118,6 +118,41 @@ class Database:
                             "SET version_num = '0006' WHERE version_num = '0005'"
                         )
                     )
+                    versao = "0006"
+
+                if versao == "0006":
+                    conn.execute(
+                        text(
+                            "ALTER TABLE public.despesas "
+                            "ADD COLUMN IF NOT EXISTS apenas_mes BOOLEAN NOT NULL DEFAULT false"
+                        )
+                    )
+                    conn.execute(
+                        text(
+                            """
+                            DO $$
+                            BEGIN
+                              IF NOT EXISTS (
+                                SELECT 1 FROM pg_constraint
+                                WHERE conname = 'ck_despesas_apenas_mes_dia_primeiro'
+                              ) THEN
+                                ALTER TABLE public.despesas
+                                  ADD CONSTRAINT ck_despesas_apenas_mes_dia_primeiro
+                                  CHECK (
+                                    (NOT apenas_mes)
+                                    OR (EXTRACT(DAY FROM data) = 1)
+                                  );
+                              END IF;
+                            END $$;
+                            """
+                        )
+                    )
+                    conn.execute(
+                        text(
+                            "UPDATE public.alembic_version "
+                            "SET version_num = '0007' WHERE version_num = '0006'"
+                        )
+                    )
         self._migracoes_verificadas = True
 
     def close(self) -> None:

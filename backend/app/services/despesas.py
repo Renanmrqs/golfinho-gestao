@@ -121,6 +121,7 @@ def editar(
     despesa = buscar_para_alterar(db, id, dados.versao)
     antes = estado(despesa)
     despesa.data = dados.data
+    despesa.apenas_mes = dados.apenas_mes
     despesa.descricao = dados.descricao
     despesa.valor_centavos = dados.valor_centavos
     registrar_atualizacao(despesa, perfil_id)

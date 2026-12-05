@@ -17,11 +17,15 @@ class Despesa(Base):
         CheckConstraint(
             "(excluido_em IS NULL) = (excluido_por_id IS NULL)", name="exclusao_com_autor"
         ),
+        CheckConstraint(
+            "(NOT apenas_mes) OR (EXTRACT(DAY FROM data) = 1)", name="apenas_mes_dia_primeiro"
+        ),
         Index("ix_despesas_data_ativa", "data", "id", postgresql_where=text("excluido_em IS NULL")),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     data: Mapped[date]
+    apenas_mes: Mapped[bool] = mapped_column(server_default=text("false"))
     descricao: Mapped[str] = mapped_column(String(160))
     valor_centavos: Mapped[int] = mapped_column(BigInteger)
     versao: Mapped[int] = mapped_column(server_default=text("1"))

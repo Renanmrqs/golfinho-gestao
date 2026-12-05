@@ -85,26 +85,50 @@ export function converterSugestoesFechamentoApi(resposta: unknown): SugestaoFech
   return validos
 }
 
+export type OpcoesLeituraFoto = {
+  mesReferencia?: string
+  contexto?: string
+}
+
+function montarCorpoFoto(
+  tipo: 'despesas' | 'fechamentos',
+  mimeType: string,
+  imagemBase64: string,
+  opcoes?: OpcoesLeituraFoto,
+) {
+  const mes = opcoes?.mesReferencia?.trim()
+  const contexto = opcoes?.contexto?.trim()
+  return {
+    tipo,
+    mime_type: mimeType,
+    imagem_base64: imagemBase64,
+    ...(mes ? { mes_referencia: mes } : {}),
+    ...(contexto ? { contexto: contexto.slice(0, 240) } : {}),
+  }
+}
+
 export async function lerFotoDespesas(
   mimeType: string,
   imagemBase64: string,
+  opcoes?: OpcoesLeituraFoto,
 ): Promise<SugestaoDespesaFoto[]> {
-  const resposta = await solicitarFinanceiro<unknown>('ia/ler-foto', 'POST', {
-    tipo: 'despesas',
-    mime_type: mimeType,
-    imagem_base64: imagemBase64,
-  })
+  const resposta = await solicitarFinanceiro<unknown>(
+    'ia/ler-foto',
+    'POST',
+    montarCorpoFoto('despesas', mimeType, imagemBase64, opcoes),
+  )
   return converterSugestoesDespesaApi(resposta)
 }
 
 export async function lerFotoFechamentos(
   mimeType: string,
   imagemBase64: string,
+  opcoes?: OpcoesLeituraFoto,
 ): Promise<SugestaoFechamentoFoto[]> {
-  const resposta = await solicitarFinanceiro<unknown>('ia/ler-foto', 'POST', {
-    tipo: 'fechamentos',
-    mime_type: mimeType,
-    imagem_base64: imagemBase64,
-  })
+  const resposta = await solicitarFinanceiro<unknown>(
+    'ia/ler-foto',
+    'POST',
+    montarCorpoFoto('fechamentos', mimeType, imagemBase64, opcoes),
+  )
   return converterSugestoesFechamentoApi(resposta)
 }

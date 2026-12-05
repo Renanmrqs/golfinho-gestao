@@ -1,22 +1,15 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
+import BarraAjusteLoteFoto from '../BarraAjusteLoteFoto'
 import Icon from '../Icon'
+import PainelDicaFotoIa from '../PainelDicaFotoIa'
 import { criarFechamento } from '../../services/fechamentosApi'
 import { lerFotoFechamentos } from '../../services/leitorFotoApi'
 import type { Fechamento } from '../../types/fechamentos'
+import { anoMesValido, aplicarAnoEmData, aplicarMesAnoEmData } from '../../utils/datasLote'
 import { dataValida, moeda, paraCentavos, somarCentavos } from '../../utils/financeiro'
 import { comprimirImagemParaBase64 } from '../../utils/imagemFoto'
-
-type RascunhoFechamento = {
-  chave: string
-  selecionado: boolean
-  apenasTotal: boolean
-  data: string
-  totalTexto: string
-  dinheiroTexto: string
-  pixTexto: string
-  cartaoTexto: string
-}
+import ItemConferenciaFechamento, { type RascunhoFechamento } from './ItemConferenciaFechamento'
 
 type ImportarFotoFechamentosProps = {
   fechamentosExistentes: readonly Fechamento[]
@@ -38,10 +31,45 @@ export default function ImportarFotoFechamentos({
   const [notificarAoSalvar, setNotificarAoSalvar] = useState(true)
   const [erro, setErro] = useState('')
   const [rascunhos, setRascunhos] = useState<RascunhoFechamento[]>([])
+  const [mostrarDicaIa, setMostrarDicaIa] = useState(false)
+  const [mesReferenciaIa, setMesReferenciaIa] = useState('')
+  const [contextoIa, setContextoIa] = useState('')
+  const [anoLote, setAnoLote] = useState(String(new Date().getFullYear() - 1))
+  const [mesLote, setMesLote] = useState('')
   const cameraRef = useRef<HTMLInputElement>(null)
   const galeriaRef = useRef<HTMLInputElement>(null)
 
   const datasOcupadas = new Set(fechamentosExistentes.map((f) => f.data))
+
+  function aplicarDatasEmLote(transformar: (dataAtual: string) => string) {
+    setErro('')
+    setRascunhos((atuais) => {
+      const vistas = new Set<string>()
+      return atuais.map((item) => {
+        const novaData = transformar(item.data)
+        const livre = dataValida(novaData) && !datasOcupadas.has(novaData) && !vistas.has(novaData)
+        if (dataValida(novaData)) vistas.add(novaData)
+        return { ...item, data: novaData, selecionado: livre }
+      })
+    })
+  }
+
+  function aplicarAnoEmTodos() {
+    const ano = Number(anoLote)
+    if (!Number.isInteger(ano) || ano < 2000 || ano > 2100) {
+      setErro('Informe um ano válido entre 2000 e 2100.')
+      return
+    }
+    aplicarDatasEmLote((data) => aplicarAnoEmData(data, ano))
+  }
+
+  function aplicarMesEmTodos() {
+    if (!anoMesValido(mesLote)) {
+      setErro('Escolha um mês/ano válido para aplicar no lote.')
+      return
+    }
+    aplicarDatasEmLote((data) => aplicarMesAnoEmData(data, mesLote))
+  }
 
   async function processarArquivo(event: ChangeEvent<HTMLInputElement>) {
     const arquivo = event.target.files?.[0]
@@ -52,13 +80,19 @@ export default function ImportarFotoFechamentos({
     setLendo(true)
     try {
       const { mimeType, base64 } = await comprimirImagemParaBase64(arquivo)
-      const sugestoes = await lerFotoFechamentos(mimeType, base64)
+      const sugestoes = await lerFotoFechamentos(mimeType, base64, {
+        ...(anoMesValido(mesReferenciaIa) ? { mesReferencia: mesReferenciaIa } : {}),
+        ...(contextoIa.trim() ? { contexto: contextoIa.trim() } : {}),
+      })
       if (sugestoes.length === 0) {
         setErro('Não encontramos datas e valores legíveis nessa foto. Tente aproximar mais a câmera.')
         return
       }
       const vistasNaFoto = new Set<string>()
       setNotificarAoSalvar(sugestoes.length === 1)
+      if (!mesLote && anoMesValido(mesReferenciaIa)) {
+        setMesLote(mesReferenciaIa)
+      }
       setRascunhos(
         sugestoes.map((item, idx) => {
           const repetida = datasOcupadas.has(item.data) || vistasNaFoto.has(item.data)
@@ -161,40 +195,34 @@ export default function ImportarFotoFechamentos({
         continue
       }
       try {
-        if (item.apenasTotal) {
-          const total = paraCentavos(item.totalTexto.trim())!
-          const criado = await criarFechamento(
-            {
-              data: item.data,
-              dinheiroCentavos: total,
-              pixCentavos: 0,
-              cartaoCentavos: 0,
-              apenasTotal: true,
-            },
-            { notificar: notificarAoSalvar },
-          )
-          salvos.push(criado)
-        } else {
-          const criado = await criarFechamento(
-            {
-              data: item.data,
-              dinheiroCentavos: parcelaOpcionalCentavos(item.dinheiroTexto)!,
-              pixCentavos: parcelaOpcionalCentavos(item.pixTexto)!,
-              cartaoCentavos: parcelaOpcionalCentavos(item.cartaoTexto)!,
-            },
-            { notificar: notificarAoSalvar },
-          )
-          salvos.push(criado)
-        }
+        const criado = item.apenasTotal
+          ? await criarFechamento(
+              {
+                data: item.data,
+                dinheiroCentavos: paraCentavos(item.totalTexto.trim())!,
+                pixCentavos: 0,
+                cartaoCentavos: 0,
+                apenasTotal: true,
+              },
+              { notificar: notificarAoSalvar },
+            )
+          : await criarFechamento(
+              {
+                data: item.data,
+                dinheiroCentavos: parcelaOpcionalCentavos(item.dinheiroTexto)!,
+                pixCentavos: parcelaOpcionalCentavos(item.pixTexto)!,
+                cartaoCentavos: parcelaOpcionalCentavos(item.cartaoTexto)!,
+              },
+              { notificar: notificarAoSalvar },
+            )
+        salvos.push(criado)
       } catch {
         restantes.push(item)
       }
     }
 
     setSalvandoLote(false)
-    if (salvos.length > 0) {
-      onImportado(salvos)
-    }
+    if (salvos.length > 0) onImportado(salvos)
     if (restantes.some((r) => r.selecionado)) {
       setRascunhos(restantes)
       setErro('Algumas datas já existiam ou falharam ao salvar e permaneceram abertas abaixo.')
@@ -230,21 +258,10 @@ export default function ImportarFotoFechamentos({
         </div>
 
         <div className="mt-4 flex flex-col gap-2.5">
-          <input
-            ref={cameraRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => void processarArquivo(e)}
-          />
-          <input
-            ref={galeriaRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => void processarArquivo(e)}
-          />
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden"
+            onChange={(e) => void processarArquivo(e)} />
+          <input ref={galeriaRef} type="file" accept="image/*" className="hidden"
+            onChange={(e) => void processarArquivo(e)} />
           <button
             type="button"
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-teal-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
@@ -272,6 +289,18 @@ export default function ImportarFotoFechamentos({
               {formularioManualAberto ? 'Ocultar digitação' : 'Digitar valores'}
             </button>
           </div>
+
+          <PainelDicaFotoIa
+            aberto={mostrarDicaIa}
+            onAlternar={() => setMostrarDicaIa((atual) => !atual)}
+            mesReferencia={mesReferenciaIa}
+            onMudarMes={setMesReferenciaIa}
+            contexto={contextoIa}
+            onMudarContexto={setContextoIa}
+            desabilitado={lendo || salvandoLote}
+            placeholderContexto="Ex.: folha de dezembro de 2025, só valor total"
+            tema="escuro"
+          />
         </div>
       </div>
 
@@ -294,131 +323,32 @@ export default function ImportarFotoFechamentos({
             )}
           </div>
 
-          <ul className="mt-4 space-y-3">
-            {rascunhos.map((item) => {
-              const jaExiste = datasOcupadas.has(item.data)
-              const totalCalculado = totalItemCentavos(item)
-              const totalReferencia = paraCentavos(item.totalTexto.trim())
-              return (
-                <li
-                  key={item.chave}
-                  className="rounded-xl border border-slate-200 bg-white p-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={item.selecionado}
-                        disabled={salvandoLote}
-                        onChange={(e) => atualizarItem(item.chave, { selecionado: e.target.checked })}
-                        aria-label={`Selecionar fechamento de ${item.data}`}
-                        className="h-5 w-5 accent-teal-700"
-                      />
-                      <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                        Data
-                        <input
-                          type="date"
-                          value={item.data}
-                          disabled={salvandoLote}
-                          onChange={(e) => alterarDataItem(item.chave, e.target.value)}
-                          className="form-input mt-0 w-44 py-2 text-sm font-normal"
-                          aria-label="Data do fechamento lido"
-                        />
-                      </label>
-                      <span className="soft-badge">
-                        {item.apenasTotal ? 'Caderno · só total' : 'Detalhado'}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={salvandoLote}
-                        onClick={() => alternarModoItem(item)}
-                        className="text-xs font-bold text-ocean underline underline-offset-2 hover:text-teal-900"
-                      >
-                        {item.apenasTotal ? 'Detalhar Pix/Cartão/Dinheiro' : 'Usar só o total'}
-                      </button>
-                      {jaExiste && (
-                        <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-                          Data já cadastrada
-                        </span>
-                      )}
-                    </div>
+          <BarraAjusteLoteFoto
+            titulo="Ajustar datas em lote (mantém o dia de cada linha)"
+            anoLote={anoLote}
+            onMudarAno={setAnoLote}
+            onAplicarAno={aplicarAnoEmTodos}
+            mesLote={mesLote}
+            onMudarMes={setMesLote}
+            onAplicarMes={aplicarMesEmTodos}
+            rotuloMes="Mês/ano"
+            textoBotaoMes="Aplicar mês/ano em todos"
+            desabilitado={salvandoLote}
+          />
 
-                    {item.apenasTotal ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-muted">Total (R$)</span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={item.totalTexto}
-                          disabled={salvandoLote}
-                          onChange={(e) => atualizarItem(item.chave, { totalTexto: e.target.value })}
-                          className="form-input tabular mt-0 w-36 py-2 text-sm"
-                          aria-label="Valor total em reais"
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-full pt-1">
-                        <div className="grid gap-2.5 sm:grid-cols-3">
-                          <label className="text-xs font-bold text-slate-700">
-                            Dinheiro (R$)
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={item.dinheiroTexto}
-                              disabled={salvandoLote}
-                              onChange={(e) => atualizarItem(item.chave, { dinheiroTexto: e.target.value })}
-                              placeholder="0,00"
-                              className="form-input tabular mt-1 py-1.5 text-sm"
-                              aria-label="Dinheiro lido"
-                            />
-                          </label>
-                          <label className="text-xs font-bold text-slate-700">
-                            Pix (R$)
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={item.pixTexto}
-                              disabled={salvandoLote}
-                              onChange={(e) => atualizarItem(item.chave, { pixTexto: e.target.value })}
-                              placeholder="0,00"
-                              className="form-input tabular mt-1 py-1.5 text-sm"
-                              aria-label="Pix lido"
-                            />
-                          </label>
-                          <label className="text-xs font-bold text-slate-700">
-                            Cartão (R$)
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={item.cartaoTexto}
-                              disabled={salvandoLote}
-                              onChange={(e) => atualizarItem(item.chave, { cartaoTexto: e.target.value })}
-                              placeholder="0,00"
-                              className="form-input tabular mt-1 py-1.5 text-sm"
-                              aria-label="Cartão lido"
-                            />
-                          </label>
-                        </div>
-                        <p className="mt-2 text-xs text-muted">
-                          {totalReferencia !== null && totalReferencia > 0
-                            ? `Total lido na foto: ${moeda(totalReferencia)} · `
-                            : ''}
-                          Soma preenchida:{' '}
-                          <strong className="tabular text-slate-800">
-                            {totalCalculado === null ? 'R$ 0,00' : moeda(totalCalculado)}
-                          </strong>{' '}
-                          (campos em branco contam como R$ 0,00).
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
+          <ul className="mt-4 space-y-3">
+            {rascunhos.map((item) => (
+              <ItemConferenciaFechamento
+                key={item.chave}
+                item={item}
+                jaExiste={datasOcupadas.has(item.data)}
+                totalCalculado={totalItemCentavos(item)}
+                desabilitado={salvandoLote}
+                onAtualizar={atualizarItem}
+                onAlterarData={alterarDataItem}
+                onAlternarModo={alternarModoItem}
+              />
+            ))}
           </ul>
 
           <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-700">
@@ -439,9 +369,7 @@ export default function ImportarFotoFechamentos({
               disabled={salvandoLote || marcados.length === 0}
               onClick={() => void confirmarImportacao()}
             >
-              {salvandoLote
-                ? 'Salvando fechamentos…'
-                : `Confirmar e salvar (${marcados.length})`}
+              {salvandoLote ? 'Salvando fechamentos…' : `Confirmar e salvar (${marcados.length})`}
             </button>
             <button
               type="button"

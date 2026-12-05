@@ -3,7 +3,11 @@ import assert from 'node:assert/strict'
 import { modulo } from './suporte/modulo.mjs'
 
 const financeiroUrl = await modulo(new URL('../src/utils/financeiro.ts', import.meta.url))
+const datasLoteUrl = await modulo(new URL('../src/utils/datasLote.ts', import.meta.url), [
+  ["'./financeiro'", JSON.stringify(financeiroUrl)],
+])
 const exportacaoUrl = await modulo(new URL('../src/utils/exportacaoDashboard.ts', import.meta.url), [
+  ["'./datasLote'", JSON.stringify(datasLoteUrl)],
   ["'./financeiro'", JSON.stringify(financeiroUrl)],
 ])
 const {
