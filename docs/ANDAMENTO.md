@@ -1,5 +1,14 @@
 # Andamento — Golfinho Gestão
 
+## Backup mensal migrado de rclone para Gmail SMTP + Apps Script opcional — 08/12/2026
+
+Após início de uso real de Despesas pelo Elian e dificuldade de autenticação do `rclone` no ambiente local, o workflow de backup automático foi simplificado para funcionar 100% pelo navegador sem instalar ferramentas no PC:
+
+- **Workflow (`.github/workflows/backup-mensal.yml`):** removida a instalação/configuração do `rclone` e substituído o envio por `smtplib` nativo do Python via `smtp.gmail.com:465` (SSL), usando os secrets `DATABASE_URL`, `BACKUP_GMAIL_USER` e `BACKUP_GMAIL_APP_PASSWORD` (com `BACKUP_EMAIL_TO` opcional em Variables). Continua gerando `golfinho-completo-AAAA-MM-DD.sql.gz` e as 3 planilhas CSV (Fechamentos, Despesas e Contas a pagar) todo dia 1º às 03:00 (Brasília) e sob demanda via `workflow_dispatch`.
+- **Guia (`docs/BACKUP-AUTOMATICO.md`):** atualizado com passo a passo de Senha de App do Gmail, cadastro dos 3 Secrets no GitHub, disparo manual e mini script opcional de Google Apps Script para copiar os anexos automaticamente para `Golfinho-Gestao-Backups/AAAA-MM/` no Google Drive.
+
+Verificado nesta sessão neste PC: validação de sintaxe YAML e do script Python embutido em `.github/workflows/backup-mensal.yml` e `git diff --check` limpo. A execução real em nuvem no GitHub Actions aguarda commit, push, cadastro dos 3 Secrets e clique em `Run workflow` pelo responsável.
+
 ## Aba Temporada, comparativo YoY, notas de clima e análise com IA — 05/12/2026
 
 Implementada a nova visão de análise de temporada (100% focada em Vendas / Faturamento) e o comparativo ano contra ano no histórico de fechamentos, mantendo arquivos curtos e responsabilidades separadas:

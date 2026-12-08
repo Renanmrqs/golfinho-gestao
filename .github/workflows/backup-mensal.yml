@@ -1,4 +1,4 @@
-name: Backup mensal para Google Drive
+name: Backup mensal por e-mail
 
 on:
   schedule:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   backup:
-    name: Exportar Neon (SQL + CSV) e enviar ao Google Drive
+    name: Exportar Neon (SQL + CSV) e enviar por e-mail
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -19,15 +19,20 @@ jobs:
       - name: Validar configuração de segredos
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          RCLONE_CONFIG_GDRIVE: ${{ secrets.RCLONE_CONFIG_GDRIVE }}
+          BACKUP_GMAIL_USER: ${{ secrets.BACKUP_GMAIL_USER }}
+          BACKUP_GMAIL_APP_PASSWORD: ${{ secrets.BACKUP_GMAIL_APP_PASSWORD }}
         run: |
           set -euo pipefail
           if [ -z "$DATABASE_URL" ]; then
             echo "::error::Secret DATABASE_URL não configurado. Veja docs/BACKUP-AUTOMATICO.md."
             exit 1
           fi
-          if [ -z "$RCLONE_CONFIG_GDRIVE" ]; then
-            echo "::error::Secret RCLONE_CONFIG_GDRIVE não configurado. Veja docs/BACKUP-AUTOMATICO.md."
+          if [ -z "$BACKUP_GMAIL_USER" ]; then
+            echo "::error::Secret BACKUP_GMAIL_USER não configurado. Veja docs/BACKUP-AUTOMATICO.md."
+            exit 1
+          fi
+          if [ -z "$BACKUP_GMAIL_APP_PASSWORD" ]; then
+            echo "::error::Secret BACKUP_GMAIL_APP_PASSWORD não configurado. Veja docs/BACKUP-AUTOMATICO.md."
             exit 1
           fi
 
@@ -115,29 +120,67 @@ jobs:
 
           ls -lh "$RUNNER_TEMP/backup"
 
-      - name: Instalar rclone
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq rclone
-
-      - name: Enviar backup para o Google Drive
+      - name: Enviar backup por e-mail (Gmail SMTP)
         env:
-          RCLONE_CONFIG_GDRIVE: ${{ secrets.RCLONE_CONFIG_GDRIVE }}
-          GDRIVE_BACKUP_DIR: ${{ vars.GDRIVE_BACKUP_DIR }}
+          BACKUP_GMAIL_USER: ${{ secrets.BACKUP_GMAIL_USER }}
+          BACKUP_GMAIL_APP_PASSWORD: ${{ secrets.BACKUP_GMAIL_APP_PASSWORD }}
+          BACKUP_EMAIL_TO: ${{ vars.BACKUP_EMAIL_TO }}
         run: |
-          set -euo pipefail
-          PASTA_RAIZ="${GDRIVE_BACKUP_DIR:-Golfinho-Gestao-Backups}"
-          DESTINO="gdrive:${PASTA_RAIZ}/${MES_REF}"
+          python3 - <<'PY'
+          import os
+          import smtplib
+          import ssl
+          from email.message import EmailMessage
+          from pathlib import Path
 
-          mkdir -p "$HOME/.config/rclone"
-          chmod 700 "$HOME/.config/rclone"
-          printf '%s\n' "$RCLONE_CONFIG_GDRIVE" > "$HOME/.config/rclone/rclone.conf"
-          chmod 600 "$HOME/.config/rclone/rclone.conf"
+          remetente = os.environ["BACKUP_GMAIL_USER"].strip()
+          senha_app = os.environ["BACKUP_GMAIL_APP_PASSWORD"].replace(" ", "").strip()
+          destinatario = (os.environ.get("BACKUP_EMAIL_TO") or remetente).strip()
+          data_ref = os.environ["DATA_REF"]
+          pasta = Path(os.environ["RUNNER_TEMP"]) / "backup"
 
-          rclone copy "$RUNNER_TEMP/backup" "$DESTINO" --transfers 2
-          echo "Backup enviado com sucesso para: ${PASTA_RAIZ}/${MES_REF}"
+          arquivos = sorted(p for p in pasta.iterdir() if p.is_file())
+          if not arquivos:
+              raise RuntimeError("Nenhum arquivo de backup encontrado para envio.")
+
+          msg = EmailMessage()
+          msg["Subject"] = f"[Golfinho Gestão] Backup {data_ref}"
+          msg["From"] = remetente
+          msg["To"] = destinatario
+
+          lista_arquivos = "\n".join(
+              f"- {arq.name} ({arq.stat().st_size / 1024:.1f} KB)" for arq in arquivos
+          )
+          msg.set_content(
+              f"Backup automático do Golfinho Gestão gerado em {data_ref}.\n\n"
+              f"Arquivos anexados:\n{lista_arquivos}\n\n"
+              "O arquivo .sql.gz contém o banco completo (restaurável em qualquer PostgreSQL).\n"
+              "As planilhas .csv abrem diretamente no Excel ou Google Sheets.\n"
+          )
+
+          for arq in arquivos:
+              if arq.suffix == ".gz":
+                  maintype, subtype = "application", "gzip"
+              elif arq.suffix == ".csv":
+                  maintype, subtype = "text", "csv"
+              else:
+                  maintype, subtype = "application", "octet-stream"
+              msg.add_attachment(
+                  arq.read_bytes(),
+                  maintype=maintype,
+                  subtype=subtype,
+                  filename=arq.name,
+              )
+
+          contexto = ssl.create_default_context()
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=contexto, timeout=30) as smtp:
+              smtp.login(remetente, senha_app)
+              smtp.send_message(msg)
+
+          print(f"Backup enviado com sucesso para {destinatario} ({len(arquivos)} arquivos).")
+          PY
 
       - name: Limpar arquivos temporários
         if: always()
         run: |
-          rm -rf "$RUNNER_TEMP/backup" "$HOME/.config/rclone"
+          rm -rf "$RUNNER_TEMP/backup"
