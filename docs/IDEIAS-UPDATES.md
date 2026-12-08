@@ -49,3 +49,11 @@ Extensão direta do comprovante diário que funcionou bem:
 - Ideia registrada em **04/12/2026**: criar uma aba no app com **templates visuais prontos** da Peixaria Golfinho (ex.: ofertas do dia, peixe fresco chegando, aviso de horário/feriado) para gerar a arte em PNG no tamanho do feed/stories + sugestão de legenda com IA.
 - **Fase 1 (zero burocracia, alta viabilidade):** gerar a arte PNG + legenda pronta no próprio app (Canvas 2D + Gemini, igual ao comprovante do WhatsApp e à plaquinha do Wi-Fi), com botão para baixar/compartilhar direto no Instagram pelo celular.
 - **Fase 2 (postagem e agendamento automático via Meta Graph API):** tecnicamente possível via **Instagram Graph API**, mas exige conta Instagram **Profissional/Comercial** vinculada a uma Página do Facebook, criação/revisão de app na Meta, renovação de tokens OAuth e hospedagem temporária da imagem em URL pública HTTPS (a API da Meta baixa a imagem por URL antes de publicar). Avaliar apenas se a Fase 1 gerar uso real recorrente.
+
+### 8. Redesign de Despesas (padrão Dashboard/Fechamentos) e ordenação em 1 toque
+- Ideia registrada em **08/12/2026** (após o Elian começar a lançar despesas reais em produção): adiar a troca visual para não mexer na tela enquanto ele ainda está se familiarizando com o fluxo atual.
+- **Direção aprovada no mockup para projeção futura:**
+  - Topo azul-marinho no mesmo padrão de **Dashboard** e **Fechamentos** com total exibido e atalhos rápidos (`Tirar foto de despesas`, `Galeria`, `+ Digitar manual`).
+  - Busca rápida + pílulas clicáveis de ordenação em 1 toque (**Data ↓/↑** e **Valor ↓/↑**, invertendo ao tocar novamente) e filtro `De / Até` recolhido atrás de `Filtrar datas`.
+  - **Regra definida pelo responsável:** manter os lançamentos **agrupados por mês** (com subtotal mensal), inclusive quando ordenados por valor.
+- **Observações complementares de campo (08/12/2026):** avaliar futuramente se **Contas a pagar** faz sentido manter em destaque (contas recorrentes como luz variam de valor todo mês) e fazer ajustes finos na aba **Temporada** depois que a equipe se habituar ao uso.

@@ -430,6 +430,7 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
             { id: 'fechamentos', label: 'Fechamentos' },
             { id: 'despesas', label: 'Despesas' },
             { id: 'contas', label: 'Contas' },
+            { id: 'temporada', label: 'Temporada' },
           ] as const
         ).map((item) => (
           <button
@@ -439,8 +440,8 @@ export default function App({ perfil, ocupado, erroAcesso, onTrocarPerfil, onSai
             aria-current={page === item.id ? 'page' : undefined}
             onClick={() => navigate(item.id)}
           >
-            <Icon name={item.id} className="h-5 w-5" />
-            <span>{item.label}</span>
+            <Icon name={item.id} className="h-5 w-5 shrink-0" />
+            <span className="max-w-full truncate">{item.label}</span>
           </button>
         ))}
       </nav>

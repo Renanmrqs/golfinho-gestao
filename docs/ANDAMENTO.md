@@ -1,5 +1,11 @@
 # Andamento — Golfinho Gestão
 
+## Temporada na barra inferior mobile — 08/12/2026
+
+Adicionado o atalho **Temporada** diretamente na barra de navegação inferior fixa no celular (`frontend/src/App.tsx`, `frontend/src/styles.css`), ampliando a grade de 4 para 5 colunas (`Início`, `Fechamentos`, `Despesas`, `Contas`, `Temporada`) com `min-width: 0`, `truncate` e rótulo em `10px` para evitar quebra ou overflow em telas estreitas.
+
+Verificado nesta sessão neste PC: 52 testes automatizados do frontend (`npm.cmd --prefix frontend test`), TypeScript (`tsc -b`), build de produção Vite (`npm.cmd --prefix frontend run build`) e `git diff --check` limpo. Conferência visual em aparelho físico mobile aguarda commit, push e deploy na Vercel.
+
 ## Backup mensal migrado de rclone para Gmail SMTP + Apps Script opcional — 08/12/2026
 
 Após início de uso real de Despesas pelo Elian e dificuldade de autenticação do `rclone` no ambiente local, o workflow de backup automático foi simplificado para funcionar 100% pelo navegador sem instalar ferramentas no PC:
