@@ -64,7 +64,7 @@ export default function Temporada({ onAbrirMenu }: TemporadaProps) {
   )
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <CabecalhoTemporada
         resumo={resumo}
         onSelecionarRecorte={setRecorte}
@@ -90,7 +90,7 @@ export default function Temporada({ onAbrirMenu }: TemporadaProps) {
         <>
           <CardRitmoTemporada resumo={resumo} />
           <CardAnaliseIaTemporada key={recorte} resumo={resumo} />
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
             <GraficoTemporada key={recorte} titulo={resumo.tituloGrafico} barras={resumo.barras} />
             <RaioXSemanaTemporada itens={resumo.porDiaSemana} />
           </div>

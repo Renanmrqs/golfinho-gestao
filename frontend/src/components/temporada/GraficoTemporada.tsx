@@ -16,7 +16,7 @@ export default function GraficoTemporada({ titulo, barras }: GraficoTemporadaPro
   const itemAtivo = selecionada !== null ? barras[selecionada] ?? null : null
 
   return (
-    <section className="card">
+    <section className="card min-w-0 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-extrabold text-slate-900">{titulo}</h3>
         <div className="flex items-center gap-3 text-xs font-semibold text-slate-600">
@@ -31,7 +31,7 @@ export default function GraficoTemporada({ titulo, barras }: GraficoTemporadaPro
         </div>
       </div>
 
-      <div className="mt-4 flex items-end justify-between gap-2 overflow-x-auto pb-1">
+      <div className="mt-4 flex w-full items-end justify-between gap-2 overflow-x-auto pb-1">
         {barras.map((barra, idx) => {
           const hAtual = Math.max(
             barra.atualCentavos > 0 ? 10 : 3,

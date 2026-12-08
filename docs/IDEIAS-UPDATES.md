@@ -57,3 +57,9 @@ Extensão direta do comprovante diário que funcionou bem:
   - Busca rápida + pílulas clicáveis de ordenação em 1 toque (**Data ↓/↑** e **Valor ↓/↑**, invertendo ao tocar novamente) e filtro `De / Até` recolhido atrás de `Filtrar datas`.
   - **Regra definida pelo responsável:** manter os lançamentos **agrupados por mês** (com subtotal mensal), inclusive quando ordenados por valor.
 - **Observações complementares de campo (08/12/2026):** avaliar futuramente se **Contas a pagar** faz sentido manter em destaque (contas recorrentes como luz variam de valor todo mês) e fazer ajustes finos na aba **Temporada** depois que a equipe se habituar ao uso.
+
+### 9. Projeção sazonal inteligente na aba Temporada (respeitar picos de fim de mês/Natal/Réveillon)
+- Insight real registrado em **08/12/2026**: a projeção linear simples (*média diária até hoje × dias do mês*) distorce a leitura no começo de dezembro, dando falso alarme de que o mês não vai bater a meta — porque na peixaria o grosso do faturamento de dezembro sempre concentra no final do mês (Natal e dia 31), há mais de 20 anos.
+- **Direção técnica para evoluir quando formos mexer na aba Temporada:**
+  - Quando existir histórico completo do mesmo mês no ano anterior, calcular a projeção **ponderada pela curva sazonal do ano anterior** (ex.: `total_fechado_ano_anterior × (total_atual_até_hoje / total_anterior_até_hoje)`), em vez de multiplicar a média fraca do início do mês por 31 dias.
+  - Exibir claramente a leitura contextualizada (ex.: *"No ano passado, até o dia 08 representava X% do mês — mantendo o ritmo atual em relação ao mesmo trecho, dezembro caminha para..."*), deixando a projeção realmente fiel à realidade da peixaria.

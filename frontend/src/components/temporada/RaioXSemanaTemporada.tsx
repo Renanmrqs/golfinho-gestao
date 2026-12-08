@@ -13,7 +13,7 @@ export default function RaioXSemanaTemporada({ itens }: RaioXSemanaTemporadaProp
   )
 
   return (
-    <section className="card">
+    <section className="card min-w-0">
       <h3 className="text-sm font-extrabold text-slate-900">Força por dia da semana (média)</h3>
       <p className="mt-0.5 text-xs text-muted">Onde a peixaria mais fatura neste recorte</p>
       <div className="mt-3.5 space-y-3 text-xs">

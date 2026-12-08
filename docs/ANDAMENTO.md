@@ -1,5 +1,11 @@
 # Andamento — Golfinho Gestão
 
+## Correção de overflow horizontal na aba Temporada mobile — 08/12/2026
+
+Corrigido o deslocamento horizontal indevido da tela de **Temporada** em celulares (`frontend/src/pages/Temporada.tsx`, `frontend/src/components/temporada/GraficoTemporada.tsx`, `frontend/src/components/temporada/RaioXSemanaTemporada.tsx`): adicionados `min-w-0`, `grid-cols-1` e `overflow-hidden` nos containers de grid e cards para que a rolagem horizontal das colunas fique restrita apenas ao gráfico interno. Registrada também em `docs/IDEIAS-UPDATES.md` a ideia de projeção sazonal ponderada pela curva do ano anterior (para refletir os picos de Natal e Réveillon em dezembro).
+
+Verificado nesta sessão neste PC: 52 testes automatizados do frontend (`npm.cmd --prefix frontend test`), TypeScript (`tsc -b`), build de produção Vite (`npm.cmd --prefix frontend run build`) e `git diff --check` limpo. Conferência visual em celular físico aguarda deploy na Vercel.
+
 ## Temporada na barra inferior mobile — 08/12/2026
 
 Adicionado o atalho **Temporada** diretamente na barra de navegação inferior fixa no celular (`frontend/src/App.tsx`, `frontend/src/styles.css`), ampliando a grade de 4 para 5 colunas (`Início`, `Fechamentos`, `Despesas`, `Contas`, `Temporada`) com `min-width: 0`, `truncate` e rótulo em `10px` para evitar quebra ou overflow em telas estreitas.
